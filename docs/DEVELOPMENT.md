@@ -65,3 +65,11 @@ CIは静的・数値・フォールバック・実験座標の照合・WebGL・P
 - `assets/8znl.webp` は同梱PDBの実験座標を重原子の球で描いた静止図。鎖Aを水色、鎖Bを青、鎖Aとの重原子間距離が4 Å以下の鎖Bの17残基を金色で示す。設計コンペで生成した構造と混同しない。
 - 実績の根拠は各事例の公開資料。学習・推論・可視化・検討中の計画を区別する。非公開資料や個別の問い合わせ内容を含めない。
 - `tests/webgl.mjs` から `tests/portfolio.mjs` を実行し、外部リソースを遮断した状態でも5つの画面幅で目次・工程・詳細の開閉を検証する。画面は既存のスクリーンショット成果物にまとめる。
+
+### 説明に用いた公開資料
+
+- 研究と開発の記録は各項目のリンクを参照。モデルの一般的な説明と本人の実施範囲を分ける。
+- [RFdiffusion3](https://rosettacommons.github.io/foundry/models/rfd3/input.html)・[ProteinMPNN](https://pmc.ncbi.nlm.nih.gov/articles/PMC9997061/)・[RF3](https://rosettacommons.github.io/foundry/models/rf3/index.html) はそれぞれ別のモデル。
+- [EMBL-EBIによる予測信頼度の解説](https://www.ebi.ac.uk/training/online/courses/alphafold/inputs-and-outputs/evaluating-alphafolds-predicted-structures-using-confidence-scores/confidence-scores-in-alphafold-multimer/) は指標の意味の参考。モデルをまたいで閾値を流用しない。
+- [STEVE原著](https://arxiv.org/abs/2205.14065) は動画の物体中心表現の参考。個別演習の結果を原著の性能として扱わない。
+- [PDB 8ZNL](https://www.rcsb.org/structure/8ZNL) は3D展示の参照構造。

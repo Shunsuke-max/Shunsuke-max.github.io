@@ -4,7 +4,7 @@ const sizes = [[1440, 900], [1024, 768], [768, 1024], [390, 844], [320, 640]];
 
 export async function verifyPortfolio(browser) {
   for (const [width, height] of sizes) {
-    const page = await browser.newPage({ viewport: { width, height }, reducedMotion: 'reduce', deviceScaleFactor: 1 });
+    const page = await browser.newPage({ viewport: { width, height }, reducedMotion: 'reduce' });
     try {
       const errors = [];
       page.on('pageerror', e => errors.push(e.message));
@@ -12,14 +12,9 @@ export async function verifyPortfolio(browser) {
       await page.route('https://**', route => route.abort());
       await page.goto('http://127.0.0.1:4173/');
       await page.locator('.structure img').evaluate(img => img.decode());
-      const capture = async name => {
-        const path = 'artifacts/screenshots/portfolio-' + width + '-' + name;
-        await page.screenshot({path: path + '.png'});
-        if ([1440,390].includes(width) && ['intro','world'].includes(name)) {
-          const preview = await page.screenshot({type:'jpeg', quality:78});
-          console.log('QA_IMAGE_' + width + '_' + name + ' ' + preview.toString('base64'));
-        }
-      };
+      const capture = name => page.screenshot({
+        path: `artifacts/screenshots/portfolio-${width}-${name}.png`
+      });
       await capture('intro');
       const profile = page.locator('.profile-actions');
       const buttons = await profile.boundingBox();
@@ -55,7 +50,12 @@ export async function verifyPortfolio(browser) {
           assert.ok(await note.locator('p').isVisible());
           await note.locator('summary').press('Enter');
         }
-        const overflow = await article.evaluate(el => [el, ...el.querySelectorAll('.exhibit-copy, .visual-frame, .study-notes, .proposal, .exhibit-metrics, .pipeline-track, .audio-path')].filter(x => x.scrollWidth > x.clientWidth + 1).map(x => x.className));
+        const overflow = await article.evaluate(el => {
+          const sections = el.querySelectorAll(
+            '.exhibit-copy, .visual-frame, .study-notes, .proposal, .exhibit-metrics, .pipeline-track, .audio-path'
+          );
+          return [el, ...sections].filter(x => x.scrollWidth > x.clientWidth + 1).map(x => x.className);
+        });
         assert.deepEqual(overflow, [], 'Overflow in ' + href + ' at ' + width);
         await article.locator('.back-index').click();
       }
