@@ -150,7 +150,7 @@ html { scroll-behavior: auto; }
   font-size: clamp(1.72rem, 3vw, 2.52rem);
   line-height: 1.32;
   margin-block: 12px 16px;
-  text-wrap: wrap;
+  text-wrap: balance;
   letter-spacing: -.035em;
 }
 .exhibit-copy p, .proposal p, .study-notes p, .proposal li, .audio-path {
@@ -159,7 +159,7 @@ html { scroll-behavior: auto; }
   color: #c2d0d4;
 }
 .exhibit-copy strong, .study-notes strong, .proposal li strong { color: var(--text-strong); }
-.exhibit-copy p.case-lead { color: var(--text-strong); font-weight: 600; font-size: 1.065rem; line-height: 1.75; }
+.exhibit-copy p.case-lead { color: var(--text-strong); font-weight: 600; font-size: 1.065rem; line-height: 1.75; text-wrap: balance; }
 .exhibit-copy .method-line {
   color: var(--accent);
   font: 500 clamp(.8rem, 1.2vw, .93rem)/1.8 var(--font-mono);
@@ -248,6 +248,7 @@ html { scroll-behavior: auto; }
   .profile { grid-template-columns: 1fr; gap: 22px; padding-block: 36px 24px; background: radial-gradient(ellipse 75% 40% at 50% 72%, #132a38, transparent); }
   .profile::before { mask-image: radial-gradient(ellipse 65% 36% at 50% 72%, black, transparent); }
   .profile h1 { font-size: clamp(2.75rem, 13vw, 4.75rem); }
+  .exhibit-copy h3.jp { font-size: clamp(1.55rem, 7vw, 2rem); }
   .profile .profile-focus { margin: 12px 0; }
   .profile p { max-width: none; line-height: 1.85; }
   .profile-actions { margin-top: 18px; }

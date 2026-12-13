@@ -43,7 +43,7 @@
     <div class="profile-copy">
       <h1 id="profile-name">Shunsuke Asai</h1>
       <p class="profile-focus">タンパク質設計・動画解析・音声AI</p>
-      <p>薬学を学びながら、AIで分子を設計し、予測を検証するツールを開発しています。構造予測の信頼度が高くても、実際に結合するとは限りません。モデルの指標と、確かめたいことの差から、次の検証を考えます。</p>
+      <p>AIによる分子設計と解析ツールの開発に取り組む薬学生です。構造予測の信頼度が高くても、実際に結合するとは限りません。目的と指標のずれを探り、評価方法を見直しています。</p>
       <div class="profile-actions">
         <a href="#work-design">タンパク質設計を見る <span>↓</span></a>
         <a href="#work-world">モデルの学習と評価 <span>↓</span></a>
@@ -76,10 +76,10 @@
           <div class="exhibit-copy">
             <div class="exhibit-index">01 / PROTEIN DESIGN</div>
             <h3 class="jp" id="title-design">タンパク質設計コンペ</h3>
-            <p class="case-lead">狙った位置に結合する候補を、どう絞り込むか。</p>
+            <p class="case-lead">狙った位置に結合する候補をどう選ぶか。</p>
             <p>Anthropic × Adaptyv 2026 の Open Track に向け、公開構造と文献から設計条件を決め、Pythonで学習済みの3つのモデルをつなぐ推論パイプラインを構築しました。</p>
             <p class="method-line">RFdiffusion3 → ProteinMPNN → RF3</p>
-            <p>設計時の配置と再予測後の配置を、接触位置や構造のずれ（RMSD）から比較しました。TfR1の検討では、狙った向きや接触と予測が食い違う例を記録しました。</p>
+            <p>設計した構造と再予測した構造を、接触位置や原子座標のずれ（RMSD）で比較しました。TfR1の検討では、狙った向きや接触と予測が食い違う例を記録しました。</p>
             <p class="case-boundary">ここまでがコンペ期間中の計算評価です。実験での結合は未確認です。</p>
             <div class="exhibit-actions"><a class="exhibit-link" href="https://github.com/Shunsuke-max/protein-design-portfolio">設計と検証の記録 ↗</a></div>
           </div>
@@ -292,7 +292,7 @@
           <section class="proposal" aria-labelledby="proposal-title">
             <div>
               <p class="exhibit-index">コンペ後の自主研究計画 · 未実施</p>
-              <h4 id="proposal-title">実験で結合する候補を、構造の信頼度だけで選ぶより正確に絞り込めるか。</h4>
+              <h4 id="proposal-title">実験データから学べば、結合する候補をより正確に選べるか。</h4>
               <p>コンペ後に着目したのは、評価指標と実験で知りたいことの違いです。ipTMは分子間の相対配置、pLDDTは局所構造の予測信頼度を表します。どちらも結合の強さや成功確率を直接示す値ではありません。</p>
             </div>
             <ol>
@@ -307,15 +307,15 @@
         <article class="exhibit reverse" id="work-world" aria-labelledby="title-world">
           <div class="exhibit-copy">
             <div class="exhibit-index">02 / OBJECT-CENTRIC LEARNING</div>
-            <h3 class="jp" id="title-world">世界モデルと動画の物体分離</h3>
+            <h3 class="jp" id="title-world">世界モデルと物体分離</h3>
             <p class="case-lead">動く物体の輪郭を捉えながら、同じ物体を追い続けられるか。</p>
             <p>世界モデル講座の演習で、動画を物体ごとに分けるSTEVEを使いました。学習済みの特徴抽出器を固定し、物体ごとの領域を細かく推定する注意機構を追加。学習用動画を使い、AdamWで追加部分の重みを更新しました。</p>
             <p class="method-line">PyTorch · Slot Attention · AdamW</p>
           </div>
           <div class="study-notes" role="group" aria-label="学習と評価の内訳">
             <div><strong>学習した部分</strong><p>元のモデルが出す注意分布を手がかりに、画像の特徴から各画素がどの物体に属するかを推定させました。</p></div>
-            <div><strong>比較した方法</strong><p>追加学習する方法と、浅い層の画像特徴や領域の面積を使って推論時に割り当てを補正する方法を比べました。</p></div>
-            <div><strong>採用した方法</strong><p>前景の画素を一貫して分けられるか（FG-ARI）と、正解領域との重なり（mBO）を検証し、この試行では推論時に補正する方法を選びました。</p></div>
+            <div><strong>比較した方法</strong><p>注意機構を追加学習する方法と、浅い層の画像特徴や領域の面積を使って推論時に割り当てを補正する方法を比べました。</p></div>
+            <div><strong>採用した方法</strong><p>前景の分け方の一貫性（FG-ARI）を維持できた候補の中で、正解領域との重なり（mBO）を比較しました。この試行では推論時の補正を選びました。</p></div>
             <div><strong>次に確かめたいこと</strong><p>検証用動画は設定選択にも使っています。未知の動画で、物体が重なる場面に絞って分離の失敗を調べたいです。</p></div>
           </div>
           <a class="back-index" href="#works">一覧へ ↑</a>
@@ -325,12 +325,12 @@
           <div class="exhibit-copy">
             <div class="exhibit-index">03 / STRUCTURAL AI</div>
             <h3 class="jp" id="title-foldlens">FoldLens</h3>
-            <p class="case-lead">予測が5件とも一致すれば、安心して使えるか。</p>
+            <p class="case-lead">5件の予測が一致しても、どこに不確かさが残るか。</p>
             <p>AlphaFold 3の出力をブラウザ内で比較するツールを開発しました。Web Workerで座標の重複や接触を検査し、数値計算と、6種類の解析ツールを参照して説明するAIエージェントを分離しています。</p>
             <p>公開例の一つでは、5件すべてで界面の接触パターンが一致しました。一方、界面の相対位置に関する予測誤差（PAE）の中央値は<strong>11.0 Å</strong>。配置の不確かさも同じ画面で確認できます。</p>
             <details class="case-note">
               <summary>デモの範囲と検証の限界</summary>
-              <p>公開デモは2例の予測データを端末内で解析します。AIの応答例は事前収録です。コア実装には自動テストを整備しました。次は、注意を促すしきい値が異なる複合体にも適用できるか検証したいです。</p>
+              <p>公開デモは2例の予測データを端末内で解析します。AIの応答例は事前収録です。コア実装では、重複座標の検出や根拠を超えた回答を防ぐ処理を自動テストで検証しています。次は、注意を促すしきい値が異なる複合体にも適用できるか検証したいです。</p>
             </details>
             <div class="exhibit-actions"><a class="exhibit-link" href="https://shunsuke-max.github.io/foldlens-portfolio/">デモを開く ↗</a></div>
             <div class="exhibit-secondary-links"><a class="secondary-link" href="https://github.com/Shunsuke-max/foldlens-core">コア実装とテスト ↗</a>
@@ -434,7 +434,7 @@
         <article class="exhibit" id="work-molecules" aria-labelledby="title-molecules">
           <div class="exhibit-copy">
             <div class="exhibit-index">05 / MOLECULAR PROPERTY PREDICTION</div>
-            <h3 class="jp" id="title-molecules">機械学習とGNNによる分子特性予測</h3>
+            <h3 class="jp" id="title-molecules">分子特性予測とGNN</h3>
             <p class="case-lead">初めて見る骨格の分子にも、予測は通用するか。</p>
             <p>低分子の性質を予測するとき、分子の特徴を人が選ぶ場合と、原子のつながりからモデルが学ぶ場合をどう比べるか、評価方法を整理しました。</p>
             <p class="case-boundary">比較方法を検討している段階です。モデルの学習と性能評価は今後の課題です。</p>
@@ -457,7 +457,7 @@
             <p>同じ英文を聞くたびに音声を生成しなくて済むよう、保存済みの音声を再利用します。音声生成のテストでは、再生できる形式か、無音になっていないかを確認します。</p>
             <details class="case-note">
               <summary>音声の評価と次の検証</summary>
-              <p>録音から推定した音素は練習の手がかりです。発音の自然さや上達を直接測る尺度にはできません。次は端末別に初回と2回目の再生開始までの時間を測り、聞き取りやすさも確かめたいです。</p>
+              <p>音素列の一致度は、発音辞書との差を示す参考値です。イントネーションや流暢さは評価できません。次は端末別に初回と2回目の再生開始までの時間を測り、聞き取りやすさも確かめたいです。</p>
             </details>
             <div class="exhibit-actions"><a class="exhibit-link" href="https://shunsuke-max.github.io/eiken-grade1-speaking/">英語教材を試す ↗</a></div>
             <div class="exhibit-secondary-links"><a class="secondary-link" href="https://github.com/Shunsuke-max/eiken-grade1-speaking">音声処理の実装 ↗</a></div>
@@ -473,7 +473,7 @@
                   <li><b>利用できなければKokoroで合成</b>学習済みモデルを端末内で実行して音声を保存</li>
                 </ol>
                 <h4>自分の発音を確かめる</h4>
-                <p>録音 → HuBERTで音素を推定 → お手本と比較</p>
+                <p>録音 → HuBERTで音素を推定 → 発音辞書の音素列と照合</p>
               </div>
             </div>
           </div>

@@ -4,7 +4,7 @@ const sizes = [[1440, 900], [1024, 768], [768, 1024], [390, 844], [320, 640]];
 
 export async function verifyPortfolio(browser) {
   for (const [width, height] of sizes) {
-    const page = await browser.newPage({ viewport: { width, height }, reducedMotion: 'reduce', deviceScaleFactor: width > 800 ? .75 : 1 });
+    const page = await browser.newPage({ viewport: { width, height }, reducedMotion: 'reduce', deviceScaleFactor: 1 });
     try {
       const errors = [];
       page.on('pageerror', e => errors.push(e.message));
@@ -15,8 +15,8 @@ export async function verifyPortfolio(browser) {
       const capture = async name => {
         const path = 'artifacts/screenshots/portfolio-' + width + '-' + name;
         await page.screenshot({path: path + '.png'});
-        if ([1440,390].includes(width) && ['intro','design','world'].includes(name)) {
-          const preview = await page.screenshot({type:'jpeg', quality:58});
+        if ([1440,390].includes(width) && ['intro','world'].includes(name)) {
+          const preview = await page.screenshot({type:'jpeg', quality:78});
           console.log('QA_IMAGE_' + width + '_' + name + ' ' + preview.toString('base64'));
         }
       };
@@ -43,7 +43,12 @@ export async function verifyPortfolio(browser) {
         const article = page.locator(href);
         const bounds = await article.locator('h3').boundingBox();
         assert.ok(bounds.y >= 0 && bounds.y < height, href + ' scroll target at ' + width);
-        if (href === '#work-world') await capture('world');
+        if (href === '#work-world') {
+          const lines = await article.locator('h3').evaluate(el =>
+            el.clientHeight / parseFloat(getComputedStyle(el).lineHeight));
+          assert.ok(lines < 1.1, 'Keep the short heading together at ' + width);
+          await capture('world');
+        }
         const note = article.locator('details');
         if (await note.count()) {
           await note.locator('summary').press('Enter');
