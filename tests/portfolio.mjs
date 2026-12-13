@@ -1,0 +1,64 @@
+import assert from 'node:assert/strict';
+
+const sizes = [[1440, 900], [1024, 768], [768, 1024], [390, 844], [320, 640]];
+
+export async function verifyPortfolio(browser) {
+  for (const [width, height] of sizes) {
+    const page = await browser.newPage({ viewport: { width, height }, reducedMotion: 'reduce', deviceScaleFactor: width > 800 ? .75 : 1 });
+    try {
+      const errors = [];
+      page.on('pageerror', e => errors.push(e.message));
+      // All essential content and navigation must work with external resources unavailable.
+      await page.route('https://**', route => route.abort());
+      await page.goto('http://127.0.0.1:4173/');
+      await page.locator('.structure img').evaluate(img => img.decode());
+      const capture = async name => {
+        const path = 'artifacts/screenshots/portfolio-' + width + '-' + name;
+        await page.screenshot({path: path + '.png'});
+        if ([1440,390].includes(width) && ['intro','design','world'].includes(name)) {
+          const preview = await page.screenshot({type:'jpeg', quality:58});
+          console.log('QA_IMAGE_' + width + '_' + name + ' ' + preview.toString('base64'));
+        }
+      };
+      await capture('intro');
+      const profile = page.locator('.profile-actions');
+      const buttons = await profile.boundingBox();
+      assert.ok(buttons.y + buttons.height <= height, 'Primary links above fold at ' + width);
+      await profile.locator('a').first().click();
+      await capture('design');
+      for (const [index, text] of ['設計条件', 'RFdiffusion3', 'ProteinMPNN', 'RF3'].entries()) {
+        await page.locator('[data-phase-button="' + index + '"]').click();
+        assert.ok((await page.locator('#phaseTitle').innerText()).includes(text));
+        assert.equal(await page.locator('[data-phase="' + index + '"].is-selected').count(), 1);
+      }
+      await page.locator('.proposal').evaluate(el => el.scrollIntoView());
+      await capture('plan');
+      await page.locator('#work-design .back-index').click();
+      const items = await page.locator('.work-list a').all();
+      assert.equal(items.length, 9);
+      for (const item of items) {
+        const href = await item.getAttribute('href');
+        await item.click();
+        assert.equal(new URL(page.url()).hash, href);
+        const article = page.locator(href);
+        const bounds = await article.locator('h3').boundingBox();
+        assert.ok(bounds.y >= 0 && bounds.y < height, href + ' scroll target at ' + width);
+        if (href === '#work-world') await capture('world');
+        const note = article.locator('details');
+        if (await note.count()) {
+          await note.locator('summary').press('Enter');
+          assert.ok(await note.locator('p').isVisible());
+          await note.locator('summary').press('Enter');
+        }
+        const overflow = await article.evaluate(el => [el, ...el.querySelectorAll('.exhibit-copy, .visual-frame, .study-notes, .proposal, .exhibit-metrics, .pipeline-track, .audio-path')].filter(x => x.scrollWidth > x.clientWidth + 1).map(x => x.className));
+        assert.deepEqual(overflow, [], 'Overflow in ' + href + ' at ' + width);
+        await article.locator('.back-index').click();
+      }
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+      assert.deepEqual(errors, []);
+      console.log('Portfolio checks passed at ' + width);
+    } finally {
+      await page.close();
+    }
+  }
+}

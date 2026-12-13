@@ -99,7 +99,7 @@
     top: 112px
   }
 
-  .design-stage[data-design-step="1"] .design-copy h1 {
+  .design-stage[data-design-step="1"] .design-copy h2 {
     font-size: clamp(28px, 3.2vw, 46px);
     margin: 8px 0
   }

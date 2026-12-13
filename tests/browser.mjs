@@ -11,6 +11,7 @@ try{
     await page.route('**/assets/data/8znl-ab.pdb',route=>route.abort());
     await page.route('https://raw.githubusercontent.com/**',route=>route.fulfill({status:404,body:''}));
     await page.goto('http://127.0.0.1:4173/',{waitUntil:'domcontentloaded'});
+    await page.locator('.structure').click();
     await page.waitForFunction(()=>document.querySelector('#design').dataset.designSource==='schematic');
     assert.match(await page.locator('#designDescription').innerText(),/小型タンパク質（バインダー）/);
     assert.match(await page.locator('#designDisclosure').innerText(),/AIによる推論は未実施/);
@@ -51,7 +52,8 @@ try{
     await page.locator('[data-gallery="part"][data-index="3"]').click();
     assert.equal(await page.locator('#partTitle').innerText(),'解いて終わらない');
     await page.locator('[data-phase-button="3"]').click();
-    assert.match(await page.locator('#phaseText').innerText(),/AlphaFold 3/);
+    assert.match(await page.locator('#phaseText').innerText(),/再予測/);
+    assert.match(await page.locator('#phaseTitle').innerText(),/RF3/);
     const overflow=await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+2);
     assert.equal(overflow,false,'horizontal overflow at '+viewport.width);
     assert.deepEqual(errors,[]);
@@ -63,6 +65,7 @@ try{
   canvasPage.on('pageerror',e=>canvasErrors.push(e.message));
   await canvasPage.route('https://cdn.jsdelivr.net/**',route=>route.abort());
   await canvasPage.goto('http://127.0.0.1:4173/',{waitUntil:'domcontentloaded'});
+  await canvasPage.locator('.top a[href="#designJourney"]').click();
   await canvasPage.waitForFunction(()=>document.querySelector('#design').dataset.targetSurfaceVisible==='true');
   assert.equal(await canvasPage.locator('#design').getAttribute('data-target-surface-atoms'),'921');
   assert.equal((await canvasPage.locator('#design').getAttribute('data-target-contact-residues')).split(',').length,17);

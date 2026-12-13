@@ -45,10 +45,10 @@ frames.forEach(b=>b.addEventListener('click',()=>{
 }));
 
 const phases=[
- ['結合させたい部位を指定する','文献と公開構造から、結合させたい部位や避けたい領域を整理します。'],
- ['条件に合う構造候補を生成する','RFdiffusion系のモデルで複数の構造を生成し、形や条件への適合を確認します。'],
- ['構造に合うアミノ酸配列を設計する','ProteinMPNNやLigandMPNNで、結合面とタンパク質内部の形に合う配列候補を設計します。'],
- ['構造を再予測し、候補を絞り込む','AlphaFold 3やBoltz-2で構造を再予測し、RMSD・PAE・原子衝突などで候補を評価します。結合や機能の実証には実験が必要です。']
+ ['設計条件を決める','文献と公開構造を調べ、標的のどこに、どの条件で結合させたいかを整理しました。'],
+ ['RFdiffusion3 ／ 構造生成','標的に対する配置を指定して、バインダーの立体構造の候補を生成しました。'],
+ ['ProteinMPNN ／ 配列設計','生成した骨格を入力し、その形に合うアミノ酸配列の候補を得ました。'],
+ ['RF3 ／ 構造の再予測','設計した配列から複合体の構造を再予測し、狙った配置や接触と照合しました。ipTMとpLDDTも確認しました。']
 ];
 const phaseButtons=Array.from(document.querySelectorAll('[data-phase-button]'));
 phaseButtons.forEach(b=>b.addEventListener('click',()=>{

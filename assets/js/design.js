@@ -319,7 +319,7 @@ function setStep(n) {
     by('designSequencePanel').hidden = n !== 3;
     by('designEvaluate').hidden = n !== 4;
     if(n===4){evalResidue=graphFocus;updateEvalSummary();}
-    by('designNext').textContent = ['次へ：原子配置 ↓', '次へ：グラフ表現 ↓', '次へ：配列設計 ↓', '次へ：構造検証 ↓', '研究と開発へ ↓'][n];
+    by('designNext').textContent = ['次へ：原子配置 ↓', '次へ：グラフ表現 ↓', '次へ：配列設計 ↓', '次へ：構造検証 ↓', '研究と開発へ ↑'][n];
     buttons.forEach((b, i) => { b.style.setProperty('--step-progress', '0'); if (i === n) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
     measureNav();
 }
@@ -395,7 +395,7 @@ function jump(n) {
     window.scrollTo({ top: top + distance * (n === 0 ? 0 : (n + (n === 1 ? .78 : .07)) / 5), behavior: motion.matches ? 'auto' : 'smooth' });
 }
 buttons.forEach((b, i) => b.addEventListener('click', () => { stopAutoplay(); jump(i); }));
-by('designNext').addEventListener('click', () => { stopAutoplay(); if (step === 4) document.getElementById('works').scrollIntoView({ behavior: motion.matches ? 'auto' : 'smooth' }); else jump(step + 1); });
+by('designNext').addEventListener('click', () => { stopAutoplay(); if (step === 4) document.getElementById('works').scrollIntoView({ behavior: 'instant' }); else jump(step + 1); });
 window.addEventListener('wheel', () => { if (autoplay) stopAutoplay(); }, { passive: true });
 window.addEventListener('touchstart', e => { if (autoplay && e.target !== autoplayButton) stopAutoplay(); }, { passive: true });
 stage.addEventListener('pointerdown', e => { if (autoplay && e.target !== autoplayButton && !autoplayButton?.contains(e.target)) stopAutoplay(); });

@@ -11,7 +11,7 @@
 
 /* Reserve a clear visual lane for the PD-L1 surface beside the long Japanese heading. */
 @media (min-width: 801px) {
-  .design-stage[data-design-step="0"] .design-copy h1 {
+  .design-stage[data-design-step="0"] .design-copy h2 {
     font-size: clamp(1.85rem, 3.65vw, 3.4rem);
   }
 }
