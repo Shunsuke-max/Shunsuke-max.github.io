@@ -9,7 +9,7 @@ const controls = plate.querySelector('.plate-views');
 const caption = plate.querySelector('.plate-caption');
 const motion = matchMedia('(prefers-reduced-motion: no-preference) and (min-width: 801px)');
 const captions = {
-  structure: 'PDB 8ZNL　PD-L1（青）とバインダー（水色）。金色はPD-L1の接触残基。',
+  structure: 'PDB 8ZNL　PD-L1（青）とバインダー（水色）。\n金色はPD-L1の接触残基。',
   pleat: '一本の曲線から、ねじれた面へ。',
   distances: 'PDB 8ZNLの座標を読み込んでいます。'
 };
@@ -26,7 +26,7 @@ async function loadDistances() {
   const { distances } = buildGeometry(binder);
   drawDistances(distances);
   return 'PDB 8ZNL　A鎖の8番と46番は ' + distances[7][45].toFixed(2) +
-    ' Å。点が濃いほどCα間の距離が短い。';
+    ' Å。\n点が濃いほどCα間の距離が短い。';
 }
 
 function drawDistances(rows) {

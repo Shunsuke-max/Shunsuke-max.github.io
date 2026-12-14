@@ -86,7 +86,7 @@ html { scroll-behavior: auto; }
   margin-top: 8px;
   line-height: 1.65;
 }
-.plate-caption { max-width: 31em; text-align: right; }
+.plate-caption { max-width: 31em; text-align: right; white-space: pre-line; line-break: strict; }
 .plate-views { display: flex; gap: 22px; flex: none; }
 .plate-views button {
   position: relative;
