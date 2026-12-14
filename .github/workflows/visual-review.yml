@@ -27,55 +27,57 @@ jobs:
           trap 'kill "$server" || true' EXIT
           node --input-type=module <<'END_RENDER'
           import { chromium } from 'playwright';
-          const browser=await chromium.launch({headless:true,args:['--enable-unsafe-swiftshader']});
-          const urls=["https://www.isomorphiclabs.com/","https://www.isomorphiclabs.com/our-tech","https://www.pentagram.com/work/isomorphic-labs","https://shunsuke-max.github.io/","https://shunsuke-max.github.io/studies/foldlens/","https://shunsuke-max.github.io/exhibition/"];
-          async function observe(page,n,w,section){
-            const r=await page.evaluate(()=>{
-              const samples=[], w=innerWidth, h=innerHeight;
-              for(const el of document.querySelectorAll('header,nav,main,section,h1,h2,h3,p,button,a,img,video,canvas,svg,figure,[class*="title"],[class*="heading"]')){
-                const rect=el.getBoundingClientRect(),style=getComputedStyle(el);
-                if(rect.top>h||rect.bottom<0||rect.width<15||rect.height<14||style.visibility==='hidden')continue;
-                const tag=el.localName;
-                samples.push([tag,...[rect.x,rect.y,rect.width,rect.height].map(Math.round),style.fontFamily.split(',')[0],style.fontWeight,style.fontSize,style.lineHeight,style.letterSpacing,style.color,style.backgroundColor,style.position]);
-              }
-              return {title:document.title,samples,count:document.querySelectorAll('video').length,animations:document.getAnimations().length};
-            });
-            console.log('Observation',n,w,section,r.title,r.count,r.animations);
-            const items=r.samples.filter(s=>['h1','h2','p','canvas','video','nav','img'].includes(s[0])).slice(0,5);
-            console.log('Visual',n,w,section,JSON.stringify(items.length?items:r.samples.slice(0,4)));
-            const shot=await page.screenshot({type:'jpeg',quality:78,timeout:14000});
-            if(n>=3){if(!section) console.log('Preview-live'+n+'-'+w+' '+shot.toString('base64'));return;}
-            // Record only abstract color distribution and layout edges. No reference assets.
-            const canvas=await browser.newPage();
-            let out=await canvas.evaluate(async ({data,w,h,boxes})=>{
-              const photo=new Image();photo.src='data:image/jpeg;base64,'+data;await photo.decode();
-              const band=document.createElement('canvas');band.width=44;band.height=Math.round(44*h/w);
-              const q=band.getContext('2d');q.imageSmoothingQuality='high';q.drawImage(photo,0,0,band.width,band.height);
-              const c=document.createElement('canvas');c.width=w*.45;c.height=h*.45;const g=c.getContext('2d');
-              g.drawImage(band,0,0,c.width,c.height);g.scale(.45,.45);
-              for(const [t,x,y,b,k] of boxes) {
-                g.strokeStyle=['h1','h2','p'].includes(t)?'#fb662a':'#41556a88';g.lineWidth=2;g.strokeRect(x,y,b,k);
-              }
-              return c.toDataURL('image/jpeg',.88).split(',')[1]
-            },{data:shot.toString('base64'),w,h:page.viewportSize().height,boxes:r.samples.slice(0,40)});
-            await canvas.close();
-            console.log('Preview-map'+n+'-'+section+'-'+w+' '+out);
+          import { mkdirSync, writeFileSync } from 'node:fs';
+          mkdirSync('artifacts/visual',{recursive:true});
+          const css = `
+          *{box-sizing:border-box}body{margin:0;background:#fafbf9;font:15px/1.85 Arial,'Noto Sans CJK JP',sans-serif;color:#0a252b}body:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 50% 65% at 71% 43%,#daf2ef 0%,transparent 90%);z-index:-1}
+          header,footer{margin:0 5%;height:82px;border-bottom:1px solid #bdccca;display:flex;align-items:center;justify-content:space-between;font-size:14px}
+          header strong{font:normal 28px/1.2 Arial;letter-spacing:-1.45px;display:flex;gap:10px;align-items:center}header svg{width:48px} nav{display:flex;gap:34px}
+          main{margin:0 5%;position:relative;display:grid;grid-template-columns:5fr 7fr;min-height:clamp(590px,48vw,815px);align-items:center}
+          section{position:relative;z-index:1}h1{font:300 clamp(32px,3.65vw,70px)/1.38 Arial,'Noto Sans CJK JP',sans-serif;letter-spacing:-.034em;margin:.5em 0}p{max-width:28em;margin:0 0 2em}aside{display:flex;gap:26px}a{padding:8px 0;display:flex;gap:34px;align-items:center;border-bottom:1px solid;color:#102e34;text-decoration:none;font-size:14px}
+          small,label{font-size:13px;letter-spacing:.012em;color:#48636a}label{display:block;position:absolute;bottom:20px;right:0}canvas{display:block;width:114%;margin-left:-10%;max-height:53vw;object-fit:contain}footer{border-block:1px solid #bdccca;font-size:20px}footer span{font-size:14px}
+          .b main{grid-template-columns:1fr 1fr;min-height:50vw}.b canvas{width:77%;margin:auto}.b label{inset:auto auto 36px 50%}.b:before{background:linear-gradient(90deg,#fafbf9 50%,#f0f7f7 50%)}.b section{display:grid;grid-template-columns:1fr 3fr;padding-right:7%}.b small,.b aside,.b p,.b h1{grid-column:2}.b h1{font-size:3vw;margin:28px 0 22px}.b label{position:static;text-align:center}.b section:before{content:"01";font-size:22px;color:#146566;border-top:1px solid;width:70%}
+          .c main{grid-template-columns:7fr 5fr}.c:before{background:linear-gradient(120deg,#e7f5f0,transparent 60%)}.c canvas{width:107%;margin-left:-9%}.c section{grid-area:1/2;padding-left:8%}.c figure{grid-area:1/1}.c h1{font-size:2.35vw}.c p{margin:22px 0 34px}.c a{border-top:1px solid #acbfbd;border-bottom:none;justify-content:space-between;padding:14px 0;font-size:19px}.c label{inset:auto auto 24px 0}figure{margin:0}
+          @media(max-width:740px){header{height:60px}header strong{font-size:21px;gap:6px}header svg{width:32px}nav{gap:15px;font-size:12px}nav span:nth-child(3),nav span:nth-child(4){display:none}main, .b main,.c main{display:flex;flex-direction:column;padding-top:30px;align-items:stretch}.b section,.c section{display:block;padding:0}.b section:before{display:none}.b:before{background:#f7faf8}h1,.b h1,.c h1{font-size:32px;margin:12px 0}p{font-size:14px;margin-bottom:18px}aside{gap:20px}a{gap:12px;font-size:13px}canvas,.c canvas{width:110%;margin-left:-5%;max-height:80vw}label,.c label{position:static;text-align:center;font-size:11px;margin:5px 0 14px}.b canvas{margin-top:22px}.c a{font-size:15px;padding:9px 0}.c canvas{max-height:55vw}footer{height:64px}}
+          `;
+          const links = '<aside><a>代表作品を見る　↓</a><a>3D展示を開く　↗</a></aside>';
+          const works = ['FoldLens','タンパク質設計','世界モデルと物体分離','BioEmu-2'];
+          const heading = '<small>Shunsuke Asai　 /　研究・開発</small><h1>AIの予測を、<br>どう確かめるか。</h1><p>薬学を学びながら、タンパク質の構造予測を比較するツールを開発しています。動画解析では、追加学習と推論時の補正の効果を調べました。</p>';
+          const browser=await chromium.launch();
+          for(const variant of ['a','b','c']){
+          const matrix = variant==='b';
+          const html = '<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>'+css+'</style><body class="'+variant+'"><header><strong><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 52 36" fill="none" stroke="#0d282c" stroke-width="1.45">  <path d="M2 24C5 -7 19 4 26 18S44 44 50 12"/>  <path d="M2 22.7C6 -4 20 7 26 18S44 41 50 13.3"/>  <path d="M2 21.4C7 -1 21 10 26 18S44 38 50 14.6"/>  <path d="M2 20.1C8 2 22 13 26 18S44 35 50 15.9"/>  <path d="M2 18.8C9 5 23 16 26 18S44 32 50 17.2"/>  <path d="M2 17.5C10 8 24 19 26 18S44 29 50 18.5"/></svg>Morphē</strong><nav><span>作品</span><span>3D展示</span><span>自己紹介</span><span>GitHub ↗</span><span>EN</span></nav></header><main><section>'+heading+(variant==='c'?works.map((t,i)=>'<a><small>0'+(i+1)+'</small>'+t+'<span>↗</span></a>').join(''):links)+'</section><figure><canvas width="'+(matrix?880:1800)+'" height="'+(matrix?880:1500)+'"></canvas><label>'+(matrix?'PDB 8ZNL　/　A鎖　　Cα間距離　　8 – 46':'Morphē　 /　 曲線の重なりによる抽象表現')+'</label></figure></main><footer>代表作品　<small>Selected works</small><span>01　—　04</span></footer>';
+          writeFileSync('concept.html',html);
+          for(const [width,height] of [[1440,900],[390,844]]){
+          const p=await browser.newPage({viewport:{width,height}});
+          await p.goto("http://127.0.0.1:4173/concept.html");
+          await p.evaluate(async variant=>{
+          function matrix(ctx) {
+          const ca = [[21.548,3.419,0.468],[18.72,1.21,-0.776],[17.36,0.712,2.747],[17.253,4.482,3.202],[15.594,4.82,-0.206],[12.998,2.294,0.926],[12.418,4.282,4.124],[11.896,7.456,2.109],[9.442,5.644,-0.16],[7.507,4.229,2.783],[7.387,7.694,4.359],[5.921,9.176,1.184],[3.25,6.452,1.213],[2.445,7.112,4.862],[1.962,10.797,4.054],[-0.309,10.025,1.096],[-2.696,7.947,3.185],[-2.693,10.632,5.905],[-3.742,13.252,3.337],[-6.538,11.049,1.955],[-7.797,9.698,5.303],[-10.857,10.831,7.267],[-9.975,9.139,10.534],[-8.046,11.014,13.253],[-7.076,7.627,14.709],[-5.712,6.42,11.369],[-3.792,9.665,10.863],[-2.246,9.414,14.342],[-1.307,5.787,13.688],[0.453,6.659,10.43],[2.154,9.632,12.054],[3.485,7.242,14.722],[4.862,5.098,11.908],[6.604,8.199,10.533],[8.197,9.097,13.852],[9.282,5.469,14.157],[10.912,5.836,10.717],[12.502,9.152,11.684],[13.833,7.579,14.878],[15.451,4.7,12.991],[16.892,6.378,9.915],[17.568,9.956,11.097],[17.033,11.099,7.536],[16.37,14.686,6.387],[13.921,13.541,3.684],[11.885,11.445,6.123],[12.035,14.413,8.498],[10.536,16.791,5.954],[7.821,14.264,5.151],[7.088,13.984,8.889],[6.964,17.782,9.191],[4.439,18.021,6.355],[2.393,15.128,7.78],[2.163,16.82,11.198],[0.223,19.654,9.505],[-2.587,17.182,8.719],[-2.999,15.905,12.308],[-5.875,18.183,13.205]];
+          const n = ca.length, k = 14;
+          ctx.translate(34, 34);
+          ctx.fillStyle = '#f4f9fa';
+          ctx.strokeStyle='#bdcece';ctx.strokeRect(-6,-6,n*k+12,n*k+12)
+          for (const [y,a] of ca.entries()) for(const [x,b] of ca.entries()){
+            const d = Math.hypot(...a.map((u,i)=>u-b[i]));
+            ctx.fillStyle = 'hsl('+(174+Math.min(1,d/16)*40)+' 60% '+Math.min(94,24+d*3.55)+'%)';
+            ctx.beginPath();ctx.arc(k*x+7,k*y+7, Math.max(1.5,6.4 - .16*d),0,Math.PI*2);ctx.fill()
           }
-          try{
-           for(const w of [1440,390]){
-             for(let start=0;start<urls.length;start+=3) await Promise.all(urls.slice(start,start+3).map(async(url,index)=>{
-               const n=start+index;
-               const p=await browser.newPage({viewport:{width:w,height:w===1440?900:844},deviceScaleFactor:n>=3&&w===1440?.65:1});
-               try{
-                const res=await p.goto(url,{waitUntil:'domcontentloaded',timeout:24000});
-                console.log('Observation',n,res.status());
-                await p.waitForTimeout(n<3?2900:800);
-                await observe(p,n,w,0);
-                if(n<3&&w===1440){
-                  await p.mouse.wheel(0,920);await p.waitForTimeout(1200); await observe(p,n,w,1)
-                }
-               }catch(e){console.log('Failure',n,e.message.slice(0,240))}finally{await p.close()}
-             }));
-           }
-          } finally {await browser.close()}
+          ctx.strokeStyle='#133741';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(7*k+7,-16);ctx.lineTo(7*k+7,45*k+7);ctx.lineTo(59*k,45*k+7);ctx.stroke()
+          ctx.beginPath();ctx.arc(7*k+7,45*k+7,14,0,Math.PI*2);ctx.stroke()
+          }
+          const canvas=document.querySelector('canvas');
+          if(variant==='b')matrix(canvas.getContext('2d'));else{const {weave}=await import('/assets/js/pleat.mjs');weave(canvas,variant==='a'?0:.53,variant==='a'?58:19)}
+          await document.fonts.ready;
+          },variant);
+          const name=variant+'-'+width;
+          const buf=await p.screenshot({path:'artifacts/visual/'+name+'.jpg',type:'jpeg',quality:89});
+          console.log('Preview-'+name+' '+buf.toString('base64'));
+          await p.close();
+          }}
+          await browser.close();
           END_RENDER
+      - uses: actions/upload-artifact@v7
+        with:
+          name: rnd1-review
+          path: artifacts/visual/
