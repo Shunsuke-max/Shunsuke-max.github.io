@@ -26,26 +26,48 @@ jobs:
           server=$!
           trap 'kill "$server" || true' EXIT
           node --input-type=module <<'END_RENDER'
-          import { chromium } from 'playwright';
-          import { mkdirSync } from 'node:fs';
+          import {chromium} from 'playwright';
+          import {mkdirSync} from 'node:fs';
+          import {createRequire} from 'node:module';
+          const require=createRequire(import.meta.url);
           mkdirSync('artifacts/visual',{recursive:true});
-          const browser=await chromium.launch(), p=await browser.newPage({viewport:{width:1620,height:900}});
-          await p.goto("http://127.0.0.1:4173/robots.txt");
-          await p.evaluate(async ()=>{
-          const {weave}=await import('/assets/js/pleat.mjs');
-          document.body.innerHTML='';
-          document.body.style='display:grid;grid-template-columns:repeat(3,1fr);margin:0;background:#f6fbfa';
-          window.analyze=async()=>{};
-          for(const v of [-.88,-.45,-.15,.1,.36,.69]){
-          let canvas=document.createElement('canvas');
-          canvas.width=1080;canvas.height=900;canvas.style.width='540px';document.body.append(canvas);
-          weave(canvas,v,36);
-          }});
-          const buf=await p.screenshot({path:'artifacts/visual/orbits.jpg',type:'jpeg',quality:94});
-          console.log('Preview-orbits '+buf.toString('base64'));
+          const browser=await chromium.launch();
+          for(const [width,height] of [[1440,900],[390,844],[320,640],[1024,768],[768,1024]]){
+           const p=await browser.newPage({viewport:{width,height},reducedMotion:'reduce'});
+           p.on('pageerror',e=>console.log('Observation error '+e.message.slice(0,200)));
+           await p.route('https://cdn.jsdelivr.net/**',route=>route.abort());
+           const go=async(route='')=>{await p.goto("http://127.0.0.1:4173/"+route,{waitUntil:'domcontentloaded'}); await p.evaluate(()=>document.fonts.ready);};
+           const qa=async (name)=>{
+             await p.addScriptTag({path:require.resolve('axe-core/axe.min.js')});
+             const r=await p.evaluate(async()=>{const a=await axe.run({runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}});return a.violations.map(x=>[x.id,x.nodes.length,x.nodes[0].target,x.nodes[0].failureSummary.slice(0,185)]);});
+             console.log('Observation axe',name,width,JSON.stringify(r).slice(0,1100));
+           };
+           const snap=async (tag)=>{const name=tag+'-'+width;await p.waitForTimeout(130);const b=await p.screenshot({path:'artifacts/visual/'+name+'.jpg',type:'jpeg',quality:86});console.log('Preview-'+name+' '+b.toString('base64'))};
+           await go();
+           await p.locator('.structure img').evaluate(img=>img.decode());
+           await snap('home');
+           console.log('Observation home',width,await p.evaluate(()=>JSON.stringify([document.documentElement.scrollWidth,...['.top','.profile-copy','.profile h1','.profile-actions','.structure','.plate figcaption','#works'].map(s=>{const {x,y,width,height}=document.querySelector(s).getBoundingClientRect();return [x,y,width,height].map(Math.round)})])));
+           if(width===1440||width===390){
+           await qa('intro');
+           for(const id of ['distances','structure']){
+             await p.locator('[data-view="'+id+'"]').click();
+             if(id==='distances') await p.waitForFunction(()=>document.querySelector('.plate-caption').textContent.includes('5.66'),null,{timeout:5000});
+             await snap(id);
+           }
+           for(const id of ['works','work-foldlens','work-design','work-world','work-ensemble','work-speech','work-part5','work-gci','work-morphe','work-molecules','about']){
+             await p.evaluate(id=>document.getElementById(id).scrollIntoView(),id);
+             await p.waitForTimeout(300);
+             if(width===1440||!['work-speech','work-gci','work-morphe','work-molecules'].includes(id))await snap(id);
+           }
+           for(const route of ['studies/foldlens/','studies/ensemble/','exhibition/','en/']){
+             await go(route);await snap(route.split('/').filter(Boolean).at(-1));if(width===390)await qa(route);
+           }
+           }
+           await p.close();
+          }
           await browser.close();
           END_RENDER
       - uses: actions/upload-artifact@v7
         with:
-          name: rnd3-review
+          name: rnd4-review
           path: artifacts/visual/

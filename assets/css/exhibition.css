@@ -1,40 +1,7 @@
-/* Project exhibition: curated museum-grade showcase */
-.exhibition {
-  margin: 0 calc(-1 * max(32px, (100vw - 1036px) / 2));
-  padding: 0 clamp(22px, 6vw, 88px);
-  overflow-x: clip;
-  background:
-    radial-gradient(ellipse 70% 35% at 50% 0%, color-mix(in oklab, #142733 38%, transparent), transparent 65%),
-    var(--background);
-  color: var(--text);
-}
-
+/* Figure, measure, controls and annotations. Page grid lives in portfolio.css. */
+.exhibition { overflow-x: clip; }
 .exhibition a { color: var(--accent); }
-.exhibition [hidden] { display: none !important; }
-
-.exhibition-intro {
-  display: flex;
-  justify-content: space-between;
-  gap: 24px;
-  align-items: end;
-  padding: 84px 0 36px;
-  border-bottom: 1px solid var(--line);
-}
-
-.exhibition-intro h2 {
-  font-size: clamp(2.1rem, 1.2rem + 3.5vw, 4.4rem);
-  font-weight: 600;
-  letter-spacing: -0.045em;
-  line-height: 1.12;
-  margin: 8px 0 0;
-}
-
-.exhibition-intro p {
-  font-size: 0.9rem;
-  color: var(--muted);
-  max-width: 310px;
-  margin: 0;
-}
+.exhibition-intro h2 { text-wrap: balance; }
 
 .exhibit-index {
   font-family: var(--font-mono);
@@ -46,60 +13,20 @@
 }
 
 .exhibit {
-  min-height: min(760px, 86svh);
-  padding: 68px 0;
-  border-bottom: 1px solid var(--line);
   display: grid;
-  grid-template-columns: minmax(240px, 0.82fr) minmax(0, 1.45fr);
-  gap: clamp(26px, 5vw, 76px);
   align-items: center;
   position: relative;
-  content-visibility: auto;
-  contain-intrinsic-size: auto none auto 740px;
-}
-
-.exhibit.reverse {
-  grid-template-columns: minmax(0, 1.45fr) minmax(240px, 0.82fr);
+  border-bottom: 1px solid var(--line);
 }
 .exhibit.reverse .exhibit-copy { grid-column: 2; grid-row: 1; }
 .exhibit.reverse .exhibit-visual { grid-column: 1; grid-row: 1; }
 
-.exhibit-copy h3 {
-  font-size: clamp(2rem, 1.15rem + 2.8vw, 3.6rem);
-  letter-spacing: -0.04em;
-  line-height: 1.14;
-  margin: 10px 0 20px;
-  font-weight: 600;
-}
-
-.exhibit-copy h3.jp {
-  font-size: clamp(1.7rem, 1.05rem + 2.1vw, 2.85rem);
-}
-
 .exhibit-copy p {
   font-size: 0.9375rem;
   line-height: 1.9;
-  color: #c2d0d4;
+  color: var(--text);
   max-width: 34em;
   margin: 0 0 18px;
-}
-
-.exhibit-badges {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin: 0 0 22px;
-}
-
-.exhibit-badge {
-  font-family: var(--font-mono);
-  font-size: 0.68rem;
-  line-height: 1.4;
-  padding: 4px 10px;
-  border-radius: 999px;
-  color: #d6e8e6;
-  background: color-mix(in oklab, var(--accent) 12%, var(--surface));
-  border: 1px solid color-mix(in oklab, var(--accent) 28%, transparent);
 }
 
 .exhibit-actions {
@@ -113,24 +40,15 @@
 .exhibit-copy .exhibit-link {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  padding: 10px 18px;
-  min-block-size: 40px;
-  border-radius: 999px;
-  border: 1px solid color-mix(in oklab, var(--accent) 55%, transparent);
-  background: linear-gradient(to bottom var(--in-oklab), color-mix(in oklab, var(--accent) 18%, var(--surface)), color-mix(in oklab, var(--accent) 10%, var(--surface)));
+  padding: 8px 0;
+  min-block-size: 44px;
+  border-bottom: 1px solid currentColor;
   color: var(--text-strong);
   text-decoration: none;
-  font-size: 0.84rem;
-  font-weight: 600;
+  font-size: .93rem;
+  line-height: 1.6;
 }
-
-.exhibit-copy .exhibit-link:hover {
-  border-color: var(--accent);
-  background: color-mix(in oklab, var(--accent) 26%, var(--surface));
-  color: #ffffff;
-}
-
+.exhibit-copy .exhibit-link:hover { color: var(--accent); }
 .exhibit-secondary-links {
   display: flex;
   flex-wrap: wrap;
@@ -143,9 +61,9 @@
   align-items: center;
   gap: 4px;
   font-size: 0.78rem;
-  color: #b7c8cd;
+  color: var(--muted);
   text-decoration: underline;
-  text-decoration-color: color-mix(in oklab, #b7c8cd 45%, transparent);
+  text-decoration-color: color-mix(in oklab, var(--muted) 45%, transparent);
 }
 
 .exhibit-copy .secondary-link:hover {
@@ -158,57 +76,28 @@
   position: relative;
 }
 
-.exhibit-visual::before {
-  content: "";
-  position: absolute;
-  inset: -14% -8%;
-  pointer-events: none;
-  z-index: 0;
-  background: radial-gradient(ellipse at 50% 45%, color-mix(in oklab, var(--accent) 10%, transparent), transparent 68%);
-  opacity: 0.85;
-}
-
 .visual-frame {
-  position: relative;
-  z-index: 1;
-  background: linear-gradient(to bottom var(--in-oklab), #121f2b, #0c151e);
-  border: 1px solid var(--line-strong);
-  border-radius: 14px;
-  overflow: hidden;
-  box-shadow: var(--shadow-frame);
+  border-block: 1px solid var(--line-strong);
+  background: var(--background-elevated);
 }
-
 .visual-toolbar {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   justify-content: space-between;
-  gap: 10px;
-  padding: 12px 16px;
+  gap: 8px;
+  font-size: .84rem;
+  padding: 13px 0;
+  color: var(--text);
   border-bottom: 1px solid var(--line);
-  background: color-mix(in oklab, #080f16 65%, transparent);
-  color: #b8c9ce;
-  font-family: var(--font-mono);
-  font-size: 0.6875rem;
-  line-height: 1.4;
+  background: var(--background);
 }
-
-.visual-toolbar .live-mark {
-  display: inline-block;
-  background: var(--accent);
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  margin-right: 8px;
-  box-shadow: 0 0 8px color-mix(in oklab, var(--accent) 70%, transparent);
-}
-
+.visual-toolbar span + span { font-size: .76rem; color: var(--muted); text-align: right; }
 .exhibit-tabs {
   display: flex;
-  gap: 6px;
+  gap: 5px 15px;
   flex-wrap: wrap;
-  padding: 11px 16px;
+  padding: 6px 14px;
   border-bottom: 1px solid var(--line);
-  background: color-mix(in oklab, #0a121a 55%, transparent);
 }
 
 .exhibit-tabs button, .pipeline-step {
@@ -217,26 +106,17 @@
   font-weight: 500;
   line-height: 1.4;
   min-block-size: 36px;
-  padding: 6px 13px;
-  border: 1px solid var(--line-strong);
-  background: color-mix(in oklab, var(--surface) 90%, transparent);
-  color: #dce7e9;
-  border-radius: 8px;
-  cursor: pointer;
+  padding: 8px 5px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--muted);
 }
-
-.exhibit-tabs button:hover:not([aria-pressed="true"]),
-.pipeline-step:hover:not([aria-pressed="true"]) {
-  border-color: color-mix(in oklab, var(--accent) 60%, transparent);
-  color: var(--text-strong);
-}
-
-.exhibit-tabs button[aria-pressed="true"],
-.pipeline-step[aria-pressed="true"] {
-  background: var(--accent);
+.exhibit-tabs button:hover, .pipeline-step:hover { background: var(--surface); color: var(--text-strong); }
+.exhibit-tabs button[aria-pressed="true"], .pipeline-step[aria-pressed="true"] {
   border-color: var(--accent);
-  color: #071217;
-  font-weight: 650;
+  color: var(--accent);
+  font-weight: 500;
 }
 
 .exhibit-tabs button:focus-visible,
@@ -253,7 +133,7 @@
   height: auto;
   max-height: 490px;
   object-fit: contain;
-  background: #0a1118;
+  background: var(--surface);
   min-height: 120px;
 }
 
@@ -262,26 +142,26 @@
   display: grid;
   place-items: center;
   min-height: 180px;
-  background: #091017;
+  background: var(--surface);
 }
 
 .image-area a { display: block; width: 100%; }
 .image-area a:hover img { filter: brightness(1.04); }
 
 .visual-caption {
-  padding: 13px 16px;
+  padding: 14px 0;
   margin: 0;
   font-size: 0.76rem;
   line-height: 1.7;
   color: var(--muted);
   border-top: 1px solid var(--line);
-  background: color-mix(in oklab, #080f16 45%, transparent);
+  background: var(--background);
 }
 
 .visual-caption a { color: var(--accent); }
-.image-unavailable { padding: 24px; color: #c2cfd1; font-size: 0.8125rem; }
+.image-unavailable { padding: 24px; color: var(--text); font-size: 0.8125rem; }
 
-/* Quantitative KPI strip */
+/* Measured values share a baseline and a single rule. */
 .exhibit-metrics {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -293,16 +173,14 @@
   display: flex;
   flex-direction: column;
   gap: 4px;
-  padding: 11px 12px;
-  border-radius: 10px;
-  background: color-mix(in oklab, var(--surface) 82%, transparent);
-  border: 1px solid var(--line);
+  padding: 12px 0;
+  border-block: 1px solid var(--line);
 }
 
 .exhibit-metric strong {
-  font-family: var(--font-mono);
-  font-weight: 600;
-  font-size: clamp(1.05rem, 0.85rem + 0.85vw, 1.42rem);
+  font-family: var(--font-body);
+  font-weight: 400;
+  font-size: clamp(1.14rem, 1.8vw, 1.86rem);
   line-height: 1.15;
   white-space: nowrap;
   color: var(--text-strong);
@@ -330,7 +208,7 @@
   align-items: baseline;
   gap: 10px;
   font-size: 0.76rem;
-  color: #bfd0d4;
+  color: var(--text);
   margin-bottom: 14px;
 }
 
@@ -378,25 +256,16 @@
   display: block;
   width: min(32px, 78%);
   height: var(--bar);
-  background: linear-gradient(to top var(--in-oklab), #2f5b69, #6ea9b0);
-  border-radius: 5px 5px 2px 2px;
-  box-shadow: inset 0 1px 0 color-mix(in oklab, white 24%, transparent);
+  background: #59989a;
 }
-
-.frame-bar:hover .bar {
-  background: linear-gradient(to top var(--in-oklab), #3f7687, #88c9ce);
-}
-
-.frame-bar[aria-pressed="true"] .bar {
-  background: linear-gradient(to top var(--in-oklab), #b68847, #f2d39c);
-  box-shadow: 0 0 16px color-mix(in oklab, var(--gold) 36%, transparent);
-}
-
+.frame-bar:hover .bar { background: #266c77; }
+.frame-bar[aria-pressed="true"] .bar { background: #1b537e; }
 .frame-bar[aria-pressed="true"] {
-  color: #f9dfb4;
-  font-weight: 600;
+  color: var(--text-strong);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font-weight: 500;
 }
-
 .ensemble-selection {
   display: flex;
   justify-content: space-between;
@@ -404,7 +273,7 @@
   flex-wrap: wrap;
   margin: 14px 0 4px;
   font-size: 0.8125rem;
-  color: #c2d2d6;
+  color: var(--text);
 }
 
 .ensemble-selection strong {
@@ -413,14 +282,11 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Framed scientific figure card so light matplotlib plots harmonize with dark UI */
+/* Keep the published plot intact, with its legend. */
 .figure-card {
   margin: 4px 16px 16px;
   padding: 10px 10px 8px;
-  border-radius: 10px;
   background: #f5f7fa;
-  border: 1px solid color-mix(in oklab, white 18%, transparent);
-  box-shadow: 0 8px 24px color-mix(in oklab, #000000 35%, transparent);
 }
 
 .figure-card a { display: block; }
@@ -429,7 +295,7 @@
   max-height: 232px;
   background: #f5f7fa;
   object-fit: contain;
-  border-radius: 6px;
+  border-radius: 2px;
   min-height: 0;
 }
 
@@ -450,9 +316,7 @@
   align-items: center;
   gap: 20px;
   padding: 28px 24px;
-  background:
-    radial-gradient(ellipse 56% 52% at 32% 48%, color-mix(in oklab, #25485b 72%, transparent), transparent 76%),
-    #0b141d;
+  background: var(--surface);
 }
 
 .phone-shell {
@@ -465,7 +329,7 @@
   border-radius: 30px;
   box-shadow:
     inset 0 1px 1px color-mix(in oklab, white 28%, transparent),
-    0 20px 48px color-mix(in oklab, #000000 62%, transparent);
+    0 14px 28px #325c641f;
   overflow: hidden;
 }
 
@@ -476,15 +340,15 @@
   max-height: 440px;
 }
 
-.phone-copy { color: #c4d2d6; font-size: 0.84rem; line-height: 1.75; }
-.phone-copy strong { font-size: 1.3rem; font-weight: 600; line-height: 1.35; color: var(--text-strong); display: block; margin-bottom: 10px; }
+.phone-copy { color: var(--text); font-size: 0.84rem; line-height: 1.75; }
+.phone-copy strong { font-size: 1.3rem; font-weight: 500; line-height: 1.35; color: var(--text-strong); display: block; margin-bottom: 10px; }
 .phone-copy p { margin: 0; }
 
 /* Publication-grade computational pipeline panel */
 .pipeline { padding: 20px 18px 18px; }
 .pipeline-track { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
 .pipeline-step { padding: 10px 6px; min-width: 0; font-size: 0.78rem; position: relative; text-align: center; }
-.pipeline-step span { display: block; font-family: var(--font-mono); font-size: 0.625rem; margin-bottom: 4px; opacity: 0.8; }
+.pipeline-step span { display: block; font-family: var(--font-mono); font-size: 0.625rem; margin-bottom: 4px; opacity: 1; }
 .pipeline-step[aria-pressed="true"] span { opacity: 1; }
 
 .pipeline-graphic {
@@ -492,9 +356,9 @@
   width: 100%;
   height: auto;
   margin: 14px 0 0;
-  border-radius: 10px;
+  border-radius: 2px;
   border: 1px solid var(--line);
-  background: #081018;
+  background: #edf5f4;
 }
 
 .pipeline-graphic g[data-phase] { opacity: 0; pointer-events: none; }
@@ -505,7 +369,7 @@
   padding: 16px 2px 0;
   margin-top: 14px;
   min-block-size: 92px;
-  color: #c2d2d5;
+  color: var(--text);
   font-size: 0.875rem;
   line-height: 1.75;
 }
@@ -514,7 +378,7 @@
   display: block;
   color: var(--text-strong);
   font-size: 1.08rem;
-  font-weight: 600;
+  font-weight: 500;
   margin-bottom: 6px;
 }
 
@@ -545,23 +409,19 @@
 }
 
 @media (max-width: 800px) {
-  .exhibition { margin: 0 -20px; padding: 0 20px; }
-  .exhibition-intro { padding: 52px 0 26px; display: block; }
-  .exhibition-intro p { margin-top: 12px; }
-  .exhibit, .exhibit.reverse { grid-template-columns: 1fr; gap: 24px; padding: 44px 0; min-height: 0; }
   .exhibit.reverse .exhibit-copy, .exhibit.reverse .exhibit-visual { grid-column: auto; grid-row: auto; }
   .exhibit-copy h3 { margin-bottom: 12px; }
   .exhibit-copy p { margin-bottom: 14px; }
   .exhibit-metrics { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
-  .exhibit-metric { padding: 8px 9px; }
+  .exhibit-metric { padding: 8px 0; }
   .exhibition .exhibit-visual { transform: none; }
   .phone-stage { grid-template-columns: 1fr; padding: 18px 14px; gap: 14px; text-align: center; }
   .pipeline { padding: 14px 12px; }
   .pipeline-track { gap: 4px; }
   .pipeline-step { font-size: 0.68rem; padding: 8px 3px; }
-  .visual-toolbar { font-size: 0.625rem; padding: 10px 12px; }
-  .exhibit-tabs { padding: 10px 12px; }
-  .exhibit-tabs button { font-size: 0.74rem; padding: 5px 10px; }
+  .visual-toolbar { font-size: .77rem; padding: 10px 0; }
+  .exhibit-tabs { padding: 3px 8px; gap: 4px; }
+  .exhibit-tabs button { font-size: .76rem; padding: 5px; }
   .figure-card { margin: 4px 12px 12px; }
 }
 
