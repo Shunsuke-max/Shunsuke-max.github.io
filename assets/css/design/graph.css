@@ -108,7 +108,7 @@
     top: 108px
   }
 
-  .design-stage[data-design-step="2"] .design-copy h1 {
+  .design-stage[data-design-step="2"] .design-copy h2 {
     font-size: clamp(28px, 3.2vw, 46px);
     margin: 8px 0
   }
@@ -460,7 +460,7 @@
     top: clamp(118px, 17vh, 165px)
   }
 
-  .design-stage[data-design-step="2"] .design-copy h1 {
+  .design-stage[data-design-step="2"] .design-copy h2 {
     font-size: clamp(34px, 3.7vw, 54px)
   }
 
@@ -506,7 +506,7 @@
     top: 92px
   }
 
-  .design-stage[data-design-step="2"] .design-copy h1 {
+  .design-stage[data-design-step="2"] .design-copy h2 {
     font-size: clamp(1.5rem, 5.8vw, 2.2rem)
   }
 
@@ -597,7 +597,7 @@
     top: clamp(102px, 14vh, 128px);
   }
 
-  .design-copy h1 {
+  .design-copy h2 {
     font-size: clamp(1.95rem, 1.1rem + 2.4vw, 3.05rem);
     margin: 8px 0 10px;
   }
@@ -627,7 +627,7 @@
     top: 96px
   }
 
-  .design-stage[data-design-step="2"] .design-copy h1 {
+  .design-stage[data-design-step="2"] .design-copy h2 {
     font-size: clamp(28px, 3vw, 42px);
     margin: 5px 0
   }

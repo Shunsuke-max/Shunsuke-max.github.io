@@ -4,7 +4,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { readdirSync } from 'node:fs';
 const html=readFileSync('index.html','utf8');
-const paths=['assets/css/base.css','assets/css/exhibition.css','assets/js/exhibition.js','assets/morphe-favicon.png','assets/js/design.js',...["assets/css/design/stage.css","assets/css/design/atomic.css","assets/css/design/graph.css","assets/css/design/refinements.css"]];
+const paths=['assets/8znl.webp','assets/css/portfolio.css','assets/css/base.css','assets/css/exhibition.css','assets/js/exhibition.js','assets/morphe-favicon.png','assets/js/design.js',...["assets/css/design/stage.css","assets/css/design/atomic.css","assets/css/design/graph.css","assets/css/design/refinements.css"]];
 const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);
 test('all local assets exist and are referenced',()=>{for(const p of paths){assert.ok(existsSync(p),p);assert.ok(html.includes(p),p);}assert.ok(existsSync('assets/data/8znl-ab.pdb'));assert.ok(readFileSync('assets/js/design.js','utf8').includes('assets/data/8znl-ab.pdb'));});
 test('IDs are unique and internal anchors resolve',()=>{assert.equal(new Set(ids).size,ids.length);for(const m of html.matchAll(/\bhref="#([^"]+)"/g))assert.ok(ids.includes(m[1]),m[1]);});
@@ -35,3 +35,25 @@ test('formula is in the source disclosure, not the main copy',()=>{
 import './geometry.test.mjs';
 
 import './reference.test.mjs';
+
+test('the project index covers the portfolio exactly once, in reading order', () => {
+  const index = html.match(/<nav class="work-list"[^>]*>([\s\S]*?)<\/nav>/)[1];
+  const targets = [...index.matchAll(/href="#(work-[^"]+)"/g)].map(m => m[1]);
+  const projects = [...html.matchAll(/<article [^>]*id="(work-[^"]+)"/g)].map(m => m[1]);
+  assert.deepEqual(targets, projects);
+  assert.equal(targets.length, 9);
+  assert.equal(html.match(/<h1\b/g).length, 1);
+  for (const match of html.matchAll(/\baria-labelledby="([^"]+)"/g)) assert.ok(ids.includes(match[1]));
+  for (const match of html.matchAll(/<img\b[^>]*>/g)) assert.match(match[0], /alt="[^"]+"/);
+});
+
+test('inference, untested research plans and demonstrations remain distinct', () => {
+  const competition = html.split('id="work-design"')[1].split('</article>')[0];
+  const [record, proposal] = competition.split('<section class="proposal"');
+  assert.match(record, /RFdiffusion3 → ProteinMPNN → RF3/);
+  assert.match(record, /実験での結合は未確認/);
+  assert.match(proposal, /未実施/);
+  assert.match(proposal, /独立テスト/);
+  assert.match(html, /モデルの学習と性能評価は今後の課題/);
+  assert.doesNotMatch(html, /World-Model-2026|drive\.google\.com|\.ipynb|localhost|file:\/\//i);
+});

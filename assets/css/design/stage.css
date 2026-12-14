@@ -126,7 +126,7 @@
   color: var(--accent);
 }
 
-.design-copy h1 {
+.design-copy h2 {
   font-size: clamp(2.15rem, 1.2rem + 3.4vw, 4.15rem);
   line-height: 1.15;
   letter-spacing: -0.04em;
@@ -720,7 +720,7 @@
     max-width: 420px;
   }
 
-  .design-copy h1 {
+  .design-copy h2 {
     font-size: clamp(1.75rem, 6.4vw, 2.65rem);
     margin: 6px 0 8px;
   }
@@ -917,7 +917,7 @@
     top: 88px;
   }
 
-  .design-copy h1 {
+  .design-copy h2 {
     font-size: 1.85rem;
     margin: 6px 0;
   }
@@ -948,7 +948,7 @@
     top: 86px;
   }
 
-  .design-copy h1 {
+  .design-copy h2 {
     font-size: 1.65rem;
   }
 }
