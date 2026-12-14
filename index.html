@@ -97,7 +97,7 @@
             <p>2鎖の例では全体のずれは小さくても、界面の予測誤差（PAE）の中央値は<strong>11.0 Å</strong>でした。全体の一致度と局所の不確かさを分けて表示しています。</p>
             <details class="case-note">
               <summary>数値の読み方とAIの役割</summary>
-              <p>RMSDは重ね合わせた座標のずれです。各系の中で予測同士を比べた値で、実験構造に対する誤差ではありません。分子の長さや構成が異なるため、2例の優劣も示しません。</p>
+              <p>RMSDは重ね合わせた座標のずれです。各系で参照とした1件の予測に、残り4件をそれぞれ重ねて比べました。実験構造に対する誤差ではありません。分子の長さや構成が異なるため、2例の優劣も示しません。</p>
               <p>数値はプログラムが計算し、AIは6つの読み取り専用ツールで根拠を参照します。公開デモのAI応答は事前に用意した再生例です。</p>
             </details>
             <div class="exhibit-actions"><a class="exhibit-link" href="studies/foldlens/">2例の比較と実装を読む →</a>
@@ -135,7 +135,7 @@
             <div class="exhibit-index">02 / PROTEIN DESIGN</div>
             <h3 class="jp" id="title-design">タンパク質設計コンペ</h3>
             <p class="case-lead">予測した形は、設計と一致するか。</p>
-            <p>Anthropic × Adaptyv 2026のOpen Trackに向け、標的への結合を目指し、小型タンパク質（バインダー）を設計しました。3つの学習済みモデルをつなぎ、設計から検証までの推論パイプラインをPythonで構築しました。</p>
+            <p>Anthropic × Adaptyv 2026のOpen Trackに向けて、標的に結合する小型タンパク質（バインダー）の候補を設計しました。3つの学習済みモデルをつなぎ、設計から検証までの推論パイプラインをPythonで構築しました。</p>
             <p class="method-line">RFdiffusion3 → ProteinMPNN → RF3</p>
             <div class="exhibit-actions design-entry">
               <a class="exhibit-link" href="#designJourney">3Dで設計の流れを体験する ↓</a>
@@ -146,7 +146,7 @@
             <p class="case-boundary">実験での結合は未確認です。ここで紹介するのは計算上の検討で、公式提出・選抜の実績は含みません。</p>
             <details class="case-note">
               <summary>標的ごとに、どこまで進めたか</summary>
-              <p><strong>EGFR</strong>　条件に応じて結合する候補の生成から再予測までをつなぎました。計算時間の制約で完了しなかった工程は、評価済みの結果と分けて記録しました。</p>
+              <p><strong>EGFR</strong>　条件によって結合の強さが変わるバインダーを目標に、候補の生成から構造の再予測までをつなぎました。GPUの時間制限で計算が途中で止まった場合は、未完了の工程と停止時の条件を記録しました。計算が終わらなかったことと、予測結果が設計と合わなかったことを区別するためです。</p>
               <p><strong>TfR1</strong>　再予測した構造の向きと接触を点検し、設計と食い違う例を提出用資料に整理しました。</p>
               <p><strong>KRAS G12D pMHC</strong>　計算手法を学ぶノートブックを作り、変異を見分けられるかを調べるための対照条件を検討しました。</p>
               <p>上の3モデルは実際につないだ推論の例です。公開資料に挙げたすべてのモデルを各標的で実行したわけではありません。</p>
@@ -699,7 +699,7 @@
       <div class="design-matrix-switch" role="group" aria-label="行列の表示切替"><button type="button" data-matrix-mode="adj" aria-pressed="true">近接行列</button><button type="button" data-matrix-mode="dist" aria-pressed="false">距離行列</button></div>
       <div id="designMatrixViewport"><canvas id="designMatrixCanvas" aria-describedby="designMatrixLegend designMatrixReadout" width="320" height="320" tabindex="0" aria-label="残基間行列。矢印キーで残基ペアを選択"></canvas></div>
       <p id="designMatrixLegend">近い残基：1（青緑・金）／ その他：0（暗色）／ 同じ残基：灰色</p>
-      <div id="designMatrixReadout" role="status"></div>
+      <div id="designMatrixReadout" role="status" aria-atomic="true"></div>
       <div class="design-graph-eyebrow"><span>バインダーの配列（鎖A）</span><span>1–58</span></div>
       <div id="designGraphSequence" class="design-graph-sequence" role="group" aria-label="バインダー配列から注目残基を選択"></div>
       <p class="design-matrix-help">行列のマスを選ぶか、矢印キーで移動すると模型も変わります。金色は近くの残基、白枠は比較中のペアです。</p>

@@ -11,7 +11,7 @@ test('IDs are unique and internal anchors resolve',()=>{assert.equal(new Set(ids
 test('JavaScript parses and literal element references resolve',()=>{for(const p of [...paths.filter(p=>p.endsWith('.js')),...readdirSync('assets/js/design').filter(p=>p.endsWith('.mjs')).map(p=>'assets/js/design/'+p)]){const js=readFileSync(p,'utf8');execFileSync(process.execPath,['--input-type=module','--check'],{input:js});for(const m of js.matchAll(/\b(?:by|get)\('([^']+)'\)/g))assert.ok(ids.includes(m[1]),m[1]);}});
 test('existing exhibits and design controls remain present',()=>{for(const id of ['designJourney','design','designCanvas','designAutoplay','designNext','designReplay','designTimeStep','designEvalSummary','work-foldlens','work-ensemble','work-part5','work-design'])assert.ok(ids.includes(id),id);assert.ok(!ids.includes('experiments'));assert.ok(!ids.includes('scaleJourney'));assert.match(html,/lang="ja"/);});
 
-test('Morphē is the the visible brand, with matching descriptive metadata',()=>{
+test('Morphē is the visible brand, with matching descriptive metadata',()=>{
   assert.match(html,/<title>Morphē \| Shunsuke Asai の研究・開発ポートフォリオ<\/title>/);
   assert.match(html,/<meta property="og:title" content="Morphē \| Shunsuke Asai の研究・開発ポートフォリオ">/);
   assert.match(html,/<a class="wordmark" href="\.\/">Morphē<\/a>/);

@@ -26,7 +26,7 @@
     <figcaption>図1　同じ8構造を異なる基準で調べた結果</figcaption>
     <div class="strip"><strong>標準検査を通過　8 / 8</strong><div aria-hidden="true"><i>✓</i><i>✓</i><i>✓</i><i>✓</i><i>✓</i><i>✓</i><i>✓</i><i>✓</i></div></div>
     <div class="strip"><strong>追加検査で衝突を検出　2 / 8</strong><div aria-hidden="true"><i class="hit">1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i class="hit">8</i></div></div>
-    <p class="note">構造1と8が該当。番号は左から1始まりで、公開記録のFrame 0〜7に対応します。2つの検査では調べる条件が異なります。</p>
+    <p class="note">構造1と8が該当。番号は左から1始まりで、公開記録のFrame 0〜7に対応します。標準検査はBioEmu-2の<code>check_physicality</code>、追加検査は鎖をまたぐ重原子間距離を使った独自の判定です。</p>
   </figure>
   <table>
     <caption>表1　追加検査で検出した鎖間の最短距離</caption>
@@ -41,7 +41,7 @@
   </section>
   <section>
     <h2>表面積と二次構造の読み方</h2>
-    <p>溶媒に触れる表面積（SASA）をShrake–Rupley法で求め、各鎖を分離したときのSASAの合計から複合体のSASAを引き、2で割った値を片側の埋没表面積としました。8構造の平均は2,411.3 Å²です。</p>
+    <p>溶媒に触れる表面積（SASA）をShrake–Rupley法で求め、各鎖を分離したときのSASAの合計から複合体のSASAを引き、2で割った値を片側の埋没表面積としました。8構造の平均は2,411.3 Å²で、範囲は2,234.6〜2,566.1 Å²です。</p>
     <p>VAMP721の136–185残基で、DSSPがαヘリックス（H）と判定した割合は、複合体8構造で平均70.2%、別に計算した単独100構造で平均9.1%でした。標本数と計算条件が異なり、この差を結合の効果とは解釈できません。</p>
     <p>今回の結果は、追加検査で見つかった具体例です。衝突の発生率を推定するには、異なるシードとより多くの構造での確認が必要です。</p>
     <p><a href="https://github.com/Shunsuke-max/vamp721-structural-ensemble">図表の出典と計算条件 ↗</a>　<a href="https://github.com/Shunsuke-max/vamp721-structural-ensemble/blob/main/src/ensemble_metrics.py">解析モジュール ↗</a></p>

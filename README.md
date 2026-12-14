@@ -1,6 +1,6 @@
 # Morphē
 
-AIによるタンパク質設計の流れを、実験構造とインタラクティブな可視化で学ぶサイト。研究・開発のポートフォリオも掲載しています。
+Shunsuke Asai の研究・開発ポートフォリオ。構造予測の比較、タンパク質設計、動画の物体分離、構造の品質検査を中心に、実装と検証の過程を紹介します。
 
 公開サイト: https://shunsuke-max.github.io/
 
@@ -13,6 +13,7 @@ node --test tests/static.test.mjs
 python3 -m http.server 4173
 ```
 
+- [改善計画・設計判断](docs/PORTFOLIO-PLAN.md) · [監査130項目](docs/AUDIT-130.md) · [検証結果と残課題](docs/VERIFICATION.md)
 - [開発・構成ガイド](docs/DEVELOPMENT.md)
 - [科学的なデータと計算](docs/GEOMETRY.md)
 

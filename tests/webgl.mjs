@@ -290,8 +290,16 @@ try {
       assert.ok(await page.locator('#designGraphMatrix').evaluate(el => el.matches(':modal')));
       await page.locator('#designMatrixZoom').click();
       assert.ok(await page.locator('#designMatrixViewport').evaluate(el => el.scrollWidth > el.clientWidth));
+      const readout = page.locator('#designMatrixReadout');
+      assert.equal(await readout.getAttribute('role'), 'status');
+      const original = await readout.innerText();
+      assert.match(original, /5\.66 Å/);
       await page.locator('#designMatrixCanvas').press('ArrowRight');
       assert.equal(await intro.getAttribute('data-graph-pair'), '47');
+      const current = await readout.innerText();
+      assert.notEqual(current, original);
+      assert.ok(current.includes(await page.locator('#designGraphDistance').textContent()));
+      assert.match(await page.locator('#designMatrixCanvas').getAttribute('aria-label'), /47/);
       await page.keyboard.press('Escape');
       assert.equal(await page.evaluate(() => document.activeElement.id), 'designGraphMatrixOpen');
       await page.locator('#designGraphMatrix').waitFor({ state: 'hidden' });

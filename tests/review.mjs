@@ -2,8 +2,7 @@
 export async function reviewPortfolio(browser) {
   const base = 'http://127.0.0.1:4173/';
   const cases = {
-    before: 'https://shunsuke-max.github.io/',
-    after: base,
+    intro: base,
     works: base + '#works',
     fold: base + '#work-foldlens',
     study: base + 'studies/foldlens/',
@@ -18,24 +17,20 @@ export async function reviewPortfolio(browser) {
     });
     try {
       for (const [name, url] of Object.entries(cases)) {
-        try {
-          await page.goto(url, {timeout: 18000, waitUntil: 'domcontentloaded'});
-          await page.evaluate(() => document.fonts.ready);
-          await page.evaluate(async () => {
-            for (const img of document.images) {
-              const {top, bottom} = img.getBoundingClientRect();
-              if (top < innerHeight && bottom > 0 && !img.hidden) await img.decode();
-            }
-          });
-          const data = await page.screenshot({
-            type: 'jpeg', quality: 84,
-            path: `artifacts/screenshots/review-${name}-${width}.jpg`
-          });
-          console.log('Preview-'+name+'-'+width+' '+data.toString('base64'));
-        } catch (error) {
-          if (name !== 'before') throw error;
-          console.warn('Public snapshot unavailable', error.message);
-        }
+        console.log('Review screenshot', name, width);
+        await page.goto(url, {timeout: 30000, waitUntil: 'load'});
+        await page.evaluate(() => document.fonts.ready);
+        await page.waitForFunction(() => {
+          for (const img of document.images) {
+            const {top, bottom} = img.getBoundingClientRect();
+            if (top < innerHeight && bottom > 0 && !img.hidden && !img.complete) return false;
+          }
+          return true;
+        }, undefined, {timeout: 15000});
+        await page.screenshot({
+          type: 'jpeg', quality: 84,
+          path: `artifacts/screenshots/review-${name}-${width}.jpg`
+        });
       }
     } finally {
       await page.close();
