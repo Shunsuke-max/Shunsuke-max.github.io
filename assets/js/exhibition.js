@@ -4,9 +4,9 @@ const get=id=>document.getElementById(id);
 const datasets={
  fold:[
   {src:"https://raw.githubusercontent.com/Shunsuke-max/foldlens-portfolio/main/assets/real-af3-case1-workspace.png",alt:'FoldLensで3D構造と予測誤差の分布を並べた画面',caption:'3D構造と、相対位置の誤差の見積もり（PAE）を対応づけて確認できます。'},
-  {src:"https://raw.githubusercontent.com/Shunsuke-max/foldlens-portfolio/main/assets/real-af3-case1-models.png",alt:'FoldLensで5つの予測構造を比較した画面',caption:'5つの予測で接触位置は一致しましたが、接触面でのPAEの中央値は11.0 Åでした。'},
+  {src:"https://raw.githubusercontent.com/Shunsuke-max/foldlens-portfolio/main/assets/real-af3-case1-models.png",alt:'FoldLensで5つの予測構造を比較した画面',caption:'2鎖の例で、重原子の接触ペアの一致率（Jaccard係数）は85〜91%。界面のPAEの中央値は11.0 Åでした。'},
   {src:"https://raw.githubusercontent.com/Shunsuke-max/foldlens-portfolio/main/assets/real-af3-case2-divergence.png",alt:'FoldLensの3鎖複合体の配置比較画面',caption:'3鎖からなる複合体の例です。鎖の配置が予測ごとに大きく異なります。'},
-  {src:"https://raw.githubusercontent.com/Shunsuke-max/foldlens-portfolio/main/assets/demo-tour-step5-agent.png",alt:'FoldLensのAIが解析結果を示しながら質問に答える画面',caption:'事前に収録した回答例です。AIは解析結果を根拠に答え、データから判断できない質問には回答を控えます。'}
+  {src:"https://raw.githubusercontent.com/Shunsuke-max/foldlens-portfolio/main/assets/demo-tour-step5-agent.png",alt:'FoldLensのAIが解析結果を示しながら質問に答える画面',caption:'事前に用意した回答例です。AIは解析結果を根拠に答え、データから判断できない質問には回答を控えます。'}
  ],
  part:[
   {src:"https://raw.githubusercontent.com/Shunsuke-max/part5-pro-portfolio/main/assets/home.jpg",alt:'Part5 Proのホーム画面',title:'実力診断と演習',caption:'ホーム画面から、実力診断や短時間の演習を始められます。'},

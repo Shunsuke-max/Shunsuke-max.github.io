@@ -60,3 +60,20 @@ test('inference, untested research plans and demonstrations remain distinct', ()
   assert.match(html, /モデルの学習と性能評価は今後の課題/);
   assert.doesNotMatch(html, /World-Model-2026|drive\.google\.com|\.ipynb|localhost|file:\/\//i);
 });
+
+test('case studies preserve the measurement context and do not conflate agreement with accuracy', () => {
+  const fold = readFileSync('studies/foldlens/index.html', 'utf8');
+  const ensemble = readFileSync('studies/ensemble/index.html', 'utf8');
+  for (const value of ['0.60', '60.33', '11.0']) {
+    assert.ok(html.includes(value) && fold.includes(value), value);
+  }
+  assert.match(fold, /各5予測/);
+  assert.match(fold, /実験構造との比較ではありません/);
+  assert.match(fold, /再生例/);
+  assert.match(ensemble, /2\.2 Å未満/);
+  assert.match(ensemble, /2\.02 Å[\s\S]+1\.62 Å/);
+  assert.match(ensemble, /単独100構造/);
+  assert.match(ensemble, /結合の効果とは解釈できません/);
+  assert.doesNotMatch(html, /接触位置が一致しました/);
+  for (const name of ['EGFR', 'TfR1', 'KRAS G12D pMHC', 'FG-ARI', 'mBO', '推論時の補正', '研究構想の段階']) assert.ok(html.includes(name));
+});

@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>構造がそろっても、界面は確かか | Shunsuke Asai · Morphē</title>
+<meta name="description" content="AlphaFold 3で予測した2種類の複合体をFoldLensで調べました。各5予測を比較すると、全体が似ていても、接触面の位置に不確かさが残る例がありました。">
+<link rel="canonical" href="https://shunsuke-max.github.io/studies/foldlens/">
+<meta property="og:title" content="構造がそろっても、界面は確かか | Morphē">
+<meta property="og:description" content="AlphaFold 3で予測した2種類の複合体をFoldLensで調べました。各5予測を比較すると、全体が似ていても、接触面の位置に不確かさが残る例がありました。">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://shunsuke-max.github.io/studies/foldlens/">
+<meta property="og:image" content="https://shunsuke-max.github.io/assets/8znl.webp">
+<link rel="icon" href="../../assets/morphe-favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif&amp;display=swap">
+<link rel="stylesheet" href="../../assets/css/base.css">
+<link rel="stylesheet" href="../../assets/css/study.css">
+</head>
+<body>
+<header><a class="wordmark" href="../../">Morphē</a><a href="../../#works" lang="ja">← 一覧へ</a></header>
+<main>
+  <p class="label" lang="en">01 / FoldLens</p>
+  <h1>構造がそろっても、界面は確かか</h1>
+  <p class="intro">AlphaFold 3で予測した2種類の複合体をFoldLensで調べました。各5予測を比較すると、全体が似ていても、接触面の位置に不確かさが残る例がありました。</p>
+<table>
+    <caption>表1　複合体ごとの予測のばらつき</caption>
+    <thead><tr><th scope="col">指標</th><th scope="col">植物・2鎖</th><th scope="col">ヒト・3鎖</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">全体RMSD</th><td>0.60 Å</td><td>60.33 Å</td></tr>
+      <tr><th scope="row">範囲（Å）</th><td>0.41–0.90</td><td>58.84–62.47</td></tr>
+      <tr><th scope="row">界面RMSD</th><td>0.44 Å</td><td>25.36 Å</td></tr>
+      <tr><th scope="row">範囲（Å）</th><td>0.33–0.69</td><td>23.50–26.85</td></tr>
+    </tbody>
+  </table>
+  <p class="note">RMSDは座標のずれの二乗平均平方根です。各系について参照予測に対する他の予測の中央値と範囲を示します。実験構造との比較ではありません。鎖の構成や長さが異なるため、系をまたいで予測精度を順位づけることはできません。</p>
+  <section>
+    <h2>同じ画面で、何を見分けるか</h2>
+    <h3>01　PICALM1a・VAMP721</h3>
+    <p>5予測すべてに界面が現れ、重原子の接触ペアの一致率は85〜91%でした。一方、界面の予測整列誤差（PAE）の中央値は11.0 Åです。PAEは、ある残基を基準に構造をそろえたとき、別の残基の位置がどの程度ずれうるかをモデルが見積もった値です。</p>
+    <p>予測同士が似ているだけで接触位置を確定せず、界面と重なる低信頼領域も確認します。<a href="https://shunsuke-max.github.io/foldlens-portfolio/?case=vamp721">2鎖の例を開く ↗</a></p>
+    <h3>02　PICALM・HRB・VAMP7</h3>
+    <p>3鎖の相対配置は大きく異なり、公開例の分類基準では最大のグループも5件中1件でした。代表構造を1つに絞る前に、鎖のペアごとに配置と接触を見直す例です。<a href="https://shunsuke-max.github.io/foldlens-portfolio/?case=human">3鎖の例を開く ↗</a></p>
+  </section>
+  <section>
+    <h2>数値を計算する処理と、説明を組み立てる処理</h2>
+    <p>解析ツールと、計算結果を根拠に回答するエージェントを実装しました。言語モデルには数値を計算させず、参照できる情報と呼び出し回数を制限しています。</p>
+    <ol class="flow">
+      <li><b>端末内で入力を検査</b>CIFとPAEを読み込み、座標の重複を検出。Web Workerで構造を重ね合わせ、RMSDや接触の一致率を計算します。</li>
+      <li><b>要約した値を検証</b>生の座標や配列を渡さず、解析の要約をZodスキーマで検査します。</li>
+      <li><b>6つの読み取り専用ツール</b>全体の信頼度、鎖間界面、不確かな領域、選択範囲のPAE、予測間の指標比較、界面接触の一致度を最大4ステップで照会します。</li>
+      <li><b>根拠を照合して表示</b>サーバーが数値と参照先を照合します。構造予測だけから生体内での結合などを断定しないよう、回答範囲を制限します。</li>
+    </ol>
+  </section>
+  <section>
+    <h2>検証できる範囲</h2>
+    <p>公開デモでは端末内で構造を比較できます。AIの回答は事前に用意した再生例です。公開コードのFoldLens Coreは製品から解析とエージェントを抽出したもので、認証・課金・配布の仕組みは含みません。</p>
+    <p>CoreのREADME記載時点で、テストは20ファイル・145件。座標の重複、根拠の扱い、回答範囲外の質問などが対象です。これらは実装の検査であり、予測の正しさや応答速度の測定ではありません。</p>
+    <p><a href="https://github.com/Shunsuke-max/foldlens-portfolio">表1の出典と解析例 ↗</a>　<a href="https://github.com/Shunsuke-max/foldlens-core/blob/main/src/lib/ensembleAnalysis.ts">比較計算 ↗</a>　<a href="https://github.com/Shunsuke-max/foldlens-core/blob/main/server/analysisTools.ts">6つのツール ↗</a>　<a href="https://github.com/Shunsuke-max/foldlens-core">テスト手順 ↗</a></p>
+  </section>
+</main>
+<footer><a href="../../#work-foldlens" lang="ja">← ポートフォリオに戻る</a><a href="https://github.com/Shunsuke-max">Shunsuke Asai ↗</a></footer>
+</body>
+</html>

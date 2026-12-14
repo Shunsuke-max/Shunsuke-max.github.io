@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>標準検査のあとに残った原子の衝突 | Shunsuke Asai · Morphē</title>
+<meta name="description" content="VAMP721とPICALM1aの複合体8構造はすべて標準検査に合格しました。異なる鎖の重原子間距離を追加で調べると、2構造で2.2 Åを下回る原子対が見つかりました。">
+<link rel="canonical" href="https://shunsuke-max.github.io/studies/ensemble/">
+<meta property="og:title" content="標準検査のあとに残った原子の衝突 | Morphē">
+<meta property="og:description" content="VAMP721とPICALM1aの複合体8構造はすべて標準検査に合格しました。異なる鎖の重原子間距離を追加で調べると、2構造で2.2 Åを下回る原子対が見つかりました。">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://shunsuke-max.github.io/studies/ensemble/">
+<meta property="og:image" content="https://shunsuke-max.github.io/assets/8znl.webp">
+<link rel="icon" href="../../assets/morphe-favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif&amp;display=swap">
+<link rel="stylesheet" href="../../assets/css/base.css">
+<link rel="stylesheet" href="../../assets/css/study.css">
+</head>
+<body>
+<header><a class="wordmark" href="../../">Morphē</a><a href="../../#works" lang="ja">← 一覧へ</a></header>
+<main>
+  <p class="label" lang="en">04 / BioEmu-2</p>
+  <h1>標準検査のあとに残った原子の衝突</h1>
+  <p class="intro">VAMP721とPICALM1aの複合体8構造はすべて標準検査に合格しました。異なる鎖の重原子間距離を追加で調べると、2構造で2.2 Åを下回る原子対が見つかりました。</p>
+<figure>
+    <figcaption>図1　同じ8構造を異なる基準で調べた結果</figcaption>
+    <div class="strip"><strong>標準検査を通過　8 / 8</strong><div aria-hidden="true"><i>✓</i><i>✓</i><i>✓</i><i>✓</i><i>✓</i><i>✓</i><i>✓</i><i>✓</i></div></div>
+    <div class="strip"><strong>追加検査で衝突を検出　2 / 8</strong><div aria-hidden="true"><i class="hit">1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i class="hit">8</i></div></div>
+    <p class="note">構造1と8が該当。番号は左から1始まりで、公開記録のFrame 0〜7に対応します。2つの検査では調べる条件が異なります。</p>
+  </figure>
+  <table>
+    <caption>表1　追加検査で検出した鎖間の最短距離</caption>
+    <thead><tr><th scope="col">構造</th><th scope="col">原子対（鎖A / 鎖B）</th><th scope="col">距離</th></tr></thead>
+    <tbody><tr><th scope="row">1</th><td>179.O / 282.OE1</td><td>2.02 Å</td></tr><tr><th scope="row">8</th><td>176.CE1 / 48.CE</td><td>1.62 Å</td></tr></tbody>
+  </table>
+  <section>
+    <h2>近接と衝突を別々に数える</h2>
+    <p>BioEmu-2のequilibriumモードで、VAMP721（1–185）とPICALM1a（31–309）を事前の接触拘束なしで計算しました。乱数シードは42、標本は8構造です。</p>
+    <p>鎖間のCα原子が8 Å未満にある残基ペアを接触として数え、6 Åと10 Åでも調べました。8 Å基準で最も多かった構造6は110ペアです。一方、衝突を検出した構造1と8では、それぞれ84ペアと80ペアでした。</p>
+    <p>衝突の検査では水素を除くすべての原子を対象に、SciPyのcKDTreeで近傍を探索しました。2.2 Å未満という判定は今回の検査基準です。接触数だけでは、原子が近づきすぎた箇所を特定できません。</p>
+  </section>
+  <section>
+    <h2>表面積と二次構造の読み方</h2>
+    <p>溶媒に触れる表面積（SASA）をShrake–Rupley法で求め、各鎖を分離したときのSASAの合計から複合体のSASAを引き、2で割った値を片側の埋没表面積としました。8構造の平均は2,411.3 Å²です。</p>
+    <p>VAMP721の136–185残基で、DSSPがαヘリックス（H）と判定した割合は、複合体8構造で平均70.2%、別に計算した単独100構造で平均9.1%でした。標本数と計算条件が異なり、この差を結合の効果とは解釈できません。</p>
+    <p>今回の結果は、追加検査で見つかった具体例です。衝突の発生率を推定するには、異なるシードとより多くの構造での確認が必要です。</p>
+    <p><a href="https://github.com/Shunsuke-max/vamp721-structural-ensemble">図表の出典と計算条件 ↗</a>　<a href="https://github.com/Shunsuke-max/vamp721-structural-ensemble/blob/main/src/ensemble_metrics.py">解析モジュール ↗</a></p>
+  </section>
+</main>
+<footer><a href="../../#work-ensemble" lang="ja">← ポートフォリオに戻る</a><a href="https://github.com/Shunsuke-max">Shunsuke Asai ↗</a></footer>
+</body>
+</html>

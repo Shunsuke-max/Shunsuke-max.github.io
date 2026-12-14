@@ -1,0 +1,28 @@
+body { max-width: 1060px; margin: auto; padding-inline: clamp(16px,5vw,50px); overflow-wrap: anywhere; }
+header, footer { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 22px 0; font-size: .88rem; flex-wrap: wrap; }
+header { border-bottom: 1px solid var(--line); }
+footer { border-top: 1px solid var(--line); }
+.wordmark { font-size: 1.85rem; }
+main { max-width: 740px; margin: clamp(38px,6vw,86px) auto; }
+.label, figcaption, caption { color: var(--accent); font-size: .85rem; text-align: left; margin: 0 0 15px; }
+.label { font: .8rem var(--font-mono); text-transform: uppercase; letter-spacing: .12em; }
+h1 { font: 500 clamp(1.85rem,4.4vw,3.4rem)/1.4 var(--font-display); text-wrap: balance; }
+h2 { font-size: clamp(1.36rem,3vw,1.8rem); line-height: 1.6; text-wrap: balance; }
+h3 { font-size: 1.1rem; color: var(--gold); margin-top: 32px; }
+p, li { color: #c8d4d9; line-height: 1.95; }
+.intro { font-size: clamp(1rem,2vw,1.22rem); color: var(--text); }
+section, figure { margin: clamp(36px,5vw,60px) 0; padding-top: 24px; border-top: 1px solid var(--line-strong); }
+.note { color: var(--muted); font-size: .88rem; }
+table { border-collapse: collapse; width: 100%; margin: 36px 0 14px; font-variant-numeric: tabular-nums; font-size: clamp(.73rem,2.5vw,1rem); }
+th, td { padding: 10px 0; border-bottom: 1px solid var(--line); text-align: right; font-weight: 500; }
+th:first-child { text-align: left; }
+tbody tr:nth-child(odd) td { font-size: 1.12em; color: var(--gold); }
+.strip { margin: 20px 0; font-size: .94rem; }
+.strip div { display: grid; gap: 4px; grid-template-columns: repeat(8,1fr); margin-top: 8px; }
+.strip i { text-align: center; background: var(--surface-strong); font-style: normal; padding-block: 6px; }
+.strip:first-of-type i { color: var(--accent); }
+.strip i.hit { color: var(--background); background: var(--gold); font-weight: 700; }
+.flow { padding-left: 24px; }
+.flow li { padding: 14px 0 14px 10px; border-top: 1px solid var(--line); }
+.flow b { display: block; color: var(--text); }
+.flow li::marker { color: var(--accent); }

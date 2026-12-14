@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 const sizes = [[1440, 900], [1024, 768], [768, 1024], [390, 844], [320, 640]];
 
 export async function verifyPortfolio(browser) {
+  await reviewPreviews(browser);
   for (const [width, height] of sizes) {
     const page = await browser.newPage({ viewport: { width, height }, reducedMotion: 'reduce' });
     try {
@@ -179,5 +180,23 @@ async function verifyLayouts(page) {
       });
       assert.deepEqual(result, {fits:true, separated:true, current:String(index)}, width + '×' + height + ' ' + id);
     }
+  }
+}
+
+// One review pass: compact JPEG previews of the public home page and editorial revisions.
+async function reviewPreviews(browser) {
+  for (const width of [1440,390]) {
+    const p=await browser.newPage({viewport:{width,height:width===1440?900:844},reducedMotion:'reduce',deviceScaleFactor:width===1440?.66:1});
+    const urls = {before:'https://shunsuke-max.github.io/',after:'http://127.0.0.1:4173/',fold:'http://127.0.0.1:4173/#work-foldlens',reading:'http://127.0.0.1:4173/studies/ensemble/'};
+    for(const [name,url] of Object.entries(urls)) {
+      try {
+        await p.goto(url,{timeout:16000,waitUntil:'domcontentloaded'});
+        await p.evaluate(()=>document.fonts.ready);
+        if(name!=='reading') await p.locator('.structure img').evaluate(img=>img.decode());
+        const data=await p.screenshot({type:'jpeg',quality:76,path:'artifacts/screenshots/review-'+name+'-'+width+'.jpg'});
+        console.log('Preview-'+name+'-'+width+' '+data.toString('base64'));
+      } catch(e) { console.warn('Preview unavailable',name,e.message); }
+    }
+    await p.close();
   }
 }

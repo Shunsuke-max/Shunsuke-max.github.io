@@ -303,3 +303,23 @@ html { scroll-behavior: auto; }
 .design-entry a:last-child { font-size: .85rem; text-decoration: underline; text-underline-offset: 4px; }
 #work-design .design-entry-note { font-size: .8rem; color: var(--muted); line-height: 1.7; margin: 8px 0 18px; }
 #work-design .case-lead { word-break: keep-all; overflow-wrap: anywhere; }
+
+.comparison { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; margin: 20px 0; }
+.comparison caption, .steps figcaption {
+  text-align: left; color: var(--muted); font-size: .82rem; padding-bottom: 8px;
+}
+.comparison tr { border-block: 1px solid var(--line-strong); }
+.comparison th { font-size: .87rem; font-weight: 500; text-align: left; padding: 12px 6px 12px 0; }
+.comparison th small { display: block; color: var(--muted); font-size: .79rem; }
+.comparison td { font: 400 clamp(1.65rem, 2.5vw, 2.36rem)/1.2 Georgia, serif; text-align: right; white-space: nowrap; color: var(--gold); }
+.comparison td small { font-size: .55em; }
+.steps { margin: 24px 0; }
+.steps ol { padding: 0; list-style: none; margin: 0; counter-reset: part; }
+.steps li {
+  counter-increment: part; padding: 10px 0 10px 34px; position: relative;
+  font-size: .88rem; line-height: 1.7; border-top: 1px solid var(--line);
+}
+.steps li::before { content: counter(part, decimal-leading-zero); position: absolute; left: 0; top: 14px; color: var(--accent); font: .75rem var(--font-mono); }
+.steps b { margin-right: 1em; }
+.exhibit-actions { flex-wrap: wrap; }
+.exhibit-actions > a:not(.exhibit-link) { font-size: .87rem; }

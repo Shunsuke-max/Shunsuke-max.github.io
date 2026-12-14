@@ -84,22 +84,30 @@
           <div class="exhibit-copy">
             <div class="exhibit-index">01 / STRUCTURAL AI</div>
             <h3 class="jp" id="title-foldlens">FoldLens</h3>
-            <p class="case-lead">接触位置が一致しただけで、予測を信頼できるか。</p>
-            <p>AlphaFold 3の予測結果をブラウザで比較するツールを開発しました。座標データの重複チェックや接触の判定はWeb Workerで行い、AIエージェントが6種類の解析ツールを使って結果を説明します。</p>
-            <p>公開例では、5つの予測すべてで分子同士の接触位置が一致しました。そこで、分子の相対位置についてモデルが見積もった誤差（PAE）も調べました。接触面でのPAEの中央値は<strong>11.0 Å</strong>でした。</p>
+            <p class="case-lead">5つの予測が似ていれば、分子の接触面まで信頼できるか。</p>
+            <p>AlphaFold 3の予測をブラウザで比較するツールを開発しました。座標の重複を除いてから構造を重ね、分子の配置と接触のばらつきを調べます。</p>
+            <table class="comparison">
+              <caption>予測間の全体RMSDの中央値 · 各系5予測</caption>
+              <tbody>
+                <tr><th scope="row">PICALM1a・VAMP721<small>植物由来の2鎖</small></th><td>0.60 <small>Å</small></td></tr>
+                <tr><th scope="row">PICALM・HRB・VAMP7<small>ヒト由来の3鎖</small></th><td>60.33 <small>Å</small></td></tr>
+              </tbody>
+            </table>
+            <p>2鎖の例では全体のずれは小さくても、界面の予測誤差（PAE）の中央値は<strong>11.0 Å</strong>でした。全体の一致度と局所の不確かさを分けて表示しています。</p>
             <details class="case-note">
-              <summary>デモで試せることと、今後の検証</summary>
-              <p>公開デモでは、2例の予測データを端末内で解析できます。AIの回答は事前に収録したものです。</p>
-              <p>データの重複を検出できるか、AIが根拠のない回答を控えるかを自動テストで確認しています。次は、別の複合体でも同じ基準で警告を出してよいかを検証します。</p>
+              <summary>数値の読み方とAIの役割</summary>
+              <p>RMSDは重ね合わせた座標のずれです。各系の中で予測同士を比べた値で、実験構造に対する誤差ではありません。分子の長さや構成が異なるため、2例の優劣も示しません。</p>
+              <p>数値はプログラムが計算し、AIは6つの読み取り専用ツールで根拠を参照します。公開デモのAI応答は事前に用意した再生例です。</p>
             </details>
-            <div class="exhibit-actions"><a class="exhibit-link" href="https://shunsuke-max.github.io/foldlens-portfolio/">デモを開く ↗</a></div>
+            <div class="exhibit-actions"><a class="exhibit-link" href="studies/foldlens/">2例の比較と実装を読む →</a>
+              <a href="https://shunsuke-max.github.io/foldlens-portfolio/">デモを開く ↗</a></div>
             <div class="exhibit-secondary-links"><a class="secondary-link" href="https://github.com/Shunsuke-max/foldlens-core">解析コードとテスト ↗</a>
               <a class="secondary-link" href="https://github.com/Shunsuke-max/foldlens-portfolio">公開データの解析例 ↗</a></div>
           </div>
           <div class="exhibit-visual">
             <div class="visual-frame">
               <div class="visual-toolbar"><span><i class="live-mark"></i>FoldLens / 公開デモ</span><span>AlphaFold 3</span></div>
-              <div class="exhibit-tabs" aria-label="FoldLensの画面を切り替える">
+              <div class="exhibit-tabs" role="group" aria-label="FoldLensの画面を切り替える">
                 <button type="button" data-gallery="fold" data-index="0" aria-pressed="true">3D解析</button>
                 <button type="button" data-gallery="fold" data-index="1" aria-pressed="false">予測の比較</button>
                 <button type="button" data-gallery="fold" data-index="2" aria-pressed="false">配置の不一致</button>
@@ -126,7 +134,7 @@
             <div class="exhibit-index">02 / PROTEIN DESIGN</div>
             <h3 class="jp" id="title-design">タンパク質設計コンペ</h3>
             <p class="case-lead">予測した形は、設計と一致するか。</p>
-            <p>Anthropic × Adaptyv 2026のOpen Trackに向け、標的に結合する小型タンパク質（バインダー）を設計しました。3つの学習済みモデルをつなぎ、設計から検証までの推論パイプラインをPythonで構築しました。</p>
+            <p>Anthropic × Adaptyv 2026のOpen Trackに向け、標的への結合を目指し、小型タンパク質（バインダー）を設計しました。3つの学習済みモデルをつなぎ、設計から検証までの推論パイプラインをPythonで構築しました。</p>
             <p class="method-line">RFdiffusion3 → ProteinMPNN → RF3</p>
             <div class="exhibit-actions design-entry">
               <a class="exhibit-link" href="#designJourney">3Dで設計の流れを体験する ↓</a>
@@ -134,7 +142,14 @@
             </div>
             <p class="design-entry-note">3D展示は全5場面。コンペとは別の公開構造（PDB 8ZNL）を使った解説です。</p>
             <p>設計したアミノ酸配列から立体構造を再予測し、接触位置と原子座標のずれ（RMSD）を調べました。TfR1を標的とした候補の中には、バインダーの向きや接触位置が設計と異なるものがありました。</p>
-            <p class="case-boundary">コンペ期間中に評価したのは、設計と予測の一致度です。実験での結合は未確認です。</p>
+            <p class="case-boundary">実験での結合は未確認です。ここで紹介するのは計算上の検討で、公式提出・選抜の実績は含みません。</p>
+            <details class="case-note">
+              <summary>標的ごとに、どこまで進めたか</summary>
+              <p><strong>EGFR</strong>　条件に応じて結合する候補の生成から再予測までをつなぎました。計算時間の制約で完了しなかった工程は、評価済みの結果と分けて記録しました。</p>
+              <p><strong>TfR1</strong>　再予測した構造の向きと接触を点検し、設計と食い違う例を提出用資料に整理しました。</p>
+              <p><strong>KRAS G12D pMHC</strong>　計算手法を学ぶノートブックを作り、変異を見分けられるかを調べるための対照条件を検討しました。</p>
+              <p>上の3モデルは実際につないだ推論の例です。公開資料に挙げたすべてのモデルを各標的で実行したわけではありません。</p>
+            </details>
           </div>
           <div class="exhibit-visual">
             <div class="visual-frame">
@@ -366,14 +381,23 @@
           <div class="exhibit-copy">
             <div class="exhibit-index">03 / OBJECT-CENTRIC LEARNING</div>
             <h3 class="jp" id="title-world">世界モデルと物体分離</h3>
-            <p class="case-lead">動く物体の輪郭を、どこまで正確に捉えられるか。</p>
-            <p>世界モデル講座の演習で、動画を物体ごとの領域に分けるモデル「STEVE」を使いました。輪郭をより正確に捉えるため、注意機構を追加して学習させる方法と、推論時に結果を補正する方法を比べました。</p>
+            <p class="case-lead">重なり合う物体を、別々の領域として捉えられるか。</p>
+            <p>世界モデル講座の演習で、STEVEを使って動画を物体ごとの領域に分けました。前景の分け方を維持できる設定の中から、物体の輪郭によりよく合う推論時の補正を選びました。</p>
             <p class="method-line">PyTorch · Slot Attention · AdamW</p>
+            <figure class="steps">
+              <figcaption>STEVEの仕組み · <a href="https://arxiv.org/abs/2205.14065">原著 ↗</a></figcaption>
+              <ol>
+                <li><b>Encoder</b>各フレームから画像の特徴を抽出</li>
+                <li><b>Slot Attention</b>特徴を物体の候補ごとに集約</li>
+                <li><b>Decoder</b>スロットを使って画像のトークン列を再構成</li>
+              </ol>
+            </figure>
+            <p class="case-boundary">演習の対象は動画の領域分割です。将来の状態を予測するモデルの構築や評価は行っていません。</p>
           </div>
           <div class="study-notes" role="group" aria-label="学習と評価の内訳">
             <div><strong>追加学習</strong><p>学習済みの特徴抽出器を固定し、追加した注意機構だけをAdamWで学習させました。元のモデルが動画のどこに注目したかを手がかりに、各画素がどの物体に属するかを推定します。</p></div>
             <div><strong>推論時の補正</strong><p>モデルの浅い層から得た画像の特徴と、予測した領域の面積を使い、画素の割り当てを調整しました。</p></div>
-            <div><strong>評価と判断</strong><p>前景の画素の分け方が正解とどれだけ一致するか（FG-ARI）を確認しました。この値を維持できた設定の中で、正解領域との重なり（mBO）を比べ、推論時の補正を採用しました。</p></div>
+            <div><strong>評価と判断</strong><p>FG-ARIは前景の画素を同じ物体にまとめられたかを、偶然の一致を補正して測ります。mBOは正解の物体ごとに最もよく重なる予測領域を選び、重なりの割合（IoU）を平均します。</p></div>
             <div><strong>次の検証</strong><p>今回は設定の選択と評価に同じ動画を使いました。次は別の動画を使い、物体同士が重なる場面でどんな誤りが起きるかを調べます。</p></div>
           </div>
           <a class="back-index" href="#works">一覧へ ↑</a>
@@ -383,20 +407,22 @@
           <div class="exhibit-copy">
             <div class="exhibit-index">04 / STRUCTURE QUALITY</div>
             <h3 class="jp" id="title-ensemble">BioEmu-2の構造検査</h3>
-            <p class="case-lead">標準検査に合格した8件のうち、2件に原子の衝突が残っていました。</p>
+            <p class="case-lead">標準検査を通った構造を、原子間の距離でもう一度調べる。</p>
             <p>BioEmu-2が生成したVAMP721とPICALM1aの複合体を独自に検査しました。2本の鎖の間で、水素を除く原子（重原子）同士の距離をSciPyで計算しました。</p>
             <p>重原子間の距離が2.2 Å未満なら、衝突があると判定しました。該当した2件の最短距離は、それぞれ2.02 Åと1.62 Åでした。</p>
             <div class="exhibit-metrics" aria-label="構造の検査結果">
-              <div class="exhibit-metric"><strong>8</strong><span>調べた構造</span></div>
-              <div class="exhibit-metric"><strong>2,411<small> Å²</small></strong><span>平均埋没表面積（片側）</span></div>
-              <div class="exhibit-metric"><strong>2 / 8</strong><span>衝突があった構造</span></div>
+              <div class="exhibit-metric"><strong>8 / 8</strong><span>標準検査を通過</span></div>
+              <div class="exhibit-metric"><strong>2,411.3<small> Å²</small></strong><span>平均埋没表面積（片側）</span></div>
+              <div class="exhibit-metric"><strong>2 / 8</strong><span>追加検査で衝突</span></div>
             </div>
             <details class="case-note">
               <summary>接触と衝突をどう区別したか</summary>
               <p>衝突の検査ではすべての重原子を調べます。これに対し、グラフの接触数は、異なる鎖にあるCα原子同士の距離が8 Å未満のペアを数えたものです。基準を6 Åと10 Åに変えた場合も比較しました。</p>
-              <p>距離を計算するPythonモジュールを作り、pytestで自動テストを実行しています。8件だけでは衝突が起きる頻度までは分からないため、今後は調べる構造を増やす予定です。</p>
+              <p>近い原子の候補だけを効率よく探すため、SciPyのcKDTreeを使いました。判定処理はPythonモジュールに分け、pytestで検査しています。8件だけでは衝突が起きる頻度までは分からないため、今後は調べる構造を増やす予定です。</p>
             </details>
-            <div class="exhibit-actions"><a class="exhibit-link" href="https://github.com/Shunsuke-max/vamp721-structural-ensemble">解析コードとCI ↗</a></div>
+            <div class="exhibit-actions"><a class="exhibit-link" href="studies/ensemble/">検査条件と結果を読む →</a>
+              <a href="https://github.com/Shunsuke-max/vamp721-structural-ensemble/blob/main/src/ensemble_metrics.py">検査コード ↗</a></div>
+            <div class="exhibit-secondary-links"><a class="secondary-link" href="https://github.com/Shunsuke-max/vamp721-structural-ensemble">解析記録とCI ↗</a></div>
           </div>
           <div class="exhibit-visual">
             <div class="visual-frame">
@@ -444,7 +470,7 @@
                     8)</span></div>
               </div>
               <p class="visual-caption">
-                棒を選ぶと、その構造の接触数と衝突の有無が分かります。下の図は、8件の構造でそれぞれの残基ペアがどの程度接触していたかを示しています。</p>
+                棒を選ぶと、その構造の接触数と衝突の有無が分かります。接触数が最も多い構造6では、衝突は検出されませんでした。下図は8構造での接触頻度です。</p>
             </div>
           </div>
           <a class="back-index" href="#works">一覧へ ↑</a>
@@ -458,8 +484,11 @@
             <p>英語の例文を聞いて発音を練習できるWebアプリを開発しました。Kokoroでお手本の音声を合成し、HuBERTで学習者の録音から音の並び（音素列）を推定します。</p>
             <p>録音は端末内で処理します。推定した音素列を発音辞書と照らし合わせると、抜けた音や別の音に置き換わった箇所を確認できます。お手本の音声は保存し、次の再生時に再利用します。</p>
             <details class="case-note">
-              <summary>発音の一致度から分かること</summary>
-              <p>一致度は、録音から推定した音素の並びと、辞書に載っている発音を比べた値です。抑揚や流暢さは評価の対象外です。</p>
+              <summary>音素の照合と音声の配信方法</summary>
+              <p>一致度は、録音から推定した音素の並びと、辞書に載っている発音を比べた値です。抑揚や流暢さは評価の対象外です。認識の誤りでも差が生じるため、人による評価との照合が今後の課題です。</p>
+              <p>HuBERTの出力をCTCで音素列に変換し、発音辞書に複数の候補がある単語は、動的計画法で文全体の編集距離が小さくなる発音を選びます。置換・脱落・挿入を分けて表示します。</p>
+              <p>録音を端末内で処理し、推論中も画面を操作できるように、WASM版の推論処理をWeb Workerで実行します。初回はモデルの取得に通信が必要です。</p>
+              <p>配信用の音声は分割して並列生成できるようにし、50件ごとにファイルとハッシュを保存します。中断後は保存済みの音声を再利用できます。</p>
               <p>合成音声のテストでは、再生できるか、無音になっていないかを確認します。次は複数の端末で聞き取りやすさを確かめ、初回と2回目の再生までの待ち時間を比べます。</p>
             </details>
             <div class="exhibit-actions"><a class="exhibit-link" href="https://shunsuke-max.github.io/eiken-grade1-speaking/">英語教材を試す ↗</a></div>
@@ -488,11 +517,11 @@
             <div class="exhibit-index">06 / iOS APPLICATION</div>
             <h3 class="jp" id="title-part5">Part5 Pro</h3>
             <p class="case-lead">模試で間違えた問題を、自動で復習リストに加える。</p>
-            <p>TOEIC Part 5の対策アプリをSwiftUIで開発し、App Storeで公開しました。解答履歴に応じて復習の間隔を決めるSM-2方式を採用し、通常の演習に加えて模試やタイムアタックの誤答も復習の対象にしました。</p>
+            <p>TOEIC Part 5の対策アプリをSwiftUIで開発し、App Storeで公開しました。開発版では、演習・模試・タイムアタックで間違えた問題を復習に登録し、登録済みの問題は解答履歴に応じて次の出題までの間隔を更新します（SM-2方式）。</p>
             <p>開発版の教材<strong>3,966問（59ファイル）</strong>を検査した結果、問題IDの重複や、正解番号が選択肢の範囲を外れる誤りは見つかりませんでした。</p>
             <details class="case-note">
               <summary>自動テストの範囲と教材の見直し</summary>
-              <p>同じ学習結果が二重に記録されないことを確認する回帰テストを追加しました。</p>
+              <p>問題IDと正解番号に加え、選択肢の数と重複、解説の有無、整序問題と完成文の対応も検査しました。アプリには、同じ学習結果が二重に記録されないことを確かめる回帰テストを追加しました。</p>
               <p>データの形式が正しくても、文脈によっては複数の選択肢が正解になることがあります。設問と解説を見直し、別の答えも成り立つ問題がないかを確認していきます。</p>
             </details>
             <div class="exhibit-actions"><a class="exhibit-link" href="https://apps.apple.com/jp/app/part5-pro/id6748593708">App Storeで見る ↗</a></div>
@@ -502,7 +531,7 @@
             <div class="visual-frame">
               <div class="visual-toolbar"><span><i class="live-mark"></i>Part5 Pro / アプリ画面</span><span>SwiftUI ·
                   iOS</span></div>
-              <div class="exhibit-tabs" aria-label="Part5 Proの画面を切り替える">
+              <div class="exhibit-tabs" role="group" aria-label="Part5 Proの画面を切り替える">
                 <button type="button" data-gallery="part" data-index="0" aria-pressed="true">ホーム</button>
                 <button type="button" data-gallery="part" data-index="1" aria-pressed="false">演習</button>
                 <button type="button" data-gallery="part" data-index="2" aria-pressed="false">模試</button>
@@ -532,7 +561,7 @@
           <div class="exhibit-copy">
             <div class="exhibit-index">07 / TEACHING &amp; OPERATIONS</div>
             <h3 class="jp" id="title-gci">GCI World</h3>
-            <p class="case-lead">受講生の声をもとに、英語での案内や講座の運営を見直す。</p>
+            <p class="case-lead">受講生が迷った箇所を、次の案内や質問項目に反映する。</p>
             <p>東京大学の松尾・岩澤研究室が英語で開講するデータサイエンス講座で、ティーチングアシスタント（TA）を務めています。受講生からの質問に答え、受講ガイドの編集やライブクイズの運営も担当しています。</p>
             <div class="exhibit-actions"><a class="exhibit-link" href="https://weblab.t.u-tokyo.ac.jp/news/2026_07-27-02/">講座の公式紹介 ↗</a></div>
           </div>
@@ -570,13 +599,13 @@
             <h3 class="jp" id="title-molecules">分子特性予測とGNN</h3>
             <p class="case-lead">学習データにない骨格を持つ分子の性質も予測できるか。</p>
             <p>水への溶けやすさを例に、2つの手法を比べる計画を立てました。一方は分子の特徴をあらかじめ数値で与え、もう一方は原子のつながりからモデルに特徴を学習させます。</p>
-            <p class="case-boundary">自主学習のテーマです。モデルの学習と性能評価は今後の課題です。</p>
+            <p class="case-boundary">研究構想の段階です。モデルの学習と性能評価は今後の課題です。</p>
 
           </div>
           <div class="study-notes" role="group" aria-label="比較の計画">
             <div><strong>分子の表し方</strong><p>XGBoostには、分子の特徴を数値にした記述子や、部分構造の有無を表すフィンガープリントを入力します。グラフニューラルネットワーク（GNN）では、原子を点、結合を線で表し、そのつながりから特徴を学習させます。</p></div>
             <div><strong>比べ方</strong><p>分子の骨格ごとにデータを分け、両モデルを同じテストデータで評価します。水溶解度の予測値と実測値のずれを平均絶対誤差（MAE）で比べ、無作為にデータを分けた場合との差も調べます。</p></div>
-            <div><strong>評価上の注意</strong><p>骨格が違っても、部分構造が似ていることがあります。学習に使った分子と似ているほど誤差が小さくなるのかも調べます。</p></div>
+            <div><strong>評価上の注意</strong><p>骨格が違っても、部分構造が似ていることがあります。学習に使った分子と似ているほど誤差が小さくなるかも調べます。</p></div>
           </div>
           <a class="back-index" href="#works">一覧へ ↑</a>
         </article>
@@ -753,7 +782,7 @@
       <p>金色は実験構造での接触を示します。結合エネルギーへの寄与は評価しておらず、モデルの入力条件にも使っていません。「全体を見る」では両方の鎖を球で表示します。形のかみ合いを数値で評価する機能はありません。</p>
       <p><strong>02　原子の配置</strong>　実験で得られた重原子の座標を表示します。窒素と酸素の原子間距離が3.5 Å未満のペアを金色の点線で結びます。</p>
       <p><strong>03　グラフ表現</strong>　Cα原子間の距離を求め、選んだ残基を除いて近い順にk個の残基を表示します。各ペアについて25通りの原子間距離とRBF特徴量を計算します。残基間で情報が伝わる様子は模式図です。</p>
-      <p><strong>04　配列の設計</strong>　配列は実験構造のものです。配列が順に現れる演出と側鎖の候補は説明用です。側鎖の向きは、N・Cα・Cの座標から求めた仮想のCβをもとに描いています。</p>
+      <p><strong>04　配列の設計</strong>　ProteinMPNNは構造を条件にアミノ酸の種類を予測します。ここで表示する配列はPDBに記録された参照配列です。配列が順に現れる演出と側鎖の候補は説明用です。側鎖の向きは、N・Cα・Cの座標から求めた仮想のCβをもとに描いています。</p>
       <p><strong>05　構造の比較</strong>　標的の位置を固定し、バインダーの座標を人工的にずらした例を表示します。元の構造とずらした構造を重ね直さずに、対応するCα原子の位置のずれ（RMSD）をÅ単位で計算します。</p>
     </details>
   </section>
