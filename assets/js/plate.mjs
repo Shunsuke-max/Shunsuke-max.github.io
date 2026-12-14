@@ -99,12 +99,12 @@ function render() {
   frame = 0;
   if (view !== 'pleat') return;
   const box = plate.getBoundingClientRect();
-  if (lastAngle !== undefined && motion.matches && (box.bottom < 0 || box.top > innerHeight)) return;
+  if (lastAngle !== undefined && motion.matches && (box.bottom <= 0 || box.top >= innerHeight)) return;
   const t = motion.matches ? Math.max(0, -box.top / box.height) : 0;
   const angle = -.23 + .32 * t * t * (3 - 2 * t);
   const width = Math.min(1760, Math.round(box.width * 2));
   if (pleat.width === width && lastAngle === angle) return;
-  if (pleat.width !== width) {
+  if (pleat.width !== width || lastAngle === undefined) {
     pleat.width = width;
     pleat.height = Math.round(width * .77);
   }

@@ -56,6 +56,13 @@ jobs:
              return [times.sort((a,b)=>a-b)[4],canvas.width,canvas.height,document.fonts.size,performance.getEntriesByType('resource').filter(r=>/pleat|plate/.test(r.name)).map(r=>[r.name.split('/').at(-1),r.encodedBodySize])];
             });
             console.log('Observation paint',width,JSON.stringify(data));
+            const canvas=async()=>p.locator('#pleat').evaluate(canvas=>canvas.toDataURL('image/png'));
+            const initial=await canvas();
+            await p.evaluate(()=>scrollTo(0,340));await p.waitForTimeout(230);
+            console.log('Observation still',width,initial===await canvas());
+            await p.emulateMedia({reducedMotion:'no-preference'});await p.waitForTimeout(500);
+            console.log('Observation motion',width,initial!==await canvas());
+            await p.emulateMedia({reducedMotion:'reduce'});await p.evaluate(()=>scrollTo(0,0));await p.waitForTimeout(200);
            }
            console.log('Observation home',width,await p.evaluate(()=>JSON.stringify([document.documentElement.scrollWidth,...['.top','.profile-copy','.profile h1','.profile-actions','.structure','.plate figcaption','#works'].map(s=>{const {x,y,width,height}=document.querySelector(s).getBoundingClientRect();return [x,y,width,height].map(Math.round)})])));
            if(width===1440||width===390){
@@ -79,6 +86,7 @@ jobs:
            for(const route of ['studies/foldlens/','studies/ensemble/','exhibition/','en/']){
              await go(route);await snap(route.split('/').filter(Boolean).at(-1));if(width===390)await qa(route);
            }
+            await p.goto("https://shunsuke-max.github.io/",{waitUntil:"domcontentloaded"});await p.evaluate(()=>document.fonts.ready);await p.locator('.structure img').evaluate(el=>el.decode());await snap('before');
            }
            await p.close();
           }
@@ -89,5 +97,5 @@ jobs:
           END_RENDER
       - uses: actions/upload-artifact@v7
         with:
-          name: rnd6-review
+          name: rnd7-review
           path: artifacts/visual/

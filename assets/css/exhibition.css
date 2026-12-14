@@ -387,10 +387,6 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .exhibition .exhibit-visual {
-    transform: translateY(var(--exhibit-shift, 0px));
-    transition: transform 0.14s linear;
-  }
   .exhibit-tabs button,
   .pipeline-step,
   .exhibit-copy .exhibit-link,
@@ -408,7 +404,6 @@
   .exhibit-copy p { margin-bottom: 14px; }
   .exhibit-metrics { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
   .exhibit-metric { padding: 8px 0; }
-  .exhibition .exhibit-visual { transform: none; }
   .phone-stage { grid-template-columns: 1fr; padding: 18px 14px; gap: 14px; text-align: center; }
   .pipeline { padding: 14px 12px; }
   .pipeline-track { gap: 4px; }
@@ -417,8 +412,4 @@
   .exhibit-tabs { padding: 3px 8px; gap: 4px; }
   .exhibit-tabs button { font-size: .76rem; padding: 5px; }
   .figure-card { margin: 4px 12px 12px; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .exhibition .exhibit-visual { transform: none !important; }
 }

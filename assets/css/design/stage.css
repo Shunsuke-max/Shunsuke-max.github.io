@@ -97,7 +97,7 @@
   white-space: nowrap;
   flex-shrink: 0;
   padding: 5px 11px;
-  border-radius: 999px;
+  border-radius: 4px;
   border: 1px solid var(--line-strong);
   background: var(--surface-glass);
   backdrop-filter: blur(10px);
@@ -130,7 +130,7 @@
   font-size: clamp(2.15rem, 1.2rem + 3.4vw, 4.15rem);
   line-height: 1.15;
   letter-spacing: -0.04em;
-  font-weight: 600;
+  font-weight: 400;
   margin: 14px 0 18px;
   color: var(--text-strong);
   white-space: pre-line;
@@ -211,7 +211,7 @@
   border: 1px solid var(--line-strong);
   background: var(--surface-glass);
   color: var(--text);
-  border-radius: 999px;
+  border-radius: 4px;
   font-family: var(--font-body);
   font-size: 0.72rem;
   font-weight: 500;
@@ -397,7 +397,7 @@
   color: var(--text-strong);
   padding: 8px 16px;
   min-block-size: 38px;
-  border-radius: 999px;
+  border-radius: 4px;
   font-size: 0.8125rem;
   font-weight: 500;
   white-space: nowrap;
@@ -436,7 +436,7 @@
   height: 2px;
   background: color-mix(in oklab, #94b4be 18%, transparent);
   margin-top: 10px;
-  border-radius: 999px;
+  border-radius: 4px;
   overflow: hidden;
 }
 
@@ -632,49 +632,6 @@
 .design-sources p {
   margin: 8px 0 2px;
   line-height: 1.6;
-}
-
-.design-bridge {
-  padding: 58px 0;
-  display: flex;
-  align-items: center;
-  gap: 20px;
-  flex-wrap: wrap;
-  border-top: 1px solid var(--line);
-  border-bottom: 1px solid var(--line);
-}
-
-.design-bridge div {
-  flex: 1;
-  min-width: 240px;
-}
-
-.design-bridge h2 {
-  font-weight: 600;
-  margin: 8px 0;
-}
-
-.design-bridge p {
-  font-size: 0.875rem;
-  color: var(--muted);
-  margin: 0;
-}
-
-.design-bridge a {
-  font-size: 0.8125rem;
-  font-weight: 600;
-  white-space: nowrap;
-  padding: 9px 16px;
-  border-radius: 999px;
-  border: 1px solid var(--line-strong);
-  background: var(--surface);
-  text-decoration: none;
-  color: var(--text-strong);
-}
-
-.design-bridge a:hover {
-  border-color: var(--accent);
-  color: var(--accent);
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -907,9 +864,6 @@
     height: 32px;
   }
 
-  .design-bridge {
-    padding: 34px 0;
-  }
 }
 
 @media (max-height: 620px) {
@@ -963,4 +917,3 @@
     display: none;
   }
 }
-
