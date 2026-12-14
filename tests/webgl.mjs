@@ -197,16 +197,36 @@ try {
   await page.locator('#designAutoplay').press('Escape');
   assert.equal(await intro.getAttribute('data-autoplay'), 'false');
   await page.emulateMedia({ reducedMotion: 'no-preference' });
+  async function resizeViewer(width, height) {
+    await page.setViewportSize({width, height});
+    // Let the resize callback restore the current scene before the next scroll.
+    await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))));
+    await page.waitForFunction(() => {
+      const stage = document.getElementById('design');
+      const scene = Number(stage.dataset.designStep);
+      const target = scene === 0 ? document.getElementById('designJourney') :
+        document.querySelectorAll('.design-stop')[scene - 1];
+      return Math.abs(target.getBoundingClientRect().top) < 2 && Math.abs(stage.getBoundingClientRect().top) < 2;
+    });
+  }
   async function goDesign(p) {
     await page.evaluate(p => { const story = document.getElementById('designJourney'), stage = document.getElementById('design'); const top = scrollY + story.getBoundingClientRect().top; scrollTo({ top: top + (story.offsetHeight - stage.offsetHeight) * p, behavior: 'instant' }); }, p);
-    await page.waitForFunction(n => Number(document.querySelector('#design').dataset.designStep) === n, Math.min(4, Math.floor(p * 5)));
+    const expected = Math.min(4, Math.floor(p * 5));
+    await page.waitForFunction(n => Number(document.querySelector('#design').dataset.designStep) === n, expected)
+      .catch(async error => {
+        const progress = await page.evaluate(() => {
+          const journey = document.getElementById('designJourney');
+          return -journey.getBoundingClientRect().top / (journey.offsetHeight - document.getElementById('design').offsetHeight);
+        });
+        throw new Error('Scroll to ' + p + ' stopped at ' + progress + ' on ' + page.url(), {cause:error});
+      });
     await page.waitForTimeout(250);
     assert.ok(await page.locator('#design').evaluate(e => e.classList.contains('design-gl')));
   }
   for (const [name, p] of [['noise', .02], ['diffusion-mid', .11], ['ribbon-transition', .27], ['ribbon-final', .36], ['graph', .50]]) {
     await goDesign(p); await page.locator('#design').screenshot({ path: 'artifacts/screenshots/motion-' + name + '.png' });
   }
-  await page.setViewportSize({ width: 1280, height: 720 });
+  await resizeViewer(1280, 720);
   await page.locator('[data-design-jump="0"]').click();
   await page.waitForFunction(() => document.querySelector('#design').dataset.designStep === '0');
   await page.waitForTimeout(150);
@@ -236,7 +256,8 @@ try {
     await goDesign(p);
     await intro.screenshot({path:'artifacts/screenshots/compact-' + name + '.png'});
   }
-  await page.setViewportSize({ width: 390, height: 844 });
+  await resizeViewer(390, 844);
+  assert.equal(await intro.getAttribute('data-design-step'), '4');
   for (const [name, p] of [['intro', .02], ['ribbon', .36], ['graph', .50], ['sequence', .76], ['compare', .92]]) {
     await goDesign(p); await page.locator('#design').screenshot({ path: 'artifacts/screenshots/mobile-' + name + '.png' });
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 2), false);

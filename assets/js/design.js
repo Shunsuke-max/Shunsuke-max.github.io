@@ -513,7 +513,7 @@ function updateScroll() {
     progress = Math.max(0, Math.min(1, -journey.getBoundingClientRect().top / total));
     // Focusing a control may scroll the page to center it. Keep the chosen
     // scene until a scroll gesture, a page key, or a substantial scroll.
-    if (!inJourney || (chosenPosition !== null && Math.abs(progress - chosenPosition) > .16)) releaseSelection();
+    if (!inJourney || (chosenPosition !== null && Math.abs(progress - chosenPosition) > .13)) releaseSelection();
     const n = chosenPosition === null ? Math.min(4, Math.floor(progress * 5)) : step;
     local = Math.max(0, Math.min(1, progress * 5 - n));
     setStep(n);
