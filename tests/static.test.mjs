@@ -11,9 +11,9 @@ test('IDs are unique and internal anchors resolve',()=>{assert.equal(new Set(ids
 test('JavaScript parses and literal element references resolve',()=>{for(const p of [...paths.filter(p=>p.endsWith('.js')),...readdirSync('assets/js/design').filter(p=>p.endsWith('.mjs')).map(p=>'assets/js/design/'+p)]){const js=readFileSync(p,'utf8');execFileSync(process.execPath,['--input-type=module','--check'],{input:js});for(const m of js.matchAll(/\b(?:by|get)\('([^']+)'\)/g))assert.ok(ids.includes(m[1]),m[1]);}});
 test('existing exhibits and design controls remain present',()=>{for(const id of ['designJourney','design','designCanvas','designAutoplay','designNext','designReplay','designTimeStep','designEvalSummary','work-foldlens','work-ensemble','work-part5','work-design'])assert.ok(ids.includes(id),id);assert.ok(!ids.includes('experiments'));assert.ok(!ids.includes('scaleJourney'));assert.match(html,/lang="ja"/);});
 
-test('Morphē is the sole site brand without a visible subtitle',()=>{
-  assert.match(html,/<title>Morphē<\/title>/);
-  assert.match(html,/<meta property="og:title" content="Morphē">/);
+test('Morphē is the the visible brand, with matching descriptive metadata',()=>{
+  assert.match(html,/<title>Morphē \| Shunsuke Asai の研究・開発ポートフォリオ<\/title>/);
+  assert.match(html,/<meta property="og:title" content="Morphē \| Shunsuke Asai の研究・開発ポートフォリオ">/);
   assert.match(html,/<a class="wordmark" href="\.\/">Morphē<\/a>/);
   assert.doesNotMatch(html,/Curiosity Lab/i);
   assert.match(html,/<div class="design-top"><a href="#works">/);
@@ -42,6 +42,9 @@ test('the project index covers the portfolio exactly once, in reading order', ()
   const projects = [...html.matchAll(/<article [^>]*id="(work-[^"]+)"/g)].map(m => m[1]);
   assert.deepEqual(targets, projects);
   assert.equal(targets.length, 9);
+  assert.deepEqual(targets, ['foldlens', 'design', 'world', 'ensemble', 'speech', 'part5', 'gci', 'morphe', 'molecules'].map(id => 'work-' + id));
+  assert.match(index, /研究構想・未実施/);
+  assert.match(html, /<meta property="og:image" content="https:\/\/shunsuke-max.github.io\/assets\/8znl.webp">/);
   assert.equal(html.match(/<h1\b/g).length, 1);
   for (const match of html.matchAll(/\baria-labelledby="([^"]+)"/g)) assert.ok(ids.includes(match[1]));
   for (const match of html.matchAll(/<img\b[^>]*>/g)) assert.match(match[0], /alt="[^"]+"/);

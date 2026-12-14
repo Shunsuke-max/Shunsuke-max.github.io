@@ -24,6 +24,10 @@ export async function verifyPortfolio(browser) {
       const readCaptions = () => page.evaluate(ids => ids.map(id => document.getElementById(id).textContent.trim()), captions);
       const initial = await readCaptions();
       await profile.locator('a').first().click();
+      assert.equal(new URL(page.url()).hash, '#works');
+      await capture('works');
+      await page.locator('.work-list a[href="#work-design"]').click();
+      assert.equal(new URL(page.url()).hash, '#work-design');
       await capture('design');
       for (const [index, text] of ['設計条件', 'RFdiffusion3', 'ProteinMPNN', 'RF3'].entries()) {
         await page.locator('[data-phase-button="' + index + '"]').click();
@@ -55,6 +59,7 @@ export async function verifyPortfolio(browser) {
           assert.ok(lines < 1.1, 'Keep the short heading together at ' + width);
           await capture('world');
         }
+        if ([1440,390].includes(width)) await capture(href.slice(1));
         const note = article.locator('details');
         if (await note.count()) {
           await note.locator('summary').press('Enter');
