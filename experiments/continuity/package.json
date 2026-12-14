@@ -1,0 +1,8 @@
+{
+  "name": "morphe-continuity-proofs",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@napi-rs/canvas": "0.1.100"
+  }
+}
