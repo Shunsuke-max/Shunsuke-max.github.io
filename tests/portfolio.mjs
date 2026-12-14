@@ -7,6 +7,10 @@ export async function verifyPortfolio(browser) {
     const page = await browser.newPage({ viewport: { width, height }, reducedMotion: 'reduce' });
     try {
       const errors = [];
+      const resources = [];
+      page.on('request', request => {
+        if (/8znl-ab\.pdb|three@/.test(request.url())) resources.push(request.url());
+      });
       page.on('pageerror', e => errors.push(e.message));
       // All essential content and navigation must work with external resources unavailable.
       await page.route('https://**', route => route.abort());
@@ -16,6 +20,7 @@ export async function verifyPortfolio(browser) {
         path: `artifacts/screenshots/portfolio-${width}-${name}.png`
       });
       await capture('intro');
+      assert.deepEqual(resources, [], 'No PDB or Three.js needed on entry');
       const profile = page.locator('.profile-actions');
       const buttons = await profile.boundingBox();
       assert.ok(buttons.y + buttons.height <= height, 'Primary links above fold at ' + width);
@@ -24,6 +29,10 @@ export async function verifyPortfolio(browser) {
       const readCaptions = () => page.evaluate(ids => ids.map(id => document.getElementById(id).textContent.trim()), captions);
       const initial = await readCaptions();
       await profile.locator('a').first().click();
+      assert.equal(new URL(page.url()).hash, '#works');
+      await capture('works');
+      await page.locator('.work-list a[href="#work-design"]').click();
+      assert.equal(new URL(page.url()).hash, '#work-design');
       await capture('design');
       for (const [index, text] of ['設計条件', 'RFdiffusion3', 'ProteinMPNN', 'RF3'].entries()) {
         await page.locator('[data-phase-button="' + index + '"]').click();
@@ -55,6 +64,7 @@ export async function verifyPortfolio(browser) {
           assert.ok(lines < 1.1, 'Keep the short heading together at ' + width);
           await capture('world');
         }
+        if ([1440,390].includes(width)) await capture(href.slice(1));
         const note = article.locator('details');
         if (await note.count()) {
           await note.locator('summary').press('Enter');
@@ -83,6 +93,7 @@ export async function verifyPortfolio(browser) {
         await page.locator('[data-phase-button="' + i + '"]').click();
         await page.locator('#phaseScene').click();
         await scene(n);
+        await page.waitForFunction(() => document.querySelector('#design').dataset.designSource === '8ZNL');
         const source = [/形の変化は模式図/, /原子の位置は実験データ/, /配列は8ZNLを参照/, /説明用の仮想値/][i];
         assert.match(await page.locator('#designDisclosure').innerText(), source);
         assert.equal(await page.locator('[aria-current="step"]').getAttribute('data-design-jump'), String(n));
@@ -143,6 +154,7 @@ export async function verifyPortfolio(browser) {
       await page.locator('#designNext').click();
       assert.equal(await page.evaluate(() => document.activeElement.id), 'proposal-title');
       assert.equal(new URL(page.url()).hash, '#proposal-title');
+      assert.equal(resources.filter(url => url.endsWith('8znl-ab.pdb')).length, 1);
       if (width === 390) await verifyLayouts(page);
       assert.deepEqual(errors, []);
       console.log('Portfolio checks passed at ' + width);

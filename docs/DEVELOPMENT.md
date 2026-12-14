@@ -4,6 +4,9 @@
 
 ```text
 index.html                    ページ構造・研究展示
+studies/                      FoldLens と構造検査の解説
+en/                           英語要約
+exhibition/                   展示ガイド
 assets/
   css/
     base.css                  共通トークン、ナビゲーション
@@ -13,6 +16,8 @@ assets/
       graph.css               残基グラフ・行列・RBF
       refinements.css         後続の表示調整
     exhibition.css            研究・開発展示
+    portfolio.css             目次・プロフィール・事例
+    study.css                 詳細記事・英語要約・展示ガイド
   js/
     design.js                 状態・操作・描画の統合エントリ
     design/
@@ -21,6 +26,7 @@ assets/
       geometry.mjs            Å単位の幾何計算（純粋関数）
       schematic.mjs           側鎖・比較用の模式座標
       mesh.mjs                Three.js描画部品
+      loading.mjs             展示への接近と直行の検出
     exhibition.js             作品ギャラリー・操作
   data/8znl-ab.pdb             実験座標
   morphe-favicon.png          アイコン
@@ -43,7 +49,7 @@ Node.js 22、Python 3 が必要。
 
 ```sh
 node --test tests/static.test.mjs
-npm install --no-save playwright@1.51.1 three@0.170.0
+npm ci
 npx playwright install chromium
 python3 -m http.server 4173
 # 別のターミナルで
@@ -61,7 +67,7 @@ CIは静的・数値・フォールバック・実験座標の照合・WebGL・P
 
 ## ポートフォリオと展示
 
-- 入口のプロフィール・目次・事例は `index.html` と `assets/css/portfolio.css`。目次と事例の順序を一致させ、旧ページの `#works`、各事例、`#designJourney` へのリンクを維持する。3D展示は目次とプロフィールから直接開ける。
+- 入口のプロフィール・目次・事例は `index.html` と `assets/css/portfolio.css`。目次と事例の順序を一致させ、旧ページの `#works`、各事例、`#designJourney` へのリンクを維持する。3D展示はヘッダーとプロフィールから直接開ける。
 - `assets/8znl.webp` は同梱PDBの実験座標を重原子の球で描いた静止図。鎖Aを水色、鎖Bを青、鎖Aとの重原子間距離が4 Å以下の鎖Bの17残基を金色で示す。設計コンペで生成した構造と混同しない。
 - 実績の根拠は各事例の公開資料。学習・推論・可視化・検討中の計画を区別する。非公開資料や個別の問い合わせ内容を含めない。
 - `tests/webgl.mjs` から `tests/portfolio.mjs` を実行し、外部リソースを遮断した状態でも5つの画面幅で目次・工程・詳細の開閉を検証する。画面は既存のスクリーンショット成果物にまとめる。
@@ -80,3 +86,25 @@ CIは静的・数値・フォールバック・実験座標の照合・WebGL・P
 - [EMBL-EBIによる予測信頼度の解説](https://www.ebi.ac.uk/training/online/courses/alphafold/inputs-and-outputs/evaluating-alphafolds-predicted-structures-using-confidence-scores/confidence-scores-in-alphafold-multimer/) は指標の意味の参考。モデルをまたいで閾値を流用しない。
 - [STEVE原著](https://arxiv.org/abs/2205.14065) は動画の物体中心表現の参考。個別演習の結果を原著の性能として扱わない。
 - [PDB 8ZNL](https://www.rcsb.org/structure/8ZNL) は3D展示の参照構造。
+
+## 記事と展示の検査
+
+- 記事は `studies/foldlens/` と `studies/ensemble/`。一覧と記事で数値が一致し、単位・標本数・系の違い・参照先を読めることを確認する。出典は [改善計画](PORTFOLIO-PLAN.md) に集約した。
+- `en/` は英語要約。日本語版の完全な翻訳ではない。展示の入口は `exhibition/`。静止画と5つのリンクから従来の場面へ進むため、描画状態やURLの実装は1か所で管理する。
+- `tests/editorial.mjs` は5ページの横幅と遷移、展示への直行、axe-coreによるWCAG A/AA（一部）の自動検査、表示画像10点の復号、外部URLの応答を調べる。画像検査とリンク検査はネットワーク接続を必要とする。404・410と、手動確認が必要なタイムアウトやアクセス制限を区別する。
+- 実機ではiOS Safariの縦横切替、VoiceOverでの見出し移動、選択欄から距離の読み上げ、行列の開閉とフォーカス復帰、拡大文字を確認する。自動検査の結果だけでは判定しない。
+
+### 座標を表示するまで
+
+1. `design/loading.mjs` が展示への接近またはハッシュによる直行を検出。PDB・幾何モジュール・Three.jsはこの時点で要求する。表示前に操作用のイベントだけを接続しておく。
+2. `reference.mjs` で得た実験座標を `geometry.mjs` で距離と近傍に変換する。距離の単位はÅのまま保持し、描画用の中心移動や倍率を適用しない。
+3. `mesh.mjs` がThree.js用のリボンや光源環境を作る。`design.js` は選択中の残基を立体構造、ラベル、行列で共有する。画面外では描画を休止する。WebGLと座標の取得失敗は別々に扱う。
+4. PDBが読めない場合は模式座標に切り替え、実験値を示す操作を無効化する。Three.jsだけが失敗した場合はCanvasで実験座標を扱える。
+
+### 公開前と定期点検
+
+作品追加時・依存更新時と四半期ごとに、次の項目を点検する。
+
+- 新たな氏名表記・連絡先・研究成果・教材・他者の情報が差分や添付画像にないかを確認する。権限が不明なものは掲載しない。
+- Google Fonts、画像を配信するGitHub、Three.jsの固定版を配信するjsDelivrへの通信を確認する。外部画像を差し替えるときはHTMLとギャラリーの両方のコミットIDを更新する。
+- `npm ci` 後の依存差分、GitHub Actionsの実行ログ、公開リンクの警告、画像の出典、デモの版をレビューする。ブラウザの幅と通信条件をそろえ、スクリーンショットを比較する。

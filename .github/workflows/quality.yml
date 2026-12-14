@@ -11,12 +11,12 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: '22'
       - run: node --test tests/static.test.mjs
-      - run: npm install --no-save playwright@1.51.1
+      - run: npm ci
       - run: npx playwright install chromium
       - name: Browser checks
         run: |
@@ -32,11 +32,11 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: '22'
-      - run: npm install --no-save playwright@1.51.1 three@0.170.0
+      - run: npm ci
       - run: npx playwright install chromium
       - name: Install Japanese screenshot font
         run: |
@@ -59,7 +59,7 @@ jobs:
           node tests/webgl.mjs
       - name: Save screenshots for visual review
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: webgl-screenshots
           path: artifacts/screenshots/

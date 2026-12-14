@@ -11,9 +11,9 @@ test('IDs are unique and internal anchors resolve',()=>{assert.equal(new Set(ids
 test('JavaScript parses and literal element references resolve',()=>{for(const p of [...paths.filter(p=>p.endsWith('.js')),...readdirSync('assets/js/design').filter(p=>p.endsWith('.mjs')).map(p=>'assets/js/design/'+p)]){const js=readFileSync(p,'utf8');execFileSync(process.execPath,['--input-type=module','--check'],{input:js});for(const m of js.matchAll(/\b(?:by|get)\('([^']+)'\)/g))assert.ok(ids.includes(m[1]),m[1]);}});
 test('existing exhibits and design controls remain present',()=>{for(const id of ['designJourney','design','designCanvas','designAutoplay','designNext','designReplay','designTimeStep','designEvalSummary','work-foldlens','work-ensemble','work-part5','work-design'])assert.ok(ids.includes(id),id);assert.ok(!ids.includes('experiments'));assert.ok(!ids.includes('scaleJourney'));assert.match(html,/lang="ja"/);});
 
-test('Morphē is the sole site brand without a visible subtitle',()=>{
-  assert.match(html,/<title>Morphē<\/title>/);
-  assert.match(html,/<meta property="og:title" content="Morphē">/);
+test('Morphē is the visible brand, with matching descriptive metadata',()=>{
+  assert.match(html,/<title>Morphē \| Shunsuke Asai の研究・開発ポートフォリオ<\/title>/);
+  assert.match(html,/<meta property="og:title" content="Morphē \| Shunsuke Asai の研究・開発ポートフォリオ">/);
   assert.match(html,/<a class="wordmark" href="\.\/">Morphē<\/a>/);
   assert.doesNotMatch(html,/Curiosity Lab/i);
   assert.match(html,/<div class="design-top"><a href="#works">/);
@@ -42,6 +42,9 @@ test('the project index covers the portfolio exactly once, in reading order', ()
   const projects = [...html.matchAll(/<article [^>]*id="(work-[^"]+)"/g)].map(m => m[1]);
   assert.deepEqual(targets, projects);
   assert.equal(targets.length, 9);
+  assert.deepEqual(targets, ['foldlens', 'design', 'world', 'ensemble', 'speech', 'part5', 'gci', 'morphe', 'molecules'].map(id => 'work-' + id));
+  assert.match(index, /研究構想・未実施/);
+  assert.match(html, /<meta property="og:image" content="https:\/\/shunsuke-max.github.io\/assets\/8znl.webp">/);
   assert.equal(html.match(/<h1\b/g).length, 1);
   for (const match of html.matchAll(/\baria-labelledby="([^"]+)"/g)) assert.ok(ids.includes(match[1]));
   for (const match of html.matchAll(/<img\b[^>]*>/g)) assert.match(match[0], /alt="[^"]+"/);
@@ -56,4 +59,42 @@ test('inference, untested research plans and demonstrations remain distinct', ()
   assert.match(proposal, /独立テスト/);
   assert.match(html, /モデルの学習と性能評価は今後の課題/);
   assert.doesNotMatch(html, /World-Model-2026|drive\.google\.com|\.ipynb|localhost|file:\/\//i);
+});
+
+test('case studies preserve the measurement context and do not conflate agreement with accuracy', () => {
+  const fold = readFileSync('studies/foldlens/index.html', 'utf8');
+  const ensemble = readFileSync('studies/ensemble/index.html', 'utf8');
+  for (const value of ['0.60', '60.33', '11.0']) {
+    assert.ok(html.includes(value) && fold.includes(value), value);
+  }
+  assert.match(fold, /各5予測/);
+  assert.match(fold, /実験構造との比較ではありません/);
+  assert.match(fold, /再生例/);
+  assert.match(ensemble, /2\.2 Å未満/);
+  assert.match(ensemble, /2\.02 Å[\s\S]+1\.62 Å/);
+  assert.match(ensemble, /単独100構造/);
+  assert.match(ensemble, /結合の効果とは解釈できません/);
+  assert.doesNotMatch(html, /接触位置が一致しました/);
+  for (const name of ['EGFR', 'TfR1', 'KRAS G12D pMHC', 'FG-ARI', 'mBO', '推論時の補正', '研究構想の段階']) assert.ok(html.includes(name));
+});
+
+test('all article paths, fragment return links, published images and sitemap entries resolve', () => {
+  const routes = ['', 'studies/foldlens/', 'studies/ensemble/', 'en/', 'exhibition/'];
+  const origin = 'https://shunsuke-max.github.io/';
+  const sitemap = readFileSync('sitemap.xml','utf8');
+  for (const route of routes) {
+    const page = readFileSync(route+'index.html','utf8');
+    assert.ok(sitemap.includes('<loc>'+origin+route+'</loc>'));
+    assert.ok(page.includes('<link rel="canonical" href="'+origin+route+'">'));
+    for (const [,value] of page.matchAll(/\b(?:href|src)="([^"]+)"/g)) {
+      const url = new URL(value, origin+route);
+      if (url.origin+'/' !== origin || value.startsWith('https:')) continue;
+      const file = url.pathname.slice(1) + (url.pathname.endsWith('/')?'index.html':'');
+      assert.ok(existsSync(file), file);
+      if (url.hash) assert.ok(readFileSync(file,'utf8').includes('id="'+url.hash.slice(1)+'"'),value);
+    }
+  }
+  const gallery=readFileSync('assets/js/exhibition.js','utf8');
+  assert.equal(new Set((html+gallery).match(/https:\/\/raw\.githubusercontent\.com\/Shunsuke-max\/[\w-]+\/[a-f0-9]{40}\/assets\/[\w.-]+/g)).size,9);
+  assert.doesNotMatch(html+gallery, /raw\.githubusercontent\.com\/[^"]+\/main\//);
 });

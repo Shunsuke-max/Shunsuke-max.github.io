@@ -2,12 +2,14 @@ import { chromium } from 'playwright';
 import assert from 'node:assert/strict';
 import { mkdir } from 'node:fs/promises';
 import { resolve } from 'node:path';
+import { reviewPortfolio } from './review.mjs';
 import { verifyPortfolio } from './portfolio.mjs';
 import { verifyReferenceGeometry } from './geometry-reference.mjs';
 await verifyReferenceGeometry();
 await mkdir('artifacts/screenshots', { recursive: true });
 const browser = await chromium.launch({ headless: true, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 try {
+  await reviewPortfolio(browser);
   await verifyPortfolio(browser);
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
   const errors = [];
@@ -224,7 +226,25 @@ try {
     assert.ok(await page.locator('#design').evaluate(e => e.classList.contains('design-gl')));
   }
   for (const [name, p] of [['noise', .02], ['diffusion-mid', .11], ['ribbon-transition', .27], ['ribbon-final', .36], ['graph', .50]]) {
-    await goDesign(p); await page.locator('#design').screenshot({ path: 'artifacts/screenshots/motion-' + name + '.png' });
+    await goDesign(p);
+    // The live scene already fills the viewport. Avoid a second scroll from
+    // locator.screenshot while the software renderer is animating the canvas.
+    const checkFrame = async () => {
+      const frame = await intro.evaluate(stage => {
+        const rect = stage.getBoundingClientRect();
+        return {
+          edges: [rect.left, rect.top, rect.right - innerWidth, rect.bottom - innerHeight],
+          scene: Number(stage.dataset.designStep),
+          webgl: stage.classList.contains('design-gl')
+        };
+      });
+      assert.ok(frame.edges.every(d => Math.abs(d) < 2), name + ' must fill the viewport');
+      assert.equal(frame.scene, Math.floor(p * 5), name);
+      assert.equal(frame.webgl, true, name);
+    };
+    await checkFrame();
+    await page.screenshot({ path: 'artifacts/screenshots/motion-' + name + '.png' });
+    await checkFrame();
   }
   await resizeViewer(1280, 720);
   await page.locator('[data-design-jump="0"]').click();
@@ -288,8 +308,16 @@ try {
       assert.ok(await page.locator('#designGraphMatrix').evaluate(el => el.matches(':modal')));
       await page.locator('#designMatrixZoom').click();
       assert.ok(await page.locator('#designMatrixViewport').evaluate(el => el.scrollWidth > el.clientWidth));
+      const readout = page.locator('#designMatrixReadout');
+      assert.equal(await readout.getAttribute('role'), 'status');
+      const original = await readout.innerText();
+      assert.match(original, /5\.66 Å/);
       await page.locator('#designMatrixCanvas').press('ArrowRight');
       assert.equal(await intro.getAttribute('data-graph-pair'), '47');
+      const current = await readout.innerText();
+      assert.notEqual(current, original);
+      assert.ok(current.includes(await page.locator('#designGraphDistance').textContent()));
+      assert.match(await page.locator('#designMatrixCanvas').getAttribute('aria-label'), /47/);
       await page.keyboard.press('Escape');
       assert.equal(await page.evaluate(() => document.activeElement.id), 'designGraphMatrixOpen');
       await page.locator('#designGraphMatrix').waitFor({ state: 'hidden' });
