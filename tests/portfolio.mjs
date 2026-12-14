@@ -76,6 +76,52 @@ export async function verifyPortfolio(browser) {
         await article.locator('.back-index').click();
       }
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+      const scene = n => page.waitForFunction(i =>
+        document.querySelector('#design').dataset.designStep === String(i) &&
+        Math.abs(document.querySelector('#design').getBoundingClientRect().top) < 2, n);
+      for (const [i, n] of [0, 1, 3, 4].entries()) {
+        await page.locator('[data-phase-button="' + i + '"]').click();
+        await page.locator('#phaseScene').click();
+        await scene(n);
+        assert.equal(await page.locator('[aria-current="step"]').getAttribute('data-design-jump'), String(n));
+        if (n >= 3 && width > 800) {
+          const copy = await page.locator('.design-copy').boundingBox();
+          const panel = await page.locator(n === 3 ? '#designSequencePanel' : '#designEvaluate').boundingBox();
+          assert.ok(panel.y >= copy.y + copy.height, 'Panel below text at ' + width);
+          assert.ok(panel.x + panel.width < width / 2, 'Keep model visible at ' + width);
+        }
+        await page.locator('.design-top a[href="#work-design"]').click();
+      }
+      await page.locator('#graphExample').click();
+      await scene(2);
+      const stage = page.locator('#design');
+      assert.equal(await stage.getAttribute('data-graph-focus'), '8');
+      assert.equal(await stage.getAttribute('data-graph-pair'), '46');
+      await page.locator('#designNext').click();
+      await scene(3);
+      const letters = page.locator('#designSequence button.on');
+      assert.equal(await letters.count(), 58);
+      await letters.nth(7).click();
+      await letters.nth(7).press('ArrowRight');
+      assert.equal(await stage.getAttribute('data-sequence-focus'), '9');
+      await page.locator('#designNext').click();
+      await scene(4);
+      assert.equal(await stage.getAttribute('data-eval-residue'), '9');
+      await page.locator('#designPrev').click();
+      await scene(3);
+      await page.locator('[data-design-jump="3"]').press('Home');
+      await scene(0);
+      await page.locator('#designScrub').fill('35');
+      await page.waitForFunction(() => document.querySelector('#designTimeStep').textContent === 't = 0.65');
+      const orbit = page.locator('#designOrbit');
+      await orbit.press('ArrowRight');
+      assert.match(await orbit.getAttribute('aria-valuetext'), /度$/);
+      await page.locator('#designOrbitReset').click();
+      assert.equal(await orbit.getAttribute('aria-valuenow'), '0');
+      await page.locator('[data-design-jump="0"]').press('End');
+      await scene(4);
+      await page.locator('#designNext').click();
+      assert.equal(await page.evaluate(() => document.activeElement.id), 'proposal-title');
       assert.deepEqual(errors, []);
       console.log('Portfolio checks passed at ' + width);
     } finally {

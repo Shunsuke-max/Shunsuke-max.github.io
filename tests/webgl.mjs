@@ -30,6 +30,17 @@ try {
   assert.ok(Number(await intro.getAttribute('data-target-surface-atoms')) > 800);
   await page.waitForFunction(()=>document.querySelector('#design').dataset.targetSurfaceVisible==='true');
   assert.match(await page.locator('#designLegend').innerText(),/結合面（接触残基）/);
+  const orbitBox = await page.locator('#designOrbit').boundingBox();
+  const x = orbitBox.x + orbitBox.width / 2, y = orbitBox.y + orbitBox.height / 2;
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x + 100, y, { steps: 5 });
+  await page.mouse.up();
+  await page.locator('#designOrbitReset').waitFor({ state: 'visible' });
+  await page.locator('#designScrub').fill('50');
+  await page.waitForFunction(() => document.querySelector('#designTimeStep').textContent === 't = 0.50');
+  await intro.screenshot({path:'artifacts/screenshots/design-01-manual.png'});
+  await page.locator('#designOrbitReset').click();
   // Inspect is an explicit, persistent state rather than a race against an animation.
   await page.locator('#designSiteInspect').click();
   await page.waitForFunction(()=>document.querySelector('#design').dataset.siteOnly==='true');
@@ -203,6 +214,15 @@ try {
   const s2 = await page.locator('.design-sources').boundingBox(), m2 = await page.locator('#designGraphMatrix').boundingBox(), b2 = await page.locator('.design-bottom').boundingBox();
   assert.ok(s2.y + s2.height <= m2.y + 1, 'laptop step 03 sources must not overlap matrix');
   assert.ok(m2.y + m2.height <= b2.y - 2, 'laptop step 03 matrix must not overlap bottom nav');
+  for (const key of ['graphFocusScreen', 'graphPairScreen']) {
+    const [x] = await intro.evaluate((el, key) => JSON.parse(el.dataset[key]), key);
+    assert.ok(x < m2.x - 8, 'Selected 3D point outside matrix: ' + key);
+  }
+  await intro.screenshot({path:'artifacts/screenshots/compact-graph.png'});
+  for (const [name, p] of [['sequence', .76], ['compare', .92]]) {
+    await goDesign(p);
+    await intro.screenshot({path:'artifacts/screenshots/compact-' + name + '.png'});
+  }
   await page.setViewportSize({ width: 390, height: 844 });
   for (const [name, p] of [['intro', .02], ['ribbon', .36], ['graph', .50], ['sequence', .76], ['compare', .92]]) {
     await goDesign(p); await page.locator('#design').screenshot({ path: 'artifacts/screenshots/mobile-' + name + '.png' });

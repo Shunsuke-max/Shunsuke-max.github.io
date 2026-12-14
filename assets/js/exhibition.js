@@ -50,11 +50,21 @@ const phases=[
  ['ProteinMPNNで配列を設計する','生成した立体構造をもとに、主鎖の形に合うアミノ酸配列を設計しました。'],
  ['RF3で構造を再予測する','設計した配列から複合体の構造を再予測し、向きや接触位置を元の設計と比べました。予測の信頼度を示すipTMとpLDDTも確認しました。']
 ];
+// The four steps describe the competition. The five scenes explain the concepts with a separate public structure.
+const relatedScenes = [
+ ['designJourney', '3Dで形の変化を見る ↓'],
+ ['designAtoms', '3Dで原子の配置を見る ↓'],
+ ['designSequenceScene', '3Dで配列と形を見比べる ↓'],
+ ['designCompare', '3Dで2つの形を重ねる ↓']
+];
 const phaseButtons=Array.from(document.querySelectorAll('[data-phase-button]'));
 phaseButtons.forEach(b=>b.addEventListener('click',()=>{
  const i=Number(b.dataset.phaseButton);
  get('phaseTitle').textContent=phases[i][0];
  get('phaseText').textContent=phases[i][1];
+ const [target, label] = relatedScenes[i];
+ get('phaseScene').href = '#' + target;
+ get('phaseScene').textContent = label;
  phaseButtons.forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
  document.querySelectorAll('.pipeline-graphic [data-phase]').forEach(g=>g.classList.toggle('is-selected',Number(g.dataset.phase)===i));
 }));

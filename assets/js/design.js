@@ -7,6 +7,9 @@ const stage = document.getElementById('design'), journey = document.getElementBy
 const canvas = document.getElementById('designCanvas'), webgl = document.getElementById('designWebGL');
 const by = id => document.getElementById(id);
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
+// Use the same breakpoints as the panels, even with a visible scrollbar.
+const mobileLayout = matchMedia('(max-width: 800px)');
+const matrixLayout = matchMedia('(min-width: 1280px)');
 const DEFAULT_FOCUS = 7, DEFAULT_PAIR = 45, DEFAULT_K = 8;
 let raw = fallback(), targetRaw = [], real = false, points = [], targetPoints = [], noise = [], edges = [], complexShift = { x: 0, y: 0, z: 0 };
 let step = -1, progress = 0, local = 0, visible = true, raf = 0, gl = null;
@@ -175,7 +178,7 @@ function graphLabelPositions(project) {
     if (labels.hidden) return;
     const projected = points.map(project); graphProjected = projected;
     const key = [width, height, graphFocus, graphPair, graphAngle, graphPitch, step].join(':'); if (key === graphFrameKey) return; graphFrameKey = key;
-    const a = projected[graphFocus], b = projected[graphPair], portrait = width < 801;
+    const a = projected[graphFocus], b = projected[graphPair], portrait = mobileLayout.matches;
     stage.dataset.graphFocusScreen = JSON.stringify([a.x, a.y]); stage.dataset.graphPairScreen = JSON.stringify([b.x, b.y]); stage.dataset.graphYaw = String(graphAngle);
     by('designGraphPairLabel').hidden = graphFocus === graphPair; by('designGraphPairLeader').hidden = graphFocus === graphPair;
     const ring = by('designGraphFocusRing'); ring.style.left = a.x + 'px'; ring.style.top = a.y + 'px';
@@ -227,7 +230,7 @@ function updateEvalSummary() {
     const el = by('designEvalSummary');
     if (!el) return;
     const isDiff = compare === 'different';
-    el.textContent = isDiff ? 'ずれ：大（設計を見直す例）' : 'ずれ：小（候補に残す例）';
+    el.textContent = isDiff ? 'ずれが大きい例です。赤い線が長いほど、その位置でのずれが大きくなります。' : 'ずれが小さい例です。2つの形はほぼ重なります。';
     el.classList.toggle('is-warn', isDiff);
     const panel=by('designDeviationPanel');
     const valid=real&&geometryModule&&points.length;
@@ -261,6 +264,70 @@ for (const b of stage.querySelectorAll('[data-aa-choice]')) b.addEventListener('
 const ctx = canvas.getContext('2d');
 const buttons = [...stage.querySelectorAll('[data-design-jump]')];
 
+const stops = [...journey.querySelectorAll('.design-stop')];
+const scrub = by('designScrub');
+const orbit = by('designOrbit');
+const orbitReset = by('designOrbitReset');
+let scrubProgress = null;
+let manualAngle = null, renderedAngle = 0, pointer = null;
+
+scrub.addEventListener('input', () => {
+    stopAutoplay();
+    inspectSite = fitMode = false;
+    syncSiteInspect();
+    scrubProgress = scrub.valueAsNumber / 100;
+    schedule();
+});
+
+function turnTo(angle) {
+    manualAngle = angle === null ? null : Math.atan2(Math.sin(angle), Math.cos(angle));
+    const degrees = Math.round((manualAngle ?? 0) * 180 / Math.PI);
+    orbit.setAttribute('aria-valuenow', String(degrees));
+    orbit.setAttribute('aria-valuetext', angle === null ? '標準の向き' : degrees + '度');
+    orbitReset.hidden = angle === null;
+    by('designOrbitNote').querySelector('span').hidden = !orbitReset.hidden;
+    schedule();
+}
+orbit.addEventListener('pointerdown', e => {
+    if (!e.isPrimary || e.button !== 0) return;
+    pointer = { id: e.pointerId, x: e.clientX, angle: renderedAngle };
+    orbit.setPointerCapture(e.pointerId);
+});
+orbit.addEventListener('pointermove', e => {
+    if (e.pointerId === pointer?.id) turnTo(pointer.angle + (e.clientX - pointer.x) * .01);
+});
+orbit.addEventListener('lostpointercapture', () => { pointer = null; });
+orbit.addEventListener('keydown', e => {
+    const delta = { ArrowLeft: -10, ArrowRight: 10, ArrowDown: -10, ArrowUp: 10 }[e.key];
+    if (!delta && e.key !== 'Home' && e.key !== 'End') return;
+    e.preventDefault();
+    stopAutoplay();
+    turnTo(delta ? (manualAngle ?? renderedAngle) + delta * Math.PI / 180 : e.key === 'Home' ? -Math.PI : Math.PI);
+});
+orbitReset.addEventListener('click', () => {
+    turnTo(null);
+    orbit.focus({ preventScroll: true });
+});
+
+const sequence = by('designSequence');
+function sequenceButton(_, i) {
+    const letter = document.createElement('button');
+    letter.type = 'button';
+    letter.setAttribute('aria-label', real ? residueLabel(i) : '参照配列なし');
+    letter.addEventListener('click', () => selectGraph(i));
+    return letter;
+}
+sequence.addEventListener('keydown', e => {
+    const index = { ArrowLeft: graphFocus - 1, ArrowRight: graphFocus + 1, Home: 0, End: raw.length - 1 }[e.key];
+    if (!Number.isInteger(index)) return;
+    e.preventDefault();
+    const next = sequence.children[index];
+    if (next && !next.disabled) {
+        selectGraph(index);
+        next.focus({ preventScroll: true });
+    }
+});
+
 function rebuild() {
     const center = ['x', 'y', 'z'].map(k => raw.reduce((s, p) => s + p[k], 0) / raw.length);
     const max = Math.max(...raw.map(p => Math.hypot(p.x - center[0], p.y - center[1], p.z - center[2])));
@@ -285,26 +352,46 @@ function rebuild() {
     updateGraphStudy();
     const picker=by('designSequenceSelect'); picker.disabled=!graphGeometry; picker.replaceChildren(...(real?raw.map((r,i)=>new Option(residueLabel(i),String(i))):[]));
     updateEvalSummary();
-    by('designSequence').replaceChildren(...raw.map(() => { const s = document.createElement('span'); s.textContent = '·'; return s; }));
+    sequence.replaceChildren(...raw.map(sequenceButton));
     updateSequence();
     if (gl) gl.rebuild();
 }
 
 function updateSequence(now = performance.now()) {
-    const seqProgress = motion.matches ? 1 : autoplay && step === 3 ? clamp((now - autoplayStepStart) / 3600) : Math.min(1, local * 1.35);
+    const seqProgress = motion.matches ? 1 : autoplay && step === 3 ? clamp((now - autoplayStepStart) / 3600) : 1;
     const count = real && step === 3 ? Math.round(seqProgress * raw.length) : 0;
     by('designSequenceCount').textContent = count + ' / ' + raw.length;
     selectedResidue = graphFocus; by('designSequenceSelect').value=String(selectedResidue); stage.dataset.sequenceFocus = String(raw[selectedResidue]?.resseq || selectedResidue + 1);
     by('designSequenceFocus').textContent = real ? residueLabel(selectedResidue) + ' の側鎖候補' : '注目残基の候補例';
     by('designSequenceLabel').textContent = real ? '実験構造の配列（8ZNL・鎖A）' : '参照配列を取得できませんでした';
-    [...by('designSequence').children].forEach((s, i) => { s.textContent = i < count ? raw[i].aa : '·'; s.classList.toggle('on', i < count); s.classList.toggle('design-seq-focus', real && i === selectedResidue); });
+    [...sequence.children].forEach((letter, i) => {
+        const shown = i < count;
+        const selected = shown && i === selectedResidue;
+        const symbol = shown ? raw[i].aa : '·';
+        if (letter.textContent !== symbol) letter.textContent = symbol;
+        letter.classList.toggle('on', shown);
+        letter.disabled = !shown || !graphGeometry;
+        letter.setAttribute('aria-pressed', String(selected));
+        letter.tabIndex = selected ? 0 : -1;
+    });
+    if (step === 3 && real && !autoplay) {
+        const letter = sequence.children[selectedResidue];
+        const x = letter.offsetLeft - sequence.scrollLeft;
+        if (x < 0 || x + letter.offsetWidth > sequence.clientWidth) {
+            sequence.scrollLeft = letter.offsetLeft - (sequence.clientWidth - letter.offsetWidth) / 2;
+        }
+    }
     if (gl) gl.updateSidechain();
 }
 
 by('designSequenceSelect').addEventListener('change',e=>selectGraph(Number(e.target.value)));
 function setStep(n) {
     if (n === step) return; graphFromAtoms = n === 2 && step === 1 && real; graphTransitionStart = performance.now(); step = n; stage.dataset.designStep = String(n);
+    scrubProgress = null;
     inspectSite = false; fitMode=false; syncSiteInspect();
+    pointer = null;
+    turnTo(null);
+    orbit.hidden = by('designOrbitNote').hidden = n === 2;
     stage.querySelector('.design-formula-row').hidden = n !== 0;
     by('designTimeStep').hidden = n !== 0; by('designReplay').hidden = n !== 0;
     by('designAtomicPanel').hidden = n !== 1; by('designGraphPanel').hidden = n !== 2; by('designGraphMatrix').hidden = n !== 2 || !graphModel; by('designGraphHit').hidden = n !== 2 || !graphModel; graphFrameKey = '';
@@ -319,7 +406,8 @@ function setStep(n) {
     by('designSequencePanel').hidden = n !== 3;
     by('designEvaluate').hidden = n !== 4;
     if(n===4){evalResidue=graphFocus;updateEvalSummary();}
-    by('designNext').textContent = ['次へ：原子配置 ↓', '次へ：グラフ表現 ↓', '次へ：配列設計 ↓', '次へ：構造検証 ↓', '研究・開発へ ↑'][n];
+    by('designPrev').disabled = n === 0;
+    by('designNext').textContent = ['原子を見る →', '距離を見る →', '配列を見る →', '形を比較する →', '研究計画へ ↑'][n];
     buttons.forEach((b, i) => { b.style.setProperty('--step-progress', '0'); if (i === n) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
     measureNav();
 }
@@ -348,7 +436,7 @@ function syncAutoplayUI() {
 function stopAutoplay() {
     if (!autoplay && !autoplayTimer) return;
     autoplay = false; clearTimeout(autoplayTimer); autoplayTimer = 0;
-    syncAutoplayUI(); schedule();
+    syncAutoplayUI(); updateSequence(); schedule();
 }
 function scheduleAutoplayNext(targetStep) {
     clearTimeout(autoplayTimer);
@@ -364,6 +452,7 @@ function scheduleAutoplayNext(targetStep) {
     }, delay);
 }
 function startAutoplay() {
+    scrubProgress = null;
     inspectSite = false; fitMode=false; syncSiteInspect();
     autoplay = true;
     syncAutoplayUI();
@@ -376,6 +465,7 @@ function startAutoplay() {
 if (autoplayButton) autoplayButton.addEventListener('click', () => { if (autoplay) stopAutoplay(); else startAutoplay(); });
 if (replayButton) replayButton.addEventListener('click', () => {
     stopAutoplay();
+    scrubProgress = null;
     inspectSite = false; fitMode=false; syncSiteInspect();
     step0IntroStart = performance.now();
     if (local >= .02) jump(0);
@@ -383,19 +473,34 @@ if (replayButton) replayButton.addEventListener('click', () => {
 });
 by('designSiteInspect').addEventListener('click', () => {
     if (!targetSurfaceAtoms.length || step !== 0) return;
-    stopAutoplay(); inspectSite = !inspectSite; fitMode=false;
+    stopAutoplay(); scrubProgress = null; inspectSite = !inspectSite; fitMode=false;
     if (!inspectSite) step0IntroStart = performance.now() - siteIntroMs;
     syncSiteInspect(); schedule();
 });
-by('designFit').addEventListener('click',()=>{if(!real||step!==0)return;stopAutoplay();fitMode=!fitMode;inspectSite=false;if(!fitMode)step0IntroStart=performance.now()-siteIntroMs;syncSiteInspect();schedule();});
+by('designFit').addEventListener('click',()=>{if(!real||step!==0)return;stopAutoplay();scrubProgress=null;fitMode=!fitMode;inspectSite=false;if(!fitMode)step0IntroStart=performance.now()-siteIntroMs;syncSiteInspect();schedule();});
 function jump(n) {
     programmaticScrollUntil = performance.now() + 1100;
     const top = scrollY + journey.getBoundingClientRect().top;
-    const distance = journey.offsetHeight - stage.offsetHeight;
-    window.scrollTo({ top: top + distance * (n === 0 ? 0 : (n + (n === 1 ? .78 : .07)) / 5), behavior: motion.matches ? 'auto' : 'smooth' });
+    const offset = n === 0 ? 0 : stops[n - 1].offsetTop;
+    window.scrollTo({ top: top + offset, behavior: 'instant' });
 }
 buttons.forEach((b, i) => b.addEventListener('click', () => { stopAutoplay(); jump(i); }));
-by('designNext').addEventListener('click', () => { stopAutoplay(); if (step === 4) document.getElementById('works').scrollIntoView({ behavior: 'instant' }); else jump(step + 1); });
+stage.querySelector('.design-step-nav').addEventListener('keydown', e => {
+    const n = { ArrowLeft: step - 1, ArrowRight: step + 1, Home: 0, End: buttons.length - 1 }[e.key];
+    if (!buttons[n]) return;
+    e.preventDefault();
+    buttons[n].focus({ preventScroll: true });
+    buttons[n].click();
+});
+by('graphExample').addEventListener('click', () => by('designGraphReset').click());
+by('designPrev').addEventListener('click', () => { stopAutoplay(); jump(Math.max(0, step - 1)); });
+by('designNext').addEventListener('click', () => {
+    stopAutoplay();
+    if (step < 4) return jump(step + 1);
+    const plan = by('proposal-title');
+    plan.focus({ preventScroll: true });
+    plan.scrollIntoView({ block: 'center', behavior: 'instant' });
+});
 window.addEventListener('wheel', () => { if (autoplay) stopAutoplay(); }, { passive: true });
 window.addEventListener('touchstart', e => { if (autoplay && e.target !== autoplayButton) stopAutoplay(); }, { passive: true });
 stage.addEventListener('pointerdown', e => { if (autoplay && e.target !== autoplayButton && !autoplayButton?.contains(e.target)) stopAutoplay(); });
@@ -403,6 +508,8 @@ window.addEventListener('keydown', e => { if (autoplay && ['ArrowDown', 'ArrowUp
 
 function measureNav() {
     const bottom = stage.querySelector('.design-bottom');
+    const copy = stage.querySelector('.design-copy');
+    stage.style.setProperty('--design-copy-end', (copy.offsetTop + copy.offsetHeight) + 'px');
     stage.style.setProperty('--design-nav-height', (bottom.offsetHeight + Math.max(0, stage.getBoundingClientRect().bottom - bottom.getBoundingClientRect().bottom)) + 'px');
 }
 
@@ -422,6 +529,7 @@ function geometry(now = performance.now()) {
     if (step === 0) {
         if (fitMode && real) { u=1; }
         else if (inspectSite && real) { siteOnly = true; u = 0; }
+        else if (scrubProgress !== null) { u = .90 * scrubProgress; }
         else if (motion.matches) { u = .90; }
         else if (autoplay) {
             const elapsed = now - autoplayStepStart;
@@ -462,16 +570,19 @@ function draw(now) {
     const g = geometry(now);
     if (step === 0) {
         const tVal = Math.max(0, 1 - g.u / .90);
+        if (scrubProgress === null) scrub.value = String(Math.round(100 * (1 - tVal)));
         by('designTimeStep').textContent = 't = ' + tVal.toFixed(2);
     }
     stage.dataset.siteOnly = String(g.siteOnly);
     stage.dataset.fitVisible=String(step===0&&real&&fitMode);
     stage.dataset.atomicZoom=String(step===1&&real&&atomicZoom);
-    const angle = step === 0 && real ? targetSiteYaw + (motion.matches || g.siteOnly || fitMode ? 0 : .16 * Math.sin(now * .00035)) : step === 2 ? graphAngle : step === 1 && real && atomicMode === 'local' ? atomicAngle + (motion.matches ? 0 : .16 * Math.sin(now * .00035)) : .52 + (motion.matches ? 0 : now * .00012);
+    const autoAngle = step === 0 && real ? targetSiteYaw + (motion.matches || g.siteOnly || fitMode ? 0 : .16 * Math.sin(now * .00035)) : step === 2 ? graphAngle : step === 1 && real && atomicMode === 'local' ? atomicAngle + (motion.matches ? 0 : .16 * Math.sin(now * .00035)) : .52 + (motion.matches ? 0 : now * .00012);
+    const angle = manualAngle ?? autoAngle;
+    renderedAngle = angle;
     if (gl) { try { gl.draw(g, angle); stage.classList.add('design-gl'); } catch { gl.dispose(); gl = null; stage.classList.remove('design-gl'); } }
     if (!gl && ctx) {
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, width, height);
-        const portrait = width < 801, wide = width >= 1280, cx = width * (step === 2 && wide ? .51 : portrait ? .50 : .67), cy = height * (portrait ? (step === 1 ? .49 : step === 2 ? .40 : step >= 3 ? .41 : .54) : step === 2 ? .43 : step >= 3 ? .34 : .45);
+        const portrait = mobileLayout.matches, wide = matrixLayout.matches, cx = width * (step === 2 && wide ? .51 : portrait ? .50 : step >= 3 ? .70 : .67), cy = height * (portrait ? (step === 1 ? .49 : step === 2 ? .40 : step >= 3 ? .41 : .54) : step === 2 ? .43 : .45);
         const showTarget = real && targetPoints.length && (step === 0 || step === 1 || step === 4);
         const shift = step===1&&atomicZoom&&real?atomicCenter:showTarget ? complexShift : { x: 0, y: 0, z: 0 };
         const scale = Math.min(width * (portrait ? .040 : .035), height * (portrait ? .027 : .045)) * (step===1&&atomicZoom?1.25:showTarget ? .78 : step === 2 && wide ? .76 : portrait&&step===3?1.19:1);
@@ -680,22 +791,22 @@ function initGL(T) {
     function resize() { renderer.setSize(width, height, false); camera.aspect = width / height; camera.updateProjectionMatrix(); }
 
     function render(g, angle) {
-        const portrait = width < 801;
+        const portrait = mobileLayout.matches;
         const showTarget = real && !!targetRibbon && (step === 0 || step === 1 || step === 4);
         const shift=step===1&&atomicZoom&&real?atomicCenter:showTarget?complexShift:{x:0,y:0,z:0};inner.position.set(-shift.x,-shift.y,-shift.z);
 
         const depth = step === 0 ? 1 - ease(local) : 0;
         const mobileDistance = Math.max(31, 9.4 / (Math.tan(camera.fov * Math.PI / 360) * camera.aspect));
         const complexBoost = showTarget ? 1.24 : 1;
-        const desktopDistance = (step === 2 ? (width >= 1280 ? Math.max(25, 12.4 / (2 * Math.tan(camera.fov * Math.PI / 360) * camera.aspect * .39)) : 20.8) : step >= 3 ? 22.8 : 20.4) * complexBoost;
+        const desktopDistance = (step === 2 ? (matrixLayout.matches ? Math.max(25, 12.4 / (2 * Math.tan(camera.fov * Math.PI / 360) * camera.aspect * .39)) : 20.8) : step >= 3 ? 22.8 : 20.4) * complexBoost;
         camera.position.set(0, 0, (step === 1 && real ? (portrait ? (atomicMode === 'local' ? Math.max(25, mobileDistance * .84) : mobileDistance * 1.05) : 24.4) : (portrait ? (step === 2 ? Math.max(23, mobileDistance * .76) : mobileDistance * complexBoost) : desktopDistance)) + depth * 3.0);
         if(step===1&&atomicZoom&&real)camera.position.z*=.68;
         if(portrait&&step===3)camera.position.z*=.84;
         camera.lookAt(0, 0, 0);
         camera.setViewOffset(
             width, height,
-            portrait ? 0 : step === 2 && width >= 1280 ? -Math.round(width * .01) : -Math.round(width * .17),
-            portrait ? Math.round(height * (step === 1 ? .015 : step === 2 ? .10 : step >= 3 ? .09 : -.075)) : Math.round(height * (step >= 3 ? .14 : .035)),
+            portrait ? 0 : step === 2 && matrixLayout.matches ? -Math.round(width * .01) : -Math.round(width * (step >= 3 ? .20 : .17)),
+            portrait ? Math.round(height * (step === 1 ? .015 : step === 2 ? .10 : step >= 3 ? .09 : -.075)) : Math.round(height * (step >= 3 ? .055 : .035)),
             width, height
         );
         group.rotation.y = angle;
@@ -907,7 +1018,11 @@ by('designGraphDetailClose').addEventListener('click', () => by('designGraphDeta
 
 updateEvalSummary();
 rebuild(); dimensions(); updateScroll();
-if ('ResizeObserver' in window) new ResizeObserver(measureNav).observe(stage.querySelector('.design-bottom'));
+if ('ResizeObserver' in window) {
+    const observer = new ResizeObserver(measureNav);
+    observer.observe(stage.querySelector('.design-bottom'));
+    observer.observe(stage.querySelector('.design-copy'));
+}
 window.addEventListener('scroll', updateScroll, { passive: true });
 window.addEventListener('resize', () => { dimensions(); updateScroll(); }, { passive: true });
 if ('IntersectionObserver' in window) new IntersectionObserver(entries => { visible = entries[0].isIntersecting; if (visible) schedule(); else { if (autoplay) stopAutoplay(); if (raf) { cancelAnimationFrame(raf); raf = 0; } } }, { threshold: .01 }).observe(stage);
