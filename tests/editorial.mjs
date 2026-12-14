@@ -32,6 +32,11 @@ export async function editorial(browser) {
       assert.equal(await page.locator('h1').count(),1);
       assert.equal(await page.locator('html').getAttribute('lang'),route==='en/'?'en':'ja');
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth+1),route+' at '+width);
+      if (route && route !== 'en/') {
+        const lines = await page.locator('h1 span').evaluateAll(spans => spans.map(span =>
+          Math.round(span.getBoundingClientRect().height / parseFloat(getComputedStyle(span).lineHeight))));
+        assert.deepEqual(lines, [1,1], 'Keep Japanese title phrases intact at '+width+' '+route);
+      }
       if (width===390) issues.push(...await accessibility(page));
     }
     await page.locator('a[href="../#designGeometry"]').click();
