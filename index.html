@@ -4,14 +4,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Shunsuke Asai の研究開発ポートフォリオ。タンパク質の3D設計、動画の物体分離、音声AIの実装を、評価方法や検証結果とともに紹介します。">
+<meta name="description" content="Shunsuke Asaiの研究・開発ポートフォリオ。タンパク質設計、動画の物体分離、英語の発音練習アプリなどを通じて、AIをどう使い、結果をどう確かめたかを紹介します。">
 <title>Morphē</title>
 <link rel="icon" href="assets/morphe-favicon.png" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="assets/morphe-favicon.png">
 <meta name="theme-color" content="#070c12">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Morphē">
-<meta property="og:description" content="Shunsuke Asai の研究開発ポートフォリオ。タンパク質の3D設計、動画の物体分離、音声AIの実装を、評価方法や検証結果とともに紹介します。">
+<meta property="og:description" content="Shunsuke Asaiの研究・開発ポートフォリオ。タンパク質設計、動画の物体分離、英語の発音練習アプリなどを通じて、AIをどう使い、結果をどう確かめたかを紹介します。">
 <meta property="og:url" content="https://shunsuke-max.github.io/">
 <meta name="twitter:card" content="summary">
 <link rel="canonical" href="https://shunsuke-max.github.io/">
@@ -33,7 +33,7 @@
 <header class="top">
   <a class="wordmark" href="./">Morphē</a>
   <nav aria-label="メインナビゲーション">
-    <a href="#works">研究と開発</a>
+    <a href="#works">研究・開発</a>
     <a href="#designJourney">3D展示</a>
     <a href="https://github.com/Shunsuke-max">GitHub ↗</a>
   </nav>
@@ -43,7 +43,7 @@
     <div class="profile-copy">
       <h1 id="profile-name">Shunsuke Asai</h1>
       <p class="profile-focus">タンパク質設計・動画解析・音声AI</p>
-      <p>AIによる分子設計と解析ツールの開発に取り組む薬学生です。構造予測の信頼度が高くても、実際に結合するとは限りません。目的と指標のずれを探り、評価方法を見直しています。</p>
+      <p>薬学を学びながら、AIを使ったタンパク質設計や解析ツールの開発に取り組んでいます。モデルの出力を検証するときは、「この指標で、知りたいことを測れているか」を考えます。</p>
       <div class="profile-actions">
         <a href="#work-design">タンパク質設計を見る <span>↓</span></a>
         <a href="#work-world">モデルの学習と評価 <span>↓</span></a>
@@ -51,22 +51,22 @@
     </div>
     <a class="structure" href="#designJourney" aria-label="PD-L1とバインダーの実験構造を使ったMorphēの3D展示へ">
       <img src="assets/8znl.webp" width="1240" height="900" fetchpriority="high"
-        alt="PDB 8ZNL の実験構造。青のPD-L1に水色のバインダーが接し、PD-L1側の接触残基を金色で示す">
-      <span><b>PDB 8ZNL</b> PD-L1 × バインダーの実験構造 <em>3D展示へ ↓</em></span>
+        alt="PDB 8ZNLの実験構造。青がPD-L1、水色がバインダー。両者が接するPD-L1の残基を金色で表示">
+      <span><b>PDB 8ZNL</b> PD-L1とバインダーの実験構造 <em>3D展示へ ↓</em></span>
     </a>
   </section>
 
       <section id="works" class="exhibition" aria-labelledby="works-title">
         <header class="exhibition-intro">
-          <h2 id="works-title">研究と開発</h2>
+          <h2 id="works-title">研究・開発</h2>
           <nav class="work-list" aria-label="プロジェクト一覧">
-            <a href="#work-design"><span>01</span><strong>タンパク質設計コンペ</strong><small>生成・推論</small></a>
+            <a href="#work-design"><span>01</span><strong>タンパク質設計コンペ</strong><small>推論パイプライン</small></a>
             <a href="#work-world"><span>02</span><strong>世界モデルと物体分離</strong><small>学習・評価</small></a>
-            <a href="#work-foldlens"><span>03</span><strong>FoldLens</strong><small>構造解析・AIエージェント</small></a>
-            <a href="#work-ensemble"><span>04</span><strong>BioEmu-2</strong><small>独自の品質検査</small></a>
+            <a href="#work-foldlens"><span>03</span><strong>FoldLens</strong><small>構造解析ツール</small></a>
+            <a href="#work-ensemble"><span>04</span><strong>BioEmu-2</strong><small>構造の品質検査</small></a>
             <a href="#work-molecules"><span>05</span><strong>分子特性予測とGNN</strong><small>比較設計</small></a>
             <a href="#work-speech"><span>06</span><strong>English Expressions</strong><small>音声AI</small></a>
-            <a href="#work-part5"><span>07</span><strong>Part5 Pro</strong><small>iOS開発・教材監査</small></a>
+            <a href="#work-part5"><span>07</span><strong>Part5 Pro</strong><small>iOS開発・教材の検査</small></a>
             <a href="#work-gci"><span>08</span><strong>GCI World</strong><small>TA・講座運営</small></a>
             <a href="#work-morphe"><span>09</span><strong>Morphē</strong><small>3D可視化</small></a>
           </nav>
@@ -76,16 +76,16 @@
           <div class="exhibit-copy">
             <div class="exhibit-index">01 / PROTEIN DESIGN</div>
             <h3 class="jp" id="title-design">タンパク質設計コンペ</h3>
-            <p class="case-lead">狙った位置に結合する候補をどう選ぶか。</p>
-            <p>Anthropic × Adaptyv 2026 の Open Track に向け、公開構造と文献から設計条件を決め、Pythonで学習済みの3つのモデルをつなぐ推論パイプラインを構築しました。</p>
+            <p class="case-lead">予測した立体構造は、設計どおりになっているか。</p>
+            <p>Anthropic × Adaptyv 2026のOpen Trackに向け、標的に結合する小型タンパク質（バインダー）を設計しました。3つの学習済みモデルをつなぎ、設計から検証までの推論パイプラインをPythonで構築しました。</p>
             <p class="method-line">RFdiffusion3 → ProteinMPNN → RF3</p>
-            <p>設計した構造と再予測した構造を、接触位置や原子座標のずれ（RMSD）で比較しました。TfR1の検討では、狙った向きや接触と予測が食い違う例を記録しました。</p>
-            <p class="case-boundary">ここまでがコンペ期間中の計算評価です。実験での結合は未確認です。</p>
+            <p>設計したアミノ酸配列から立体構造を再予測し、接触位置と原子座標のずれ（RMSD）を調べました。TfR1を標的とした候補の中には、バインダーの向きや接触位置が設計と異なるものがありました。</p>
+            <p class="case-boundary">コンペ期間中に評価したのは、設計と予測の一致度です。実験での結合は未確認です。</p>
             <div class="exhibit-actions"><a class="exhibit-link" href="https://github.com/Shunsuke-max/protein-design-portfolio">設計と検証の記録 ↗</a></div>
           </div>
           <div class="exhibit-visual">
             <div class="visual-frame">
-              <div class="visual-toolbar"><span><i class="live-mark"></i>コンペでの推論工程</span><span>模式図</span>
+              <div class="visual-toolbar"><span><i class="live-mark"></i>コンペでの設計と検証</span><span>模式図</span>
               </div>
               <div class="pipeline">
                 <div class="pipeline-track" aria-label="設計の工程">
@@ -99,7 +99,7 @@
                     aria-pressed="false"><span>04</span>再予測・検証</button>
                 </div>
                 <svg class="pipeline-graphic" viewBox="0 0 560 250" role="img"
-                  aria-label="タンパク質設計工程の概念図。実際の設計候補の構造ではありません。">
+                  aria-label="タンパク質設計の流れを示す模式図。各工程を選ぶと図の下に説明が表示されます。">
                   <defs>
                     <pattern id="designGrid" width="24" height="24" patternUnits="userSpaceOnUse">
                       <path d="M24 0H0V24" stroke="#7fd4d1" stroke-opacity=".07" fill="none" />
@@ -277,28 +277,30 @@
                       stroke-opacity=".6" />
                     <text x="388" y="49" fill="#f5d49b" font-family="monospace" font-size="9.5" font-weight="600">REFOLD
                       &amp; QC GATE</text>
-                    <text x="388" y="62" fill="#d5e2e5" font-size="9">再予測した配置と設計を比較</text>
-                    <text x="388" y="73" fill="#9eb4ba" font-size="8.2">※ 実証には生化学実験が必要</text>
+                    <text x="388" y="62" fill="#d5e2e5" font-size="9">設計と再予測の結果を比較</text>
+                    <text x="388" y="73" fill="#9eb4ba" font-size="8.2">結合の確認には実験が必要</text>
                   </g>
                 </svg>
                 <div class="pipeline-detail" aria-live="polite">
                   <strong id="phaseTitle">設計条件を決める</strong>
-                  <span id="phaseText">文献と公開構造を調べ、標的のどこに、どの条件で結合させたいかを整理しました。</span>
+                  <span id="phaseText">文献と公開されている立体構造を調べ、標的のどこにバインダーを結合させたいかを決めました。</span>
                 </div>
               </div>
-              <p class="visual-caption">工程を選ぶと説明が切り替わります。図は手順を示す模式図です。</p>
+              <p class="visual-caption">工程を選ぶと、その段階で使った情報やモデルを確認できます。</p>
             </div>
           </div>
           <section class="proposal" aria-labelledby="proposal-title">
             <div>
-              <p class="exhibit-index">コンペ後の自主研究計画 · 未実施</p>
-              <h4 id="proposal-title">実験データから学べば、結合する候補をより正確に選べるか。</h4>
-              <p>コンペ後に着目したのは、評価指標と実験で知りたいことの違いです。ipTMは分子間の相対配置、pLDDTは局所構造の予測信頼度を表します。どちらも結合の強さや成功確率を直接示す値ではありません。</p>
+              <p class="exhibit-index">コンペ後の自主研究計画（未実施）</p>
+              <h4 id="proposal-title">実験データを使えば、結合する候補をより正確に選べるか。</h4>
+              <p>コンペでは、構造予測の信頼度を示す2つの指標を使いました。ipTMは分子同士の位置関係、pLDDTは局所的な構造に関する指標です。</p>
+              <p>どちらの指標からも、実際に結合するか、どれほど強く結合するかは直接分かりません。そこで、公開されている実験結果を使って結合の有無を予測する方法を考えました。</p>
             </div>
             <ol>
-              <li><strong>何を予測するか</strong>公開実験データの利用条件と測定条件を確認し、同じ条件で測定した候補について、結合の有無を予測します。発現に失敗した候補は陰性に含めません。</li>
-              <li><strong>何と比較するか</strong>配列・構造・物理化学的特徴量を使い、ロジスティック回帰、XGBoost、多層パーセプトロン（MLP）を比較します。比較基準はipTM単独と平均pLDDT単独の順位です。</li>
-              <li><strong>どう検証するか</strong>類似配列や同じ設計系列を同一グループにまとめ、学習・検証・テストに分割。前処理とモデル選択に使わない独立テストで、適合率・再現率曲線の下面積（PR-AUC）と上位候補の的中率を比べます。</li>
+              <li><strong>予測の対象</strong>データの利用条件を確認したうえで、同じ条件で測定した実験結果を教師データにします。発現しなかった候補は「結合しなかった」とは扱いません。</li>
+              <li><strong>比較するモデル</strong>配列・立体構造・物理化学的性質を特徴量として、ロジスティック回帰、XGBoost、多層パーセプトロン（MLP）を試します。比較の基準には、ipTMと平均pLDDTでそれぞれ順位を付けた結果を使います。</li>
+              <li><strong>評価の手順</strong>配列が似た候補や同じ設計系列の候補をまとめ、グループごとに学習用・検証用・テスト用に分けます。独立テストデータは前処理の設定やモデル選びには使いません。</li>
+              <li><strong>改善の判断基準</strong>適合率・再現率曲線の下面積（PR-AUC）に加え、上位候補のうち実際に結合した割合を比べます。限られた数の候補を選ぶときにも役立つかを確かめるためです。</li>
             </ol>
           </section>
           <a class="back-index" href="#works">一覧へ ↑</a>
@@ -308,15 +310,15 @@
           <div class="exhibit-copy">
             <div class="exhibit-index">02 / OBJECT-CENTRIC LEARNING</div>
             <h3 class="jp" id="title-world">世界モデルと物体分離</h3>
-            <p class="case-lead">動く物体の輪郭を捉えながら、同じ物体を追い続けられるか。</p>
-            <p>世界モデル講座の演習で、動画を物体ごとに分けるSTEVEを使いました。学習済みの特徴抽出器を固定し、物体ごとの領域を細かく推定する注意機構を追加。学習用動画を使い、AdamWで追加部分の重みを更新しました。</p>
+            <p class="case-lead">動く物体の輪郭を、どこまで正確に捉えられるか。</p>
+            <p>世界モデル講座の演習で、動画を物体ごとの領域に分けるモデル「STEVE」を使いました。輪郭をより正確に捉えるため、注意機構を追加して学習させる方法と、推論時に結果を補正する方法を比べました。</p>
             <p class="method-line">PyTorch · Slot Attention · AdamW</p>
           </div>
           <div class="study-notes" role="group" aria-label="学習と評価の内訳">
-            <div><strong>学習した部分</strong><p>元のモデルが出す注意分布を手がかりに、画像の特徴から各画素がどの物体に属するかを推定させました。</p></div>
-            <div><strong>比較した方法</strong><p>注意機構を追加学習する方法と、浅い層の画像特徴や領域の面積を使って推論時に割り当てを補正する方法を比べました。</p></div>
-            <div><strong>採用した方法</strong><p>前景の分け方の一貫性（FG-ARI）を維持できた候補の中で、正解領域との重なり（mBO）を比較しました。この試行では推論時の補正を選びました。</p></div>
-            <div><strong>次に確かめたいこと</strong><p>検証用動画は設定選択にも使っています。未知の動画で、物体が重なる場面に絞って分離の失敗を調べたいです。</p></div>
+            <div><strong>追加学習</strong><p>学習済みの特徴抽出器を固定し、追加した注意機構だけをAdamWで学習させました。元のモデルが動画のどこに注目したかを手がかりに、各画素がどの物体に属するかを推定します。</p></div>
+            <div><strong>推論時の補正</strong><p>モデルの浅い層から得た画像の特徴と、予測した領域の面積を使い、画素の割り当てを調整しました。</p></div>
+            <div><strong>評価と判断</strong><p>前景の画素の分け方が正解とどれだけ一致するか（FG-ARI）を確認しました。この値を維持できた設定の中で、正解領域との重なり（mBO）を比べ、推論時の補正を採用しました。</p></div>
+            <div><strong>次の検証</strong><p>今回は設定の選択と評価に同じ動画を使いました。次は別の動画を使い、物体同士が重なる場面でどんな誤りが起きるかを調べます。</p></div>
           </div>
           <a class="back-index" href="#works">一覧へ ↑</a>
         </article>
@@ -325,37 +327,38 @@
           <div class="exhibit-copy">
             <div class="exhibit-index">03 / STRUCTURAL AI</div>
             <h3 class="jp" id="title-foldlens">FoldLens</h3>
-            <p class="case-lead">5件の予測が一致しても、どこに不確かさが残るか。</p>
-            <p>AlphaFold 3の出力をブラウザ内で比較するツールを開発しました。Web Workerで座標の重複や接触を検査し、数値計算と、6種類の解析ツールを参照して説明するAIエージェントを分離しています。</p>
-            <p>公開例の一つでは、5件すべてで界面の接触パターンが一致しました。一方、界面の相対位置に関する予測誤差（PAE）の中央値は<strong>11.0 Å</strong>。配置の不確かさも同じ画面で確認できます。</p>
+            <p class="case-lead">接触位置が一致しただけで、予測を信頼できるか。</p>
+            <p>AlphaFold 3の予測結果をブラウザで比較するツールを開発しました。座標データの重複チェックや接触の判定はWeb Workerで行い、AIエージェントが6種類の解析ツールを使って結果を説明します。</p>
+            <p>公開例では、5つの予測すべてで分子同士の接触位置が一致しました。そこで、分子の相対位置についてモデルが見積もった誤差（PAE）も調べました。接触面でのPAEの中央値は<strong>11.0 Å</strong>でした。</p>
             <details class="case-note">
-              <summary>デモの範囲と検証の限界</summary>
-              <p>公開デモは2例の予測データを端末内で解析します。AIの応答例は事前収録です。コア実装では、重複座標の検出や根拠を超えた回答を防ぐ処理を自動テストで検証しています。次は、注意を促すしきい値が異なる複合体にも適用できるか検証したいです。</p>
+              <summary>デモで試せることと、今後の検証</summary>
+              <p>公開デモでは、2例の予測データを端末内で解析できます。AIの回答は事前に収録したものです。</p>
+              <p>データの重複を検出できるか、AIが根拠のない回答を控えるかを自動テストで確認しています。次は、別の複合体でも同じ基準で警告を出してよいかを検証します。</p>
             </details>
             <div class="exhibit-actions"><a class="exhibit-link" href="https://shunsuke-max.github.io/foldlens-portfolio/">デモを開く ↗</a></div>
-            <div class="exhibit-secondary-links"><a class="secondary-link" href="https://github.com/Shunsuke-max/foldlens-core">コア実装とテスト ↗</a>
-              <a class="secondary-link" href="https://github.com/Shunsuke-max/foldlens-portfolio">公開例の検証結果 ↗</a></div>
+            <div class="exhibit-secondary-links"><a class="secondary-link" href="https://github.com/Shunsuke-max/foldlens-core">解析コードとテスト ↗</a>
+              <a class="secondary-link" href="https://github.com/Shunsuke-max/foldlens-portfolio">公開データの解析例 ↗</a></div>
           </div>
           <div class="exhibit-visual">
             <div class="visual-frame">
-              <div class="visual-toolbar"><span><i class="live-mark"></i>FoldLens / 公開デモの実画面</span><span>AlphaFold 3</span></div>
+              <div class="visual-toolbar"><span><i class="live-mark"></i>FoldLens / 公開デモ</span><span>AlphaFold 3</span></div>
               <div class="exhibit-tabs" aria-label="FoldLensの画面を切り替える">
                 <button type="button" data-gallery="fold" data-index="0" aria-pressed="true">3D解析</button>
-                <button type="button" data-gallery="fold" data-index="1" aria-pressed="false">モデル比較</button>
+                <button type="button" data-gallery="fold" data-index="1" aria-pressed="false">予測の比較</button>
                 <button type="button" data-gallery="fold" data-index="2" aria-pressed="false">配置の不一致</button>
-                <button type="button" data-gallery="fold" data-index="3" aria-pressed="false">AI応答例</button>
+                <button type="button" data-gallery="fold" data-index="3" aria-pressed="false">AIの回答例</button>
               </div>
               <div class="image-area">
                 <a id="foldImageLink"
                   href="https://raw.githubusercontent.com/Shunsuke-max/foldlens-portfolio/main/assets/real-af3-case1-workspace.png">
                   <img id="foldImage" class="exhibit-image"
                     src="https://raw.githubusercontent.com/Shunsuke-max/foldlens-portfolio/main/assets/real-af3-case1-workspace.png"
-                    alt="FoldLensの実データ解析ワークスペース" loading="lazy" decoding="async">
+                    alt="FoldLensで3D構造と予測誤差の分布を並べた画面" loading="lazy" decoding="async">
                 </a>
                 <p class="image-unavailable" hidden>画像を読み込めませんでした。公開デモをご覧ください。</p>
               </div>
               <p class="visual-caption" id="foldCaption" aria-live="polite">
-                3D構造と予測位置誤差（PAE）の連動表示</p>
+                3D構造と、相対位置の誤差の見積もり（PAE）を対応づけて確認できます。</p>
             </div>
           </div>
           <a class="back-index" href="#works">一覧へ ↑</a>
@@ -365,16 +368,18 @@
           <div class="exhibit-copy">
             <div class="exhibit-index">04 / STRUCTURE QUALITY</div>
             <h3 class="jp" id="title-ensemble">BioEmu-2の構造検査</h3>
-            <p class="case-lead">標準の品質検査を通過した構造に、原子の衝突は残るか。</p>
-            <p>BioEmu-2で生成したVAMP721–PICALM1a複合体の8構造を調べました。8構造とも標準検査に合格しましたが、別の鎖に属する重原子同士の距離をSciPyで調べると、2構造で2.2 Åを下回りました。</p>
-            <div class="exhibit-metrics" aria-label="定量結果サマリー">
-              <div class="exhibit-metric"><strong>8</strong><span>構造候補</span></div>
+            <p class="case-lead">標準検査に合格した8件のうち、2件に原子の衝突が残っていました。</p>
+            <p>BioEmu-2が生成したVAMP721とPICALM1aの複合体を独自に検査しました。2本の鎖の間で、水素を除く原子（重原子）同士の距離をSciPyで計算しました。</p>
+            <p>重原子間の距離が2.2 Å未満なら、衝突があると判定しました。該当した2件の最短距離は、それぞれ2.02 Åと1.62 Åでした。</p>
+            <div class="exhibit-metrics" aria-label="構造の検査結果">
+              <div class="exhibit-metric"><strong>8</strong><span>調べた構造</span></div>
               <div class="exhibit-metric"><strong>2,411<small> Å²</small></strong><span>平均埋没表面積（片側）</span></div>
-              <div class="exhibit-metric"><strong>2 / 8</strong><span>原子衝突を検出</span></div>
+              <div class="exhibit-metric"><strong>2 / 8</strong><span>衝突があった構造</span></div>
             </div>
             <details class="case-note">
-              <summary>独立した検査と今後の課題</summary>
-              <p>距離計算をPythonモジュールに分け、pytestとCIで検査しています。接触の判定距離も6・8・10 Åで比較しました。8構造から出現頻度を一般化できないため、今後はサンプルを増やして傾向を確かめたいです。</p>
+              <summary>接触と衝突をどう区別したか</summary>
+              <p>衝突の検査ではすべての重原子を調べます。これに対し、グラフの接触数は、異なる鎖にあるCα原子同士の距離が8 Å未満のペアを数えたものです。基準を6 Åと10 Åに変えた場合も比較しました。</p>
+              <p>距離を計算するPythonモジュールを作り、pytestで自動テストを実行しています。8件だけでは衝突が起きる頻度までは分からないため、今後は調べる構造を増やす予定です。</p>
             </details>
             <div class="exhibit-actions"><a class="exhibit-link" href="https://github.com/Shunsuke-max/vamp721-structural-ensemble">解析コードとCI ↗</a></div>
           </div>
@@ -410,22 +415,21 @@
                     aria-label="構造 8、接触数 80"><span>80</span><span class="bar"
                       style="--bar:60%"></span><span>8</span></button>
                 </div>
-                <div class="ensemble-selection" aria-live="polite"><span id="ensembleFrame">構造候補 1 / 8（局所的な原子衝突 2.02 Å
-                    を検出）</span><strong id="ensembleContacts">84 ペア</strong></div>
+                <div class="ensemble-selection" aria-live="polite"><span id="ensembleFrame">構造 1 / 8（衝突あり、最短距離 2.02 Å）</span><strong id="ensembleContacts">84 ペア</strong></div>
               </div>
               <div class="figure-card image-area">
                 <a
                   href="https://raw.githubusercontent.com/Shunsuke-max/vamp721-structural-ensemble/main/assets/interface_contact_map.png">
                   <img class="exhibit-image ensemble-figure"
                     src="https://raw.githubusercontent.com/Shunsuke-max/vamp721-structural-ensemble/main/assets/interface_contact_map.png"
-                    alt="8構造全体の鎖間Cα接触頻度マップ" loading="lazy" decoding="async">
+                    alt="2本の鎖の各残基が8件の構造のうち何件で接触したかを示す図" loading="lazy" decoding="async">
                 </a>
                 <p class="image-unavailable" hidden>接触頻度マップは解析リポジトリでも確認できます。</p>
                 <div class="figure-card-label"><span>FIG. 2D INTERCHAIN CONTACT MAP</span><span>VAMP721 × PICALM1a (N =
                     8)</span></div>
               </div>
               <p class="visual-caption">
-                棒を選ぶと各候補の接触数と衝突検査結果が変わります。下図は8構造の接触頻度であり、時間変化ではありません。</p>
+                棒を選ぶと、その構造の接触数と衝突の有無が分かります。下の図は、8件の構造でそれぞれの残基ペアがどの程度接触していたかを示しています。</p>
             </div>
           </div>
           <a class="back-index" href="#works">一覧へ ↑</a>
@@ -435,15 +439,15 @@
           <div class="exhibit-copy">
             <div class="exhibit-index">05 / MOLECULAR PROPERTY PREDICTION</div>
             <h3 class="jp" id="title-molecules">分子特性予測とGNN</h3>
-            <p class="case-lead">初めて見る骨格の分子にも、予測は通用するか。</p>
-            <p>低分子の性質を予測するとき、分子の特徴を人が選ぶ場合と、原子のつながりからモデルが学ぶ場合をどう比べるか、評価方法を整理しました。</p>
-            <p class="case-boundary">比較方法を検討している段階です。モデルの学習と性能評価は今後の課題です。</p>
+            <p class="case-lead">学習データにない骨格を持つ分子の性質も予測できるか。</p>
+            <p>水への溶けやすさを例に、2つの手法を比べる計画を立てました。一方は分子の特徴をあらかじめ数値で与え、もう一方は原子のつながりからモデルに特徴を学習させます。</p>
+            <p class="case-boundary">自主学習のテーマです。モデルの学習と性能評価は今後の課題です。</p>
 
           </div>
           <div class="study-notes" role="group" aria-label="比較の計画">
-            <div><strong>比較するモデル</strong><p>分子記述子やフィンガープリントを使うXGBoostと、原子を点、結合を辺とするグラフニューラルネットワーク（GNN）を比較します。</p></div>
-            <div><strong>評価の設計</strong><p>例えば水溶解度の回帰なら、共通のテスト集合で平均絶対誤差（MAE）を比較します。骨格ごとに分けた場合とランダム分割で、結果がどう変わるかも調べます。</p></div>
-            <div><strong>残る限界</strong><p>骨格が違っても部分構造は似ていることがあります。学習データとの類似度別に誤差を見ることで、どこまで予測を信頼できるか確かめたいです。</p></div>
+            <div><strong>分子の表し方</strong><p>XGBoostには、分子の特徴を数値にした記述子や、部分構造の有無を表すフィンガープリントを入力します。グラフニューラルネットワーク（GNN）では、原子を点、結合を線で表し、そのつながりから特徴を学習させます。</p></div>
+            <div><strong>比べ方</strong><p>分子の骨格ごとにデータを分け、両モデルを同じテストデータで評価します。水溶解度の予測値と実測値のずれを平均絶対誤差（MAE）で比べ、無作為にデータを分けた場合との差も調べます。</p></div>
+            <div><strong>評価上の注意</strong><p>骨格が違っても、部分構造が似ていることがあります。学習に使った分子と似ているほど誤差が小さくなるのかも調べます。</p></div>
           </div>
           <a class="back-index" href="#works">一覧へ ↑</a>
         </article>
@@ -452,12 +456,13 @@
           <div class="exhibit-copy">
             <div class="exhibit-index">06 / SPEECH AI</div>
             <h3 class="jp" id="title-speech">English Expressions</h3>
-            <p class="case-lead">英文を聞き、自分の発音を確かめるまでをブラウザで。</p>
-            <p>会話表現や議論に使う例文を集め、Kokoroによるお手本の音声合成と、HuBERTを使った録音の音素分析を組み込みました。録音は端末内で処理します。</p>
-            <p>同じ英文を聞くたびに音声を生成しなくて済むよう、保存済みの音声を再利用します。音声生成のテストでは、再生できる形式か、無音になっていないかを確認します。</p>
+            <p class="case-lead">録音した英語を、発音辞書と一音ずつ比べる。</p>
+            <p>英語の例文を聞いて発音を練習できるWebアプリを開発しました。Kokoroでお手本の音声を合成し、HuBERTで学習者の録音から音の並び（音素列）を推定します。</p>
+            <p>録音は端末内で処理します。推定した音素列を発音辞書と照らし合わせると、抜けた音や別の音に置き換わった箇所を確認できます。お手本の音声は保存し、次の再生時に再利用します。</p>
             <details class="case-note">
-              <summary>音声の評価と次の検証</summary>
-              <p>音素列の一致度は、発音辞書との差を示す参考値です。イントネーションや流暢さは評価できません。次は端末別に初回と2回目の再生開始までの時間を測り、聞き取りやすさも確かめたいです。</p>
+              <summary>発音の一致度から分かること</summary>
+              <p>一致度は、録音から推定した音素の並びと、辞書に載っている発音を比べた値です。抑揚や流暢さは評価の対象外です。</p>
+              <p>合成音声のテストでは、再生できるか、無音になっていないかを確認します。次は複数の端末で聞き取りやすさを確かめ、初回と2回目の再生までの待ち時間を比べます。</p>
             </details>
             <div class="exhibit-actions"><a class="exhibit-link" href="https://shunsuke-max.github.io/eiken-grade1-speaking/">英語教材を試す ↗</a></div>
             <div class="exhibit-secondary-links"><a class="secondary-link" href="https://github.com/Shunsuke-max/eiken-grade1-speaking">音声処理の実装 ↗</a></div>
@@ -468,12 +473,12 @@
               <div class="audio-path">
                 <h4>お手本を聞く</h4>
                 <ol>
-                  <li><b>端末内の音声を検索</b>英文・話者などが一致する保存済み音声を探す</li>
-                  <li><b>見つからなければ共有音声を確認</b>サイズとSHA-256を照合して再生</li>
-                  <li><b>利用できなければKokoroで合成</b>学習済みモデルを端末内で実行して音声を保存</li>
+                  <li><b>端末に保存した音声を探す</b>英文や話者などの条件が一致すれば、その音声を再生します。</li>
+                  <li><b>端末になければ、配信用の音声を探す</b>ファイルのサイズとハッシュ値（SHA-256）を照合し、一致すれば再生します。</li>
+                  <li><b>どちらも使えない場合は音声を合成する</b>端末上でKokoroを実行し、生成した音声を次回の再生に備えて保存します。</li>
                 </ol>
                 <h4>自分の発音を確かめる</h4>
-                <p>録音 → HuBERTで音素を推定 → 発音辞書の音素列と照合</p>
+                <p>自分の声を録音 → HuBERTで音素を推定 → 発音辞書と比較</p>
               </div>
             </div>
           </div>
@@ -484,19 +489,20 @@
           <div class="exhibit-copy">
             <div class="exhibit-index">07 / iOS APPLICATION</div>
             <h3 class="jp" id="title-part5">Part5 Pro</h3>
-            <p class="case-lead">模試で間違えた問題も、次の復習に届くように。</p>
-            <p>TOEIC Part 5の診断・演習・復習をまとめたiOSアプリを開発し、App Storeで公開しました。SwiftUIで画面を作り、SM-2に基づく復習処理を見直して、模試やタイムアタックの誤答も復習に反映しました。</p>
-            <p>開発版の<strong>59ファイル・3,966問</strong>を監査し、問題IDの重複や正解番号の範囲外といった構造上の不備がないことを確認しました。</p>
+            <p class="case-lead">模試で間違えた問題を、自動で復習リストに加える。</p>
+            <p>TOEIC Part 5の対策アプリをSwiftUIで開発し、App Storeで公開しました。解答履歴に応じて復習の間隔を決めるSM-2方式を採用し、通常の演習に加えて模試やタイムアタックの誤答も復習の対象にしました。</p>
+            <p>開発版の教材<strong>3,966問（59ファイル）</strong>を検査した結果、問題IDの重複や、正解番号が選択肢の範囲を外れる誤りは見つかりませんでした。</p>
             <details class="case-note">
-              <summary>構造検査で分からないこと</summary>
-              <p>学習結果の二重計上を防ぐ回帰テストを追加しました。一方、文脈によって複数の正解が成立するかは構造検査だけでは判断できず、設問と解説の内容を見直す必要があります。</p>
+              <summary>自動テストの範囲と教材の見直し</summary>
+              <p>同じ学習結果が二重に記録されないことを確認する回帰テストを追加しました。</p>
+              <p>データの形式が正しくても、文脈によっては複数の選択肢が正解になることがあります。設問と解説を見直し、別の答えも成り立つ問題がないかを確認していきます。</p>
             </details>
             <div class="exhibit-actions"><a class="exhibit-link" href="https://apps.apple.com/jp/app/part5-pro/id6748593708">App Storeで見る ↗</a></div>
-            <div class="exhibit-secondary-links"><a class="secondary-link" href="https://github.com/Shunsuke-max/part5-pro-portfolio">開発と教材監査の記録 ↗</a></div>
+            <div class="exhibit-secondary-links"><a class="secondary-link" href="https://github.com/Shunsuke-max/part5-pro-portfolio">開発と教材検査の記録 ↗</a></div>
           </div>
           <div class="exhibit-visual">
             <div class="visual-frame">
-              <div class="visual-toolbar"><span><i class="live-mark"></i>Part5 Pro / 公開画面資料</span><span>SwiftUI ·
+              <div class="visual-toolbar"><span><i class="live-mark"></i>Part5 Pro / アプリ画面</span><span>SwiftUI ·
                   iOS</span></div>
               <div class="exhibit-tabs" aria-label="Part5 Proの画面を切り替える">
                 <button type="button" data-gallery="part" data-index="0" aria-pressed="true">ホーム</button>
@@ -514,11 +520,11 @@
                   </div>
                 </div>
                 <div class="phone-copy" aria-live="polite">
-                  <strong id="partTitle">学習の入口</strong>
-                  <p id="partCaption">実力診断と短時間の演習から学習を始める。</p>
+                  <strong id="partTitle">実力診断と演習</strong>
+                  <p id="partCaption">ホーム画面から、実力診断や短時間の演習を始められます。</p>
                 </div>
               </div>
-              <p class="visual-caption">画面は公開資料のものです。最新版とは異なる場合があります。</p>
+              <p class="visual-caption">ホームと演習は開発時の画面、模試と解説は紹介用の画像です。現在の配信版とは表示が異なる場合があります。</p>
             </div>
           </div>
           <a class="back-index" href="#works">一覧へ ↑</a>
@@ -528,14 +534,14 @@
           <div class="exhibit-copy">
             <div class="exhibit-index">08 / TEACHING &amp; OPERATIONS</div>
             <h3 class="jp" id="title-gci">GCI World</h3>
-            <p class="case-lead">国や時差を越えて、受講生が次の行動を選べる案内をつくる。</p>
-            <p>東京大学 松尾・岩澤研究室の英語によるデータサイエンス講座で、TAとして受講生の質問対応、受講ガイドの編集、ライブクイズの運営を担当しています。</p>
+            <p class="case-lead">受講生の声をもとに、英語での案内や講座の運営を見直す。</p>
+            <p>東京大学の松尾・岩澤研究室が英語で開講するデータサイエンス講座で、ティーチングアシスタント（TA）を務めています。受講生からの質問に答え、受講ガイドの編集やライブクイズの運営も担当しています。</p>
             <div class="exhibit-actions"><a class="exhibit-link" href="https://weblab.t.u-tokyo.ac.jp/news/2026_07-27-02/">講座の公式紹介 ↗</a></div>
           </div>
           <div class="study-notes" role="group" aria-label="運営と振り返り">
-            <div><strong>受講生への案内</strong><p>課題の締切については、基準となる時刻と提出方法を整理し、英語の案内やリマインドに反映しました。</p></div>
-            <div><strong>現地講義の振り返り</strong><p>参加者アンケートで事前案内に関する回答を確認し、次の開催では、どの情報が不足していたかを詳しく尋ねる設問を加えました。</p></div>
-            <div><strong>次の検証</strong><p>案内を読めた人の回答だけでは、参加できなかった理由を把握できません。今後は問い合わせの内容も分類し、ガイドの改善に生かしたいです。</p></div>
+            <div><strong>締切の案内</strong><p>受講生が自分の地域の時刻に換算できるよう、締切にはタイムゾーンを明記しました。提出方法も併せて案内し、締切前にもう一度知らせています。</p></div>
+            <div><strong>現地講義の改善</strong><p>現地講義のアンケートで、事前案内が不十分だったという声がありました。次の講義では、どの情報が足りなかったのかを具体的に尋ねる設問を加えました。</p></div>
+            <div><strong>今後の課題</strong><p>参加者へのアンケートだけでは、参加できなかった人が何に困ったのかは分かりません。今後は事前の問い合わせも内容別に整理し、受講ガイドに補うべき情報を探ります。</p></div>
           </div>
           <a class="back-index" href="#works">一覧へ ↑</a>
         </article>
@@ -544,32 +550,32 @@
           <div class="exhibit-copy">
             <div class="exhibit-index">09 / INTERACTIVE 3D</div>
             <h3 class="jp" id="title-morphe">Morphē</h3>
-            <p class="case-lead">タンパク質の形は、AIが扱うグラフにどう変わるか。</p>
-            <p>PD-L1とバインダーの公開実験構造（PDB 8ZNL）を使い、設計の5工程をたどれる3D展示を制作しました。残基を選ぶと、立体構造と距離行列を対応づけて確認できます。</p>
+            <p class="case-lead">配列の8番目と46番目のアミノ酸は、立体構造ではどれくらい近いか。</p>
+            <p>タンパク質設計の5つの工程をたどれる3D展示を制作しました。工程03で8番目と46番目のアミノ酸残基を選ぶと、配列上では離れていても、立体構造ではCα原子間の距離が5.66 Åしかないことが分かります。</p>
             <div class="exhibit-actions"><a class="exhibit-link" href="#designJourney">5工程の3D展示へ ↓</a></div>
             <div class="exhibit-secondary-links"><a class="secondary-link" href="https://github.com/Shunsuke-max/Shunsuke-max.github.io">可視化の実装 ↗</a></div>
           </div>
           <div class="study-notes" role="group" aria-label="3D展示の検証範囲">
-            <div><strong>実装と検証</strong><p>Three.jsとCanvasを使い分け、Cα原子間の距離と近傍を座標から計算しています。PDBとの座標照合や、距離順と近傍の選択を自動テストで検証しています。</p></div>
-            <div><strong>模式表現の範囲</strong><p>生成・配列設計・再予測は仕組みを伝えるための模式表現です。ここではモデルの推論を実行しません。コンペの候補とは別の構造を使っています。</p></div>
-            <div><strong>今後の課題</strong><p>初めて見る人が実験座標と模式的な変化を区別できるか、操作後の説明を通じて確かめたいです。</p></div>
+            <div><strong>実装と検証</strong><p>Three.jsで描いた立体構造と、Canvasで描いた距離行列を連動させました。座標を公開データ（PDB 8ZNL）と照合し、Cα原子間の距離や残基の並び順を自動テストで確認しています。</p></div>
+            <div><strong>実験構造と模式図</strong><p>展示には、コンペとは別の公開データを使っています。構造の生成、配列の設計、構造の再予測は、仕組みを説明するための模式図です。このページではAIモデルを実行しません。</p></div>
+            <div><strong>今後の課題</strong><p>初めて展示を見た人に、実験データと模式図を区別できたかを聞き、図や注釈を改善する予定です。</p></div>
           </div>
           <a class="back-index" href="#works">一覧へ ↑</a>
         </article>
         <div class="exhibit-ending">
           <a href="#main">プロフィールへ戻る ↑</a>
-          <a href="https://github.com/Shunsuke-max">GitHub ですべての公開リポジトリを見る ↗</a>
+          <a href="https://github.com/Shunsuke-max">GitHubで公開リポジトリを見る ↗</a>
         </div>
       </section>
 <div id="designJourney" class="design-journey">
-  <section id="design" class="design-stage" data-design-step="0" data-aa-choice="A" data-compare="close" data-autoplay="false" aria-label="AIタンパク質設計の5工程解説">
+  <section id="design" class="design-stage" data-design-step="0" data-aa-choice="A" data-compare="close" data-autoplay="false" aria-label="AIを使ったタンパク質設計の5工程">
     <div class="design-visual" aria-hidden="true"><canvas id="designCanvas"></canvas><div id="designWebGL"></div></div>
     <div class="design-shade" aria-hidden="true"></div>
-    <div class="design-top"><a href="#works">研究と開発へ ↑</a></div>
+    <div class="design-top"><a href="#works">研究・開発へ ↑</a></div>
     <div class="design-copy">
       <div class="design-kicker" id="designKicker">01 / 05 — DIFFUSION</div>
       <h2 id="designTitle">ノイズから<br>バインダーを生成する</h2>
-      <p id="designDescription">がん免疫療法の標的PD-L1に結合する小型タンパク質（バインダー）を設計します。</p>
+      <p id="designDescription">PD-L1に結合する小型タンパク質（バインダー）が、ノイズから形を成す様子を模式図で示します。</p>
       <div class="design-formula-row">
         <span id="designTimeStep" class="design-timestep" aria-hidden="true">t = 1.00</span>
         <button id="designReplay" class="design-replay" type="button">↺ 最初から再生</button>
@@ -579,9 +585,9 @@
       <div id="designDataStatus" class="design-data" role="status">実験構造を読み込み中</div>
       <div id="designLegend" class="design-legend" aria-hidden="true"><span><i class="design-dot"></i> バインダー（模式図）</span><span><i class="design-dot target"></i> PD-L1</span><span hidden><i class="design-dot amber"></i> 結合面（接触残基）</span></div>
     </div>
-    <div id="designAtomicPanel" class="design-atomic-panel" hidden><div class="design-atomic-heading"><span id="designAtomicCount" role="status">参照構造を読み込み中</span></div><div class="design-atomic-controls" role="group" aria-label="表示する原子の範囲"><button type="button" data-atomic-mode="local" aria-pressed="true" disabled>結合面</button><button type="button" data-atomic-mode="all" aria-pressed="false" disabled>バインダー全体</button><button id="designAtomicZoom" type="button" aria-pressed="false" disabled>界面を拡大</button></div><p id="designAtomicFocus"></p><div class="design-elements" aria-label="元素の色分け"><span><i style="--element:#d2c5ac"></i>C</span><span><i style="--element:#82a9e2"></i>N</span><span><i style="--element:#e18a7b"></i>O</span><span><i style="--element:#e5c47f"></i>S</span></div><p>実験座標を表示。結合とN・O原子間の近接は距離から推定（水素は非表示）。</p></div>
+    <div id="designAtomicPanel" class="design-atomic-panel" hidden><div class="design-atomic-heading"><span id="designAtomicCount" role="status">参照構造を読み込み中</span></div><div class="design-atomic-controls" role="group" aria-label="表示する原子の範囲"><button type="button" data-atomic-mode="local" aria-pressed="true" disabled>結合面</button><button type="button" data-atomic-mode="all" aria-pressed="false" disabled>バインダー全体</button><button id="designAtomicZoom" type="button" aria-pressed="false" disabled>結合面を拡大</button></div><p id="designAtomicFocus"></p><div class="design-elements" aria-label="元素の色分け"><span><i style="--element:#d2c5ac"></i>C</span><span><i style="--element:#82a9e2"></i>N</span><span><i style="--element:#e18a7b"></i>O</span><span><i style="--element:#e5c47f"></i>S</span></div><p>水素を除く原子を実験座標に表示します。線は原子間の距離をもとに描いています。</p></div>
     <div id="designGraphLabels" class="design-graph-labels" aria-hidden="true" hidden><i id="designGraphFocusRing" class="design-graph-ring"></i><i id="designGraphFocusLeader" class="design-graph-leader"></i><i id="designGraphPairLeader" class="design-graph-leader"></i><span id="designGraphFocusLabel">ARG 08</span><span id="designGraphPairLabel">VAL 46</span></div>
-    <aside id="designGraphPanel" class="design-graph-panel" aria-label="残基間の空間的近傍" hidden>
+    <aside id="designGraphPanel" class="design-graph-panel" aria-label="立体構造の中で近い残基" hidden>
       <div class="design-graph-eyebrow"><span>8ZNL・鎖Aの実験座標</span></div>
       <div id="designGraphMetrics">
         <div class="design-graph-pair" id="designGraphPairTitle">Arg8 — Val46</div>
@@ -589,7 +595,7 @@
         <div class="design-graph-neighbors"><small id="designGraphRank">近い残基（距離順）</small><span id="designGraphNeighbors">—</span></div>
       </div>
       <p id="designGraphStatus" role="status">参照構造を読み込み中</p>
-      <div id="designGraphControls" class="design-graph-controls" hidden><label>注目残基 <select id="designGraphFocusSelect" aria-label="注目残基"></select></label><label>比較残基 <select id="designGraphPairSelect" aria-label="比較残基"></select></label><label class="design-k-control">近い残基の数 k <output id="designGraphKValue">8</output><input id="designGraphK" type="range" min="1" max="57" value="8" aria-label="近傍数 k"></label><div class="design-graph-actions"><button id="designGraphMatrixOpen" type="button" aria-expanded="false">行列を表示</button><button id="designGraphDetailOpen" type="button">原子間距離・RBF</button><button id="designGraphMessage" type="button" aria-pressed="false">情報を集める</button><button id="designGraphReset" type="button">リセット</button></div><p id="designGraphMessageNote" hidden>近い残基から注目残基へ情報を集める模式図。</p></div>
+      <div id="designGraphControls" class="design-graph-controls" hidden><label>注目残基 <select id="designGraphFocusSelect" aria-label="注目残基"></select></label><label>比較残基 <select id="designGraphPairSelect" aria-label="比較残基"></select></label><label class="design-k-control">近い残基の数 k <output id="designGraphKValue">8</output><input id="designGraphK" type="range" min="1" max="57" value="8" aria-label="近傍数 k"></label><div class="design-graph-actions"><button id="designGraphMatrixOpen" type="button" aria-expanded="false">行列を表示</button><button id="designGraphDetailOpen" type="button">原子間距離・RBF</button><button id="designGraphMessage" type="button" aria-pressed="false">情報を集める</button><button id="designGraphReset" type="button">リセット</button></div><p id="designGraphMessageNote" hidden>近くの残基から、選んだ残基へ情報が集まる様子を示します。</p></div>
     </aside>
     <div id="designGraphHit" class="design-graph-hit" hidden aria-label="3D分子をドラッグで回転、残基をクリックして選択"></div>
     <aside id="designGraphMatrix" class="design-graph-matrix" aria-label="残基間の行列と配列" hidden>
@@ -600,12 +606,12 @@
       <div id="designMatrixReadout" role="status"></div>
       <div class="design-graph-eyebrow"><span>バインダーの配列（鎖A）</span><span>1–58</span></div>
       <div id="designGraphSequence" class="design-graph-sequence" aria-label="バインダー配列から注目残基を選択"></div>
-      <p class="design-matrix-help">セル・配列を選択すると3D表示が変わります（金：近傍、白枠：比較ペア）。</p>
+      <p class="design-matrix-help">行列のマスや配列の文字を選ぶと、3D表示も切り替わります。金色は近くの残基、白枠は比較中のペアです。</p>
     </aside>
     <dialog id="designGraphDetail" class="design-graph-detail" aria-labelledby="designGraphDetailTitle">
       <div class="design-graph-eyebrow"><button id="designGraphDetailClose" type="button">閉じる ×</button></div>
-      <h2 id="designGraphDetailTitle">残基ペアの原子間距離と RBF 特徴量</h2><p>Cα間距離だけでは残基の向きは分かりません。主鎖4原子（N・Cα・C・O）と仮想Cβ*を組み合わせ、25通りの原子間距離を計算します。セルを選ぶと下のグラフが変わります。</p>
-      <div id="designGraphAtomTable"></div><p id="designGraphRbfLabel"></p><div id="designGraphRbf" class="design-rbf-bars"></div><p>RBF（放射基底関数）は距離を16個の数値に変換し、距離の違いを滑らかに表現します（中心2〜22 Å、幅1.25 Å）。モデルの推論結果ではなく、数式による計算値です。</p>
+      <h2 id="designGraphDetailTitle">2つの残基の原子間距離とRBF特徴量</h2><p>Cα原子間の距離だけでは、2つの残基の向きは分かりません。そこで、各残基の主鎖の4原子（N・Cα・C・O）に仮想のCβ*を加え、5 × 5の組み合わせで距離を計算します。表の値を選ぶとグラフが切り替わります。</p>
+      <div id="designGraphAtomTable"></div><p id="designGraphRbfLabel"></p><div id="designGraphRbf" class="design-rbf-bars"></div><p>選んだ距離を、中心の異なる16個の放射基底関数（RBF）で数値に変換します。棒が高いほど、その関数の中心に近い距離です。各値は数式から計算しています（中心は2〜22 Å、幅は1.25 Å）。</p>
     </dialog>
     <div id="designSequencePanel" class="design-sequence" hidden>
       <div class="design-seq-head"><span id="designSequenceLabel">参照配列</span><span id="designSequenceCount">0 / 58</span></div>
@@ -627,7 +633,7 @@
         </svg>
         <span id="designChoiceNote" aria-live="polite">A：アラニン（小型・疎水性）</span>
       </div>
-      <p>配列は実験構造、側鎖候補は模式図です。</p>
+      <p>配列は実験構造に基づきます。側鎖の候補は模式図です。</p>
     </div>
     <div id="designEvaluate" class="design-evaluate" hidden>
       <div class="design-eval-key" aria-label="色の意味">
@@ -646,19 +652,19 @@
         <div class="design-deviation-chart"><span id="designDeviationScale" class="design-deviation-scale">—</span><div id="designDeviationBars" class="design-deviation-bars" aria-hidden="true"></div></div>
         <label class="design-deviation-control">残基 <input id="designDeviationSelect" type="range" min="1" max="58" value="8" aria-label="位置のずれを確認する残基"></label>
       </div>
-      <p>構造比較は模式例です。結合や機能の確認には実験が必要です。</p>
+      <p>ここでは説明用に座標をずらしています。結合や機能の確認には実験が必要です。</p>
       <a href="https://shunsuke-max.github.io/foldlens-portfolio/">FoldLensで実際の予測構造を比較する ↗</a>
     </div>
     <div class="design-bottom">
       <div class="design-step-nav" aria-label="設計の5工程">
         <button type="button" data-design-jump="0" aria-current="step"><span>01 / DIFFUSION</span><strong>ノイズから構造を生成する</strong></button>
-        <button type="button" data-design-jump="1"><span>02 / RFD3</span><strong>標的に合わせ原子を配置する</strong></button>
+        <button type="button" data-design-jump="1"><span>02 / RFD3</span><strong>標的に合わせて原子を配置する</strong></button>
         <button type="button" data-design-jump="2"><span>03 / GEOMETRY</span><strong>立体構造をグラフで表す</strong></button>
         <button type="button" data-design-jump="3"><span>04 / PROTEINMPNN</span><strong>構造に合う配列を設計する</strong></button>
         <button type="button" data-design-jump="4"><span>05 / VALIDATION</span><strong>構造を再予測して検証する</strong></button>
       </div>
       <div class="design-bottom-line">
-        <span id="designDisclosure">解説用の表示 · AIによる推論は未実施</span>
+        <span id="designDisclosure">説明用の模式図 · AIによる推論は未実施</span>
         <div class="design-bottom-actions">
           <button id="designAutoplay" type="button">▶ 自動で再生</button>
           <button id="designNext" type="button">次へ：原子配置 ↓</button>
@@ -667,15 +673,19 @@
       <div class="design-track" aria-hidden="true"><span id="designProgress"></span></div>
     </div>
     <details class="design-sources">
-      <summary>データ・手法の出典</summary>
+      <summary>各工程の仕組みと出典</summary>
       <p id="designFormula" class="design-source-formula">X<sub>t</sub> → X<sub>0</sub></p>
-      <p id="designFormulaNote">ノイズを含む状態X<sub>t</sub>から目標の構造X<sub>0</sub>へ変化する過程の模式図です。</p>
-      <a href="https://www.rcsb.org/structure/8ZNL">RCSB PDB 8ZNL（ヒト PD-L1 と de novo 設計ミニバインダーの 1.77 Å 共結晶構造）</a>
+      <p id="designFormulaNote">ノイズを含む状態から目標の構造へと変わる様子を示しています。tはアニメーションの進み具合を表します。</p>
+      <a href="https://www.rcsb.org/structure/8ZNL">RCSB PDB 8ZNL（ヒトPD-L1と小型バインダーの共結晶構造、分解能1.77 Å）</a>
       <a href="https://rosettacommons.github.io/foundry/models/rfd3/input.html">RFdiffusion3 公式資料</a>
       <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9997061/">ProteinMPNN 原著</a>
-      <p>参照構造はPDB 8ZNL（バインダー鎖A：58残基、ヒトPD-L1鎖B：114残基）。工程01では重原子のvan der Waals球でPD-L1の表面を近似し、バインダーとの最短重原子間距離が4 Å以下の17残基を金色で示します。これは実験構造の接触面であり、結合エネルギーに基づくホットスポットやAIへの実際の入力条件ではありません。「結合した形」は実験構造の両鎖の原子球表示です。形状相補性の定量評価ではありません。</p>
-      <p>工程02では重原子の実験座標を表示し、N・O原子間の近接（3.5 Å未満）を距離から判定します。工程03では実験座標からCα間距離、k近傍（自分自身を除く）、25通りの原子間距離、RBF特徴量を計算しています。仮想Cβ*はN・Cα・Cから算出します。</p>
-      <p>リボンは実験座標をもとに描画しています。工程01のノイズからの変化、工程03の情報伝達、工程04の配列表示と側鎖候補、工程05の構造比較は模式表現です。AIモデルの推論は実行していません。工程04の側鎖はN・Cα・Cから求めた仮想Cβ方向を使う模式図で、配列選択の推論結果ではありません。工程05のCα RMSDは標的を固定した共通座標系で、人工的にずらした座標との差をÅで計算した値です（最適重ね合わせなし）。</p>
+      <p><strong>参照した構造</strong>　PDB 8ZNLには、バインダー（鎖A、58残基）とヒトPD-L1（鎖B、114残基）が含まれます。リボンは実験で得られた座標をもとに描いています。この展示ではAIモデルを実行していません。</p>
+      <p><strong>01　構造の生成</strong>　ノイズから構造ができる様子は模式図です。PD-L1の表面は、水素を除く各原子のファンデルワールス球で近似しました。バインダーとの最短重原子間距離が4 Å以下の17残基を金色で示しています。</p>
+      <p>金色は実験構造での接触を示します。結合エネルギーへの寄与は評価しておらず、モデルの入力条件にも使っていません。「結合した形」では両方の鎖を球で表示します。形のかみ合いを数値で評価する機能はありません。</p>
+      <p><strong>02　原子の配置</strong>　実験で得られた重原子の座標を表示します。窒素と酸素の原子間距離が3.5 Å未満のペアを金色の点線で結びます。</p>
+      <p><strong>03　グラフ表現</strong>　Cα原子間の距離を求め、選んだ残基を除いて近い順にk個の残基を表示します。各ペアについて25通りの原子間距離とRBF特徴量を計算します。残基間で情報が伝わる様子は模式図です。</p>
+      <p><strong>04　配列の設計</strong>　配列は実験構造のものです。配列が順に現れる演出と側鎖の候補は説明用です。側鎖の向きは、N・Cα・Cの座標から求めた仮想のCβをもとに描いています。</p>
+      <p><strong>05　構造の比較</strong>　標的の位置を固定し、バインダーの座標を人工的にずらした例を表示します。元の構造とずらした構造を重ね直さずに、対応するCα原子の位置のずれ（RMSD）をÅ単位で計算します。</p>
     </details>
   </section>
 </div>

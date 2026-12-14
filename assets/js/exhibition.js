@@ -3,16 +3,16 @@
 const get=id=>document.getElementById(id);
 const datasets={
  fold:[
-  {src:"https://raw.githubusercontent.com/Shunsuke-max/foldlens-portfolio/main/assets/real-af3-case1-workspace.png",alt:'FoldLensの実データ解析ワークスペース',caption:'3D構造と予測位置誤差（PAE）の連動表示'},
-  {src:"https://raw.githubusercontent.com/Shunsuke-max/foldlens-portfolio/main/assets/real-af3-case1-models.png",alt:'FoldLensの5モデル比較画面',caption:'5モデルの結合界面はよく一致していますが、界面のPAE中央値は11.0 Å。構造の一致だけでは信頼性を判断できません。'},
-  {src:"https://raw.githubusercontent.com/Shunsuke-max/foldlens-portfolio/main/assets/real-af3-case2-divergence.png",alt:'FoldLensの3鎖複合体の配置比較画面',caption:'3鎖複合体では、予測モデルごとに鎖の配置が大きく異なります。'},
-  {src:"https://raw.githubusercontent.com/Shunsuke-max/foldlens-portfolio/main/assets/demo-tour-step5-agent.png",alt:'FoldLensの根拠提示型AIエージェント画面',caption:'解析結果を根拠に回答し、対象外の質問には回答しない動作（事前収録デモ）。'}
+  {src:"https://raw.githubusercontent.com/Shunsuke-max/foldlens-portfolio/main/assets/real-af3-case1-workspace.png",alt:'FoldLensで3D構造と予測誤差の分布を並べた画面',caption:'3D構造と、相対位置の誤差の見積もり（PAE）を対応づけて確認できます。'},
+  {src:"https://raw.githubusercontent.com/Shunsuke-max/foldlens-portfolio/main/assets/real-af3-case1-models.png",alt:'FoldLensで5つの予測構造を比較した画面',caption:'5つの予測で接触位置は一致しましたが、接触面でのPAEの中央値は11.0 Åでした。'},
+  {src:"https://raw.githubusercontent.com/Shunsuke-max/foldlens-portfolio/main/assets/real-af3-case2-divergence.png",alt:'FoldLensの3鎖複合体の配置比較画面',caption:'3鎖からなる複合体の例です。鎖の配置が予測ごとに大きく異なります。'},
+  {src:"https://raw.githubusercontent.com/Shunsuke-max/foldlens-portfolio/main/assets/demo-tour-step5-agent.png",alt:'FoldLensのAIが解析結果を示しながら質問に答える画面',caption:'事前に収録した回答例です。AIは解析結果を根拠に答え、データから判断できない質問には回答を控えます。'}
  ],
  part:[
-  {src:"https://raw.githubusercontent.com/Shunsuke-max/part5-pro-portfolio/main/assets/home.jpg",alt:'Part5 Proのホーム画面',title:'学習の入口',caption:'実力診断と短時間の演習から学習を始める。'},
-  {src:"https://raw.githubusercontent.com/Shunsuke-max/part5-pro-portfolio/main/assets/training.jpg",alt:'Part5 Proのトレーニング画面',title:'目的別の演習',caption:'文法・語彙など、弱点に合わせた演習。'},
-  {src:"https://raw.githubusercontent.com/Shunsuke-max/part5-pro-portfolio/main/assets/mock-question.png",alt:'Part5 Proの模試問題画面',title:'本番を想定した模試',caption:'制限時間付きの模試で実力と時間配分を確認。'},
-  {src:"https://raw.githubusercontent.com/Shunsuke-max/part5-pro-portfolio/main/assets/feedback.png",alt:'Part5 Proの回答・解説画面',title:'解いて終わらない',caption:'正答・語句の意味・解説を確認して復習。'}
+  {src:"https://raw.githubusercontent.com/Shunsuke-max/part5-pro-portfolio/main/assets/home.jpg",alt:'Part5 Proのホーム画面',title:'実力診断と演習',caption:'ホーム画面から、実力診断や短時間の演習を始められます。'},
+  {src:"https://raw.githubusercontent.com/Shunsuke-max/part5-pro-portfolio/main/assets/training.jpg",alt:'Part5 Proのトレーニング画面',title:'目的別の演習',caption:'文法や語彙など、苦手な分野を選んで練習できます。'},
+  {src:"https://raw.githubusercontent.com/Shunsuke-max/part5-pro-portfolio/main/assets/mock-question.png",alt:'Part5 Proの模試問題画面',title:'本番を想定した模試',caption:'制限時間内に問題を解き、本番の時間配分を練習できます。'},
+  {src:"https://raw.githubusercontent.com/Shunsuke-max/part5-pro-portfolio/main/assets/feedback.png",alt:'Part5 Proの解答と解説の画面',title:'解答と解説',caption:'正解とその理由を確認し、問題に出てきた語句の意味を復習できます。'}
  ]
 };
 const galleries=Array.from(document.querySelectorAll('[data-gallery]'));
@@ -35,20 +35,20 @@ for(const img of document.querySelectorAll('.image-area img')){
 }
 
 const contacts=[84,104,103,92,81,110,81,80];
-const clashNotes={0:'（局所的な原子衝突 2.02 Å を検出）',7:'（局所的な原子衝突 1.62 Å を検出）'};
+const clashNotes={0:'（衝突あり、最短距離 2.02 Å）',7:'（衝突あり、最短距離 1.62 Å）'};
 const frames=Array.from(document.querySelectorAll('[data-frame]'));
 frames.forEach(b=>b.addEventListener('click',()=>{
  const i=Number(b.dataset.frame);
- get('ensembleFrame').textContent='構造候補 '+(i+1)+' / 8'+(clashNotes[i]||'（2.2 Å 未満の原子衝突なし）');
+ get('ensembleFrame').textContent='構造 '+(i+1)+' / 8'+(clashNotes[i]||'（衝突なし、最短距離 2.2 Å以上）');
  get('ensembleContacts').textContent=contacts[i]+' ペア';
  frames.forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
 }));
 
 const phases=[
- ['設計条件を決める','文献と公開構造を調べ、標的のどこに、どの条件で結合させたいかを整理しました。'],
- ['RFdiffusion3 ／ 構造生成','標的に対する配置を指定して、バインダーの立体構造の候補を生成しました。'],
- ['ProteinMPNN ／ 配列設計','生成した骨格を入力し、その形に合うアミノ酸配列の候補を得ました。'],
- ['RF3 ／ 構造の再予測','設計した配列から複合体の構造を再予測し、狙った配置や接触と照合しました。ipTMとpLDDTも確認しました。']
+ ['設計条件を決める','文献と公開されている立体構造を調べ、標的のどこにバインダーを結合させたいかを決めました。'],
+ ['RFdiffusion3で構造を生成する','標的に対してどのように配置するかを指定し、バインダーの立体構造を生成しました。'],
+ ['ProteinMPNNで配列を設計する','生成した立体構造をもとに、主鎖の形に合うアミノ酸配列を設計しました。'],
+ ['RF3で構造を再予測する','設計した配列から複合体の構造を再予測し、向きや接触位置を元の設計と比べました。予測の信頼度を示すipTMとpLDDTも確認しました。']
 ];
 const phaseButtons=Array.from(document.querySelectorAll('[data-phase-button]'));
 phaseButtons.forEach(b=>b.addEventListener('click',()=>{

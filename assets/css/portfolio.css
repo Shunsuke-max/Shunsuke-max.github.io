@@ -158,6 +158,11 @@ html { scroll-behavior: auto; }
   line-height: 1.9;
   color: #c2d0d4;
 }
+.profile-copy p, .exhibit-copy p, .proposal p, .proposal li, .study-notes p,
+.audio-path, .visual-caption, .design-sources p {
+  line-break: strict;
+  text-wrap: pretty;
+}
 .exhibit-copy strong, .study-notes strong, .proposal li strong { color: var(--text-strong); }
 .exhibit-copy p.case-lead { color: var(--text-strong); font-weight: 600; font-size: 1.065rem; line-height: 1.75; text-wrap: balance; }
 .exhibit-copy .method-line {
@@ -171,7 +176,8 @@ html { scroll-behavior: auto; }
 .exhibit-copy .exhibit-link { min-height: 44px; }
 .case-note { margin-bottom: 22px; border-block: 1px solid var(--line); }
 .case-note summary { padding: 11px 0; color: var(--accent); font-size: .88rem; cursor: pointer; }
-.case-note p:last-child { margin: 0 0 16px; font-size: .9rem; }
+.case-note p { margin: 0 0 12px; font-size: .9rem; }
+.case-note p:last-child { margin-bottom: 16px; }
 .proposal {
   grid-column: 1 / -1;
   display: grid;
@@ -187,6 +193,7 @@ html { scroll-behavior: auto; }
   line-height: 1.6;
   text-wrap: balance;
 }
+.proposal p + p { margin-top: 12px; }
 .proposal ol { margin: 0; padding-left: 1.7em; }
 .proposal li { padding-left: 6px; font-size: .91rem; }
 .proposal li + li { margin-top: 16px; }

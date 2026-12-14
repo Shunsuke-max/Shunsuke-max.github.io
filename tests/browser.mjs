@@ -50,7 +50,7 @@ try{
     await page.locator('[data-frame="5"]').click();
     assert.equal(await page.locator('#ensembleContacts').innerText(),'110 ペア');
     await page.locator('[data-gallery="part"][data-index="3"]').click();
-    assert.equal(await page.locator('#partTitle').innerText(),'解いて終わらない');
+    assert.equal(await page.locator('#partTitle').innerText(),'解答と解説');
     await page.locator('[data-phase-button="3"]').click();
     assert.match(await page.locator('#phaseText').innerText(),/再予測/);
     assert.match(await page.locator('#phaseTitle').innerText(),/RF3/);

@@ -19,6 +19,10 @@ export async function verifyPortfolio(browser) {
       const profile = page.locator('.profile-actions');
       const buttons = await profile.boundingBox();
       assert.ok(buttons.y + buttons.height <= height, 'Primary links above fold at ' + width);
+      // Restoring the first item must also restore the captions in the initial HTML.
+      const captions = ['phaseTitle', 'phaseText', 'partTitle', 'partCaption', 'foldCaption', 'ensembleFrame'];
+      const readCaptions = () => page.evaluate(ids => ids.map(id => document.getElementById(id).textContent.trim()), captions);
+      const initial = await readCaptions();
       await profile.locator('a').first().click();
       await capture('design');
       for (const [index, text] of ['設計条件', 'RFdiffusion3', 'ProteinMPNN', 'RF3'].entries()) {
@@ -26,6 +30,13 @@ export async function verifyPortfolio(browser) {
         assert.ok((await page.locator('#phaseTitle').innerText()).includes(text));
         assert.equal(await page.locator('[data-phase="' + index + '"].is-selected').count(), 1);
       }
+      await page.locator('[data-phase-button="0"]').click();
+      for (const selector of ['[data-gallery="part"]', '[data-gallery="fold"]', '[data-frame]']) {
+        const controls = page.locator(selector);
+        await controls.last().click();
+        await controls.first().click();
+      }
+      assert.deepEqual(await readCaptions(), initial, 'Captions after returning to the first example');
       await page.locator('.proposal').evaluate(el => el.scrollIntoView());
       await capture('plan');
       await page.locator('#work-design .back-index').click();
@@ -47,7 +58,12 @@ export async function verifyPortfolio(browser) {
         const note = article.locator('details');
         if (await note.count()) {
           await note.locator('summary').press('Enter');
-          assert.ok(await note.locator('p').isVisible());
+          const paragraphs = await note.locator('p').all();
+          assert.ok(paragraphs.length);
+          for (const paragraph of paragraphs) {
+            assert.ok(await paragraph.isVisible());
+            assert.ok(await paragraph.evaluate(el => el.scrollWidth <= el.clientWidth + 1));
+          }
           await note.locator('summary').press('Enter');
         }
         const overflow = await article.evaluate(el => {

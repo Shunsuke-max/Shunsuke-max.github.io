@@ -107,7 +107,7 @@ function buildAtomicStudy(center, scaleFactor) {
     stage.dataset.atomicBondCount = String(bonds.length);
     stage.dataset.interfaceContacts = String(polar.length);
     by('designAtomicFocus').textContent = polar.length
-        ? 'PD-L1とのN・O原子間の近接：' + polar.length + ' 対（< 3.5 Å）'
+        ? 'PD-L1との間で近接するNとOのペア数 ' + polar.length + ' 対（< 3.5 Å）'
         : 'PD-L1との結合面の原子';
     updateAtomicMode();
 }
@@ -147,7 +147,7 @@ function updateGraphStudy(rebuildGeometry = true) {
     const pair = graphModel ? geometryModule.describePair(graphGeometry, graphModel, graphFocus, graphPair) : null;
     by('designGraphDistance').textContent = pair ? pair.distance.toFixed(2) + ' Å' : '—';
     by('designGraphSeparation').textContent = pair ? String(pair.sequenceSeparation) : '—';
-    by('designGraphStatus').textContent = pair ? ('ドラッグで回転、クリックで残基を選択') : '参照構造を取得できないため、近傍グラフを表示できません。';
+    by('designGraphStatus').textContent = pair ? ('ドラッグで回転し、クリックで残基を選べます') : '参照構造を取得できないため、近傍グラフを表示できません。';
     by('designGraphNeighbors').textContent = graphModel ? graphModel.neighbors[graphFocus].map(j => raw[j].aa + raw[j].resseq).join(' · ') : '—';
     by('designGraphMetrics').hidden = !pair; by('designGraphControls').hidden = !pair; by('designGraphHit').hidden = step !== 2 || !pair; by('designGraphMatrix').hidden = step !== 2 || !pair;
     if (pair) renderGraphUI(pair);
@@ -319,7 +319,7 @@ function setStep(n) {
     by('designSequencePanel').hidden = n !== 3;
     by('designEvaluate').hidden = n !== 4;
     if(n===4){evalResidue=graphFocus;updateEvalSummary();}
-    by('designNext').textContent = ['次へ：原子配置 ↓', '次へ：グラフ表現 ↓', '次へ：配列設計 ↓', '次へ：構造検証 ↓', '研究と開発へ ↑'][n];
+    by('designNext').textContent = ['次へ：原子配置 ↓', '次へ：グラフ表現 ↓', '次へ：配列設計 ↓', '次へ：構造検証 ↓', '研究・開発へ ↑'][n];
     buttons.forEach((b, i) => { b.style.setProperty('--step-progress', '0'); if (i === n) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
     measureNav();
 }
@@ -823,7 +823,7 @@ function renderGraphUI(pair) {
     by('designGraphPairTitle').textContent = residueLabel(graphFocus) + ' — ' + residueLabel(graphPair);
     by('designGraphFocusLabel').textContent = residueLabel(graphFocus).toUpperCase();
     by('designGraphPairLabel').textContent = residueLabel(graphPair).toUpperCase();
-    by('designGraphRank').textContent = pair.self ? '同じ残基' : pair.isNeighbor ? '距離の近い順に' + pair.rank + '番目（近傍内）' : '距離の近い順に' + pair.rank + '番目（近傍外）';
+    by('designGraphRank').textContent = pair.self ? '同じ残基' : pair.isNeighbor ? '近い順で' + pair.rank + '番目（近傍内）' : '近い順で' + pair.rank + '番目（近傍外）';
     by('designGraphKValue').textContent = String(graphK); by('designGraphK').value = String(graphK);
     for (const [id, selected] of [['designGraphFocusSelect', graphFocus], ['designGraphPairSelect', graphPair]]) {
         const select = by(id);
