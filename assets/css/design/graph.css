@@ -469,19 +469,14 @@
     bottom: calc(var(--design-nav-height, 120px) + 10px)
   }
 
-  .design-graph-matrix {
-    display: block
-  }
+
 
   .design-graph-hit {
     left: 28%;
     right: 30%
   }
 
-  #designGraphMatrixOpen,
-  #designGraphMatrixClose {
-    display: none
-  }
+
 }
 
 @media(max-width:1279px) {
@@ -709,4 +704,54 @@
     background: #0d1d26;
     box-shadow: 0 0 0 100vmax #000a
   }
+}
+
+/* One matrix, shown alongside the model or in a modal on smaller screens. */
+#designGraphPanel { scrollbar-width: thin; }
+#designGraphPanel .design-graph-eyebrow { display: none; }
+#designGraphMetrics .design-graph-metrics { gap: 8px; }
+#designGraphDistance { color: var(--accent); }
+#designGraphStatus, #designGraphPanel small { font-size: .75rem; color: #b8cccf; }
+#designGraphControls { font-size: .75rem; gap: 7px 10px; }
+#designGraphControls :is(button, select) { min-height: 34px; font-size: .76rem; }
+.design-graph-actions button { flex: 1; }
+#designGraphExplore { grid-column: 1 / -1; border-top: 1px solid var(--line); }
+#designGraphExplore summary { padding: 8px 2px; color: var(--accent); cursor: pointer; }
+#designGraphExplore .design-graph-actions { margin: 10px 0 4px; }
+#designGraphExplore p { line-height: 1.6; }
+#designGraphMatrix:not([open]) { display: none; }
+#designGraphMatrix[open] {
+  display: block;
+  margin: 0;
+  left: auto;
+  bottom: auto;
+  top: 110px;
+  max-height: calc(100% - var(--design-nav-height, 135px) - 124px);
+  animation: none;
+  background: #0d1d26;
+  scrollbar-width: thin;
+  padding-top: 0;
+}
+#designGraphMatrix:modal {
+  position: fixed;
+  inset: 0;
+  width: min(470px, 100vw - 24px);
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  box-shadow: var(--shadow-panel);
+}
+#designGraphMatrix::backdrop { background: #03070cc9; }
+/* Keep the page width (and therefore the scroll position) when a modal opens. */
+html:has(#designGraphMatrix:modal, #designGraphDetail:modal) { overflow: hidden; scrollbar-gutter: stable; }
+.matrix-tools { position: sticky; top: 0; z-index: 1; padding: 9px 0; background: #0d1d26; }
+#designMatrixViewport { overflow: auto; max-height: min(50svh, 386px); scrollbar-width: thin; }
+#designMatrixViewport.zoomed { height: min(50svh, 386px); }
+#designMatrixViewport.zoomed canvas { width: 1760px; max-width: none; height: 1760px; }
+#designMatrixViewport:focus-within { outline: 2px solid var(--gold); }
+#designGraphSequence { grid-template-columns: repeat(auto-fit, minmax(26px, 1fr)); gap: 3px; }
+#designGraphSequence button { min-height: 28px; font-size: .76rem; }
+#designGraphMatrix :is(.design-matrix-help, #designMatrixReadout, #designMatrixLegend) { font-size: .75rem; }
+@media (min-width: 1280px) {
+  #design:not(.graph-matrix-open) #designGraphHit { left: 42%; right: 1%; }
+  #design[data-design-step="2"]:not(.graph-matrix-open) :is(.design-copy, #designGraphPanel) { width: min(36vw, 460px); }
 }

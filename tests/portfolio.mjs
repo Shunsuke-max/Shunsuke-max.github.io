@@ -100,6 +100,23 @@ export async function verifyPortfolio(browser) {
       assert.match(await page.locator('#designDisclosure').innerText(), /距離は実験座標から計算/);
       assert.equal(await stage.getAttribute('data-graph-focus'), '8');
       assert.equal(await stage.getAttribute('data-graph-pair'), '46');
+      if (width === 390) {
+        // Keyboard focus and assistive tools can center the disclosure before activating it.
+        const more = page.locator('#designGraphExplore summary');
+        await more.evaluate(el => el.scrollIntoView({block: 'center'}));
+        await more.press('Enter');
+        assert.equal(await stage.getAttribute('data-design-step'), '2');
+        assert.ok(await page.locator('#designGraphK').isVisible());
+        await more.press('Enter');
+      }
+      await page.locator('#designGraphMatrixOpen').click();
+      assert.equal(await page.locator('#designGraphSequence [tabindex="0"]').count(), 1);
+      await page.locator('#designGraphSequence [tabindex="0"]').press('End');
+      assert.equal(await stage.getAttribute('data-graph-focus'), '58');
+      await page.locator('#designGraphSequence [tabindex="0"]').press('Home');
+      assert.equal(await stage.getAttribute('data-graph-focus'), '1');
+      await page.locator('#designGraphMatrixClose').click();
+      await page.locator('#designGraphReset').click();
       await page.locator('#designNext').click();
       await scene(3);
       const letters = page.locator('#designSequence button.on');
@@ -125,10 +142,37 @@ export async function verifyPortfolio(browser) {
       await scene(4);
       await page.locator('#designNext').click();
       assert.equal(await page.evaluate(() => document.activeElement.id), 'proposal-title');
+      assert.equal(new URL(page.url()).hash, '#proposal-title');
+      if (width === 390) await verifyLayouts(page);
       assert.deepEqual(errors, []);
       console.log('Portfolio checks passed at ' + width);
     } finally {
       await page.close();
+    }
+  }
+}
+
+async function verifyLayouts(page) {
+  const ids = ['designJourney', 'designAtoms', 'designGeometry', 'designSequenceScene', 'designCompare'];
+  const sizes = [[390,844],[844,390],[320,640],[375,667],[768,1024],[1024,768],[1280,720],[1366,768],[1440,900]];
+  await page.locator('.design-entry a[href="#designJourney"]').click();
+  for (const [width, height] of sizes) {
+    await page.setViewportSize({width, height});
+    for (const [index, id] of ids.entries()) {
+      await page.locator('[data-design-jump="' + index + '"]').click();
+      await page.waitForFunction(hash => location.hash === hash, '#' + id);
+      const result = await page.evaluate(() => {
+        const stage = document.getElementById('design');
+        const visible = [...stage.querySelectorAll('.design-copy, .design-atomic-panel, .design-graph-panel, .design-sequence, .design-evaluate, .design-bottom')]
+          .filter(el => el.clientHeight);
+        const rects = visible.map(el => el.getBoundingClientRect());
+        return {
+          fits: visible.every(el => el.scrollWidth <= el.clientWidth + 1 && el.clientHeight >= 70),
+          separated: rects.every((box, i) => !i || rects[i-1].bottom <= box.top + 1),
+          current: stage.querySelector('[aria-current="step"]').dataset.designJump
+        };
+      });
+      assert.deepEqual(result, {fits:true, separated:true, current:String(index)}, width + '×' + height + ' ' + id);
     }
   }
 }
