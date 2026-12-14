@@ -255,6 +255,7 @@ html { scroll-behavior: auto; }
   .further a { grid-template-columns: auto 1fr auto; padding-block: 14px; }
   .further small { grid-column: auto; }
   .top nav { gap: 12px; }
+  .top .header-github { display: none; }
   .page { --gutter: 20px; }
   .top .wordmark { font-size: 1.54rem; }
   .profile { grid-template-columns: 1fr; gap: 22px; padding-block: 36px 24px; background: radial-gradient(ellipse 75% 40% at 50% 72%, #132a38, transparent); }

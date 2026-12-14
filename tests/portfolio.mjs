@@ -3,11 +3,14 @@ import assert from 'node:assert/strict';
 const sizes = [[1440, 900], [1024, 768], [768, 1024], [390, 844], [320, 640]];
 
 export async function verifyPortfolio(browser) {
-  await reviewPreviews(browser);
   for (const [width, height] of sizes) {
     const page = await browser.newPage({ viewport: { width, height }, reducedMotion: 'reduce' });
     try {
       const errors = [];
+      const resources = [];
+      page.on('request', request => {
+        if (/8znl-ab\.pdb|three@/.test(request.url())) resources.push(request.url());
+      });
       page.on('pageerror', e => errors.push(e.message));
       // All essential content and navigation must work with external resources unavailable.
       await page.route('https://**', route => route.abort());
@@ -17,6 +20,7 @@ export async function verifyPortfolio(browser) {
         path: `artifacts/screenshots/portfolio-${width}-${name}.png`
       });
       await capture('intro');
+      assert.deepEqual(resources, [], 'No PDB or Three.js needed on entry');
       const profile = page.locator('.profile-actions');
       const buttons = await profile.boundingBox();
       assert.ok(buttons.y + buttons.height <= height, 'Primary links above fold at ' + width);
@@ -89,6 +93,7 @@ export async function verifyPortfolio(browser) {
         await page.locator('[data-phase-button="' + i + '"]').click();
         await page.locator('#phaseScene').click();
         await scene(n);
+        await page.waitForFunction(() => document.querySelector('#design').dataset.designSource === '8ZNL');
         const source = [/形の変化は模式図/, /原子の位置は実験データ/, /配列は8ZNLを参照/, /説明用の仮想値/][i];
         assert.match(await page.locator('#designDisclosure').innerText(), source);
         assert.equal(await page.locator('[aria-current="step"]').getAttribute('data-design-jump'), String(n));
@@ -149,6 +154,7 @@ export async function verifyPortfolio(browser) {
       await page.locator('#designNext').click();
       assert.equal(await page.evaluate(() => document.activeElement.id), 'proposal-title');
       assert.equal(new URL(page.url()).hash, '#proposal-title');
+      assert.equal(resources.filter(url => url.endsWith('8znl-ab.pdb')).length, 1);
       if (width === 390) await verifyLayouts(page);
       assert.deepEqual(errors, []);
       console.log('Portfolio checks passed at ' + width);
@@ -180,23 +186,5 @@ async function verifyLayouts(page) {
       });
       assert.deepEqual(result, {fits:true, separated:true, current:String(index)}, width + '×' + height + ' ' + id);
     }
-  }
-}
-
-// One review pass: compact JPEG previews of the public home page and editorial revisions.
-async function reviewPreviews(browser) {
-  for (const width of [1440,390]) {
-    const p=await browser.newPage({viewport:{width,height:width===1440?900:844},reducedMotion:'reduce',deviceScaleFactor:width===1440?.66:1});
-    const urls = {before:'https://shunsuke-max.github.io/',after:'http://127.0.0.1:4173/',fold:'http://127.0.0.1:4173/#work-foldlens',reading:'http://127.0.0.1:4173/studies/ensemble/'};
-    for(const [name,url] of Object.entries(urls)) {
-      try {
-        await p.goto(url,{timeout:16000,waitUntil:'domcontentloaded'});
-        await p.evaluate(()=>document.fonts.ready);
-        if(name!=='reading') await p.locator('.structure img').evaluate(img=>img.decode());
-        const data=await p.screenshot({type:'jpeg',quality:76,path:'artifacts/screenshots/review-'+name+'-'+width+'.jpg'});
-        console.log('Preview-'+name+'-'+width+' '+data.toString('base64'));
-      } catch(e) { console.warn('Preview unavailable',name,e.message); }
-    }
-    await p.close();
   }
 }

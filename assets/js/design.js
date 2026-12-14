@@ -1,3 +1,4 @@
+import { whenApproaching } from './design/loading.mjs';
 import {chapters, legends, formulaNotes, contextNotes, sceneEvidence} from './design/copy.mjs';
 import {fallback, parsePDB, random} from './design/reference.mjs';
 import {makeRibbon, makeStudioEnv, makeGlowSprite} from './design/mesh.mjs';
@@ -1284,22 +1285,25 @@ if (sceneFromHash() >= 0) followScene();
 if ('IntersectionObserver' in window) new IntersectionObserver(entries => { visible = entries[0].isIntersecting; if (visible) schedule(); else { if (autoplay) stopAutoplay(); if (raf) { cancelAnimationFrame(raf); raf = 0; } } }, { threshold: .01 }).observe(stage);
 document.addEventListener('visibilitychange', () => { if (document.hidden) { if (autoplay) stopAutoplay(); if (raf) { cancelAnimationFrame(raf); raf = 0; } } else schedule(); });
 motion.addEventListener?.('change', () => { if (motion.matches && autoplay) stopAutoplay(); updateSequence(); schedule(); });
-const controller = new AbortController(); const timeout = setTimeout(() => controller.abort(), 15000);
-Promise.all([fetch('assets/data/8znl-ab.pdb', { signal: controller.signal }).then(r => { if (!r.ok) throw Error('PDB unavailable'); return r.text(); }), import('./design/geometry.mjs').catch(() => null)])
-    .then(([pdb, module]) => {
-        geometryModule = module;
-        const parsed = parsePDB(pdb);
-        raw = parsed.binder; targetRaw = parsed.target; real = true;
-        stage.dataset.secondaryCount = String(raw.filter(p => p.ss !== 'loop').length);
-        stage.dataset.designSource = '8ZNL';
-        by('designDataStatus').textContent = '参照：PDB 8ZNL（実験構造）';
-        if (!autoplay && step === 0 && local < .02) step0IntroStart = null;
-        rebuild(); schedule();
-    })
-    .catch(() => {
-        stage.dataset.designSource = 'schematic';
-        by('designDataStatus').textContent = '参照構造なし・模式図を表示';
-        updateGraphStudy(); schedule();
-    })
-    .finally(() => clearTimeout(timeout));
-import('https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js').then(T => { try { gl = initGL(T); schedule(); } catch { webgl.replaceChildren(); } }).catch(() => { });
+// Attach controls immediately. Delay the large dependencies, including on small screens.
+whenApproaching(journey, () => sceneFromHash() >= 0, () => {
+    const controller = new AbortController(); const timeout = setTimeout(() => controller.abort(), 15000);
+    Promise.all([fetch('assets/data/8znl-ab.pdb', { signal: controller.signal }).then(r => { if (!r.ok) throw Error('PDB unavailable'); return r.text(); }), import('./design/geometry.mjs').catch(() => null)])
+        .then(([pdb, module]) => {
+            geometryModule = module;
+            const parsed = parsePDB(pdb);
+            raw = parsed.binder; targetRaw = parsed.target; real = true;
+            stage.dataset.secondaryCount = String(raw.filter(p => p.ss !== 'loop').length);
+            stage.dataset.designSource = '8ZNL';
+            by('designDataStatus').textContent = '参照：PDB 8ZNL（実験構造）';
+            if (!autoplay && step === 0 && local < .02) step0IntroStart = null;
+            rebuild(); schedule();
+        })
+        .catch(() => {
+            stage.dataset.designSource = 'schematic';
+            by('designDataStatus').textContent = '参照構造なし・模式図を表示';
+            updateGraphStudy(); schedule();
+        })
+        .finally(() => clearTimeout(timeout));
+    import('https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js').then(T => { try { gl = initGL(T); schedule(); } catch { webgl.replaceChildren(); } }).catch(() => { });
+});

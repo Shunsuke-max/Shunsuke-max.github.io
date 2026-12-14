@@ -4,14 +4,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Shunsuke Asaiの研究・開発ポートフォリオ。タンパク質設計、動画の物体分離、英語の発音練習アプリなどを通じて、AIをどう使い、結果をどう確かめたかを紹介します。">
+<meta name="description" content="Shunsuke Asaiの研究・開発ポートフォリオ。FoldLensによる構造予測の比較、タンパク質設計、動画の物体分離、BioEmu-2の構造検査を紹介します。">
 <title>Morphē | Shunsuke Asai の研究・開発ポートフォリオ</title>
 <link rel="icon" href="assets/morphe-favicon.png" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="assets/morphe-favicon.png">
 <meta name="theme-color" content="#070c12">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Morphē | Shunsuke Asai の研究・開発ポートフォリオ">
-<meta property="og:description" content="Shunsuke Asaiの研究・開発ポートフォリオ。タンパク質設計、動画の物体分離、英語の発音練習アプリなどを通じて、AIをどう使い、結果をどう確かめたかを紹介します。">
+<meta property="og:description" content="Shunsuke Asaiの研究・開発ポートフォリオ。FoldLensによる構造予測の比較、タンパク質設計、動画の物体分離、BioEmu-2の構造検査を紹介します。">
 <meta property="og:url" content="https://shunsuke-max.github.io/">
 <meta property="og:image" content="https://shunsuke-max.github.io/assets/8znl.webp">
 <meta property="og:image:alt" content="PD-L1とバインダーの実験構造（PDB 8ZNL）">
@@ -38,7 +38,8 @@
     <a href="#works">作品</a>
     <a href="#designJourney">3D展示</a>
     <a href="#about">自己紹介</a>
-    <a href="https://github.com/Shunsuke-max">GitHub ↗</a>
+    <a class="header-github" href="https://github.com/Shunsuke-max">GitHub ↗</a>
+    <a href="en/" lang="en" hreflang="en" aria-label="English summary">EN</a>
   </nav>
 </header>
 <main id="main">
@@ -85,7 +86,7 @@
             <div class="exhibit-index">01 / STRUCTURAL AI</div>
             <h3 class="jp" id="title-foldlens">FoldLens</h3>
             <p class="case-lead">5つの予測が似ていれば、分子の接触面まで信頼できるか。</p>
-            <p>AlphaFold 3の予測をブラウザで比較するツールを開発しました。座標の重複を除いてから構造を重ね、分子の配置と接触のばらつきを調べます。</p>
+            <p>AlphaFold 3の予測をブラウザで比較するツールを開発しました。座標の重複を確認してから構造を重ね、分子の配置と接触のばらつきを調べます。</p>
             <table class="comparison">
               <caption>予測間の全体RMSDの中央値 · 各系5予測</caption>
               <tbody>
@@ -115,9 +116,9 @@
               </div>
               <div class="image-area">
                 <a id="foldImageLink"
-                  href="https://raw.githubusercontent.com/Shunsuke-max/foldlens-portfolio/main/assets/real-af3-case1-workspace.png">
+                  href="https://raw.githubusercontent.com/Shunsuke-max/foldlens-portfolio/13cf73812526f6d3e13dcbf8647dbbb9ecdb18a4/assets/real-af3-case1-workspace.png">
                   <img id="foldImage" class="exhibit-image"
-                    src="https://raw.githubusercontent.com/Shunsuke-max/foldlens-portfolio/main/assets/real-af3-case1-workspace.png"
+                    src="https://raw.githubusercontent.com/Shunsuke-max/foldlens-portfolio/13cf73812526f6d3e13dcbf8647dbbb9ecdb18a4/assets/real-af3-case1-workspace.png"
                     alt="FoldLensで3D構造と予測誤差の分布を並べた画面" loading="lazy" decoding="async">
                 </a>
                 <p class="image-unavailable" hidden>画像を読み込めませんでした。公開デモをご覧ください。</p>
@@ -156,7 +157,7 @@
               <div class="visual-toolbar"><span><i class="live-mark"></i>コンペでの設計と検証</span><span>模式図</span>
               </div>
               <div class="pipeline">
-                <div class="pipeline-track" aria-label="設計の工程">
+                <div class="pipeline-track" role="group" aria-label="設計の工程">
                   <button class="pipeline-step" data-phase-button="0" type="button"
                     aria-pressed="true">条件設定</button>
                   <button class="pipeline-step" data-phase-button="1" type="button"
@@ -410,7 +411,7 @@
             <p class="case-lead">標準検査を通った構造を、原子間の距離でもう一度調べる。</p>
             <p>BioEmu-2が生成したVAMP721とPICALM1aの複合体を独自に検査しました。2本の鎖の間で、水素を除く原子（重原子）同士の距離をSciPyで計算しました。</p>
             <p>重原子間の距離が2.2 Å未満なら、衝突があると判定しました。該当した2件の最短距離は、それぞれ2.02 Åと1.62 Åでした。</p>
-            <div class="exhibit-metrics" aria-label="構造の検査結果">
+            <div class="exhibit-metrics" role="group" aria-label="構造の検査結果">
               <div class="exhibit-metric"><strong>8 / 8</strong><span>標準検査を通過</span></div>
               <div class="exhibit-metric"><strong>2,411.3<small> Å²</small></strong><span>平均埋没表面積（片側）</span></div>
               <div class="exhibit-metric"><strong>2 / 8</strong><span>追加検査で衝突</span></div>
@@ -430,7 +431,7 @@
                   + Ruff CI</span></div>
               <div class="data-chart">
                 <div class="chart-title"><span>鎖間のCα接触数（8 Å未満）</span></div>
-                <div class="frame-bars" aria-label="構造候補ごとの接触ペア数。各棒を選択できます。">
+                <div class="frame-bars" role="group" aria-label="構造候補ごとの接触ペア数。各棒を選択できます。">
                   <button type="button" class="frame-bar" data-frame="0" aria-pressed="true"
                     aria-label="構造 1、接触数 84"><span>84</span><span class="bar"
                       style="--bar:64%"></span><span>1</span></button>
@@ -460,9 +461,9 @@
               </div>
               <div class="figure-card image-area">
                 <a
-                  href="https://raw.githubusercontent.com/Shunsuke-max/vamp721-structural-ensemble/main/assets/interface_contact_map.png">
+                  href="https://raw.githubusercontent.com/Shunsuke-max/vamp721-structural-ensemble/7d3eaae4d82397447d7932f619d0e02bfa501f93/assets/interface_contact_map.png">
                   <img class="exhibit-image ensemble-figure"
-                    src="https://raw.githubusercontent.com/Shunsuke-max/vamp721-structural-ensemble/main/assets/interface_contact_map.png"
+                    src="https://raw.githubusercontent.com/Shunsuke-max/vamp721-structural-ensemble/7d3eaae4d82397447d7932f619d0e02bfa501f93/assets/interface_contact_map.png"
                     alt="2本の鎖の各残基が8件の構造のうち何件で接触したかを示す図" loading="lazy" decoding="async">
                 </a>
                 <p class="image-unavailable" hidden>接触頻度マップは解析リポジトリでも確認できます。</p>
@@ -518,7 +519,7 @@
             <h3 class="jp" id="title-part5">Part5 Pro</h3>
             <p class="case-lead">模試で間違えた問題を、自動で復習リストに加える。</p>
             <p>TOEIC Part 5の対策アプリをSwiftUIで開発し、App Storeで公開しました。開発版では、演習・模試・タイムアタックで間違えた問題を復習に登録し、登録済みの問題は解答履歴に応じて次の出題までの間隔を更新します（SM-2方式）。</p>
-            <p>開発版の教材<strong>3,966問（59ファイル）</strong>を検査した結果、問題IDの重複や、正解番号が選択肢の範囲を外れる誤りは見つかりませんでした。</p>
+            <p>2026年11月19日に開発版の教材<strong>3,966問（59ファイル）</strong>を検査した結果、問題IDの重複や、正解番号が選択肢の範囲を外れる誤りは見つかりませんでした。</p>
             <details class="case-note">
               <summary>自動テストの範囲と教材の見直し</summary>
               <p>問題IDと正解番号に加え、選択肢の数と重複、解説の有無、整序問題と完成文の対応も検査しました。アプリには、同じ学習結果が二重に記録されないことを確かめる回帰テストを追加しました。</p>
@@ -541,7 +542,7 @@
                 <div class="phone-shell">
                   <div class="image-area">
                     <img id="partImage" class="exhibit-image"
-                      src="https://raw.githubusercontent.com/Shunsuke-max/part5-pro-portfolio/main/assets/home.jpg"
+                      src="https://raw.githubusercontent.com/Shunsuke-max/part5-pro-portfolio/eb615a38262dd8bb2e2ebf188849895f87cc43eb/assets/home.jpg"
                       alt="Part5 Proのホーム画面" loading="lazy" decoding="async">
                     <p class="image-unavailable" hidden>画像を読み込めませんでした。</p>
                   </div>
@@ -583,7 +584,7 @@
               <a class="exhibit-link" id="graphExample" data-graph-example href="#designGeometry">8番目と46番目を3Dで比べる ↓</a>
               <a class="secondary-link" href="#designJourney">最初から見る ↓</a>
             </div>
-            <div class="exhibit-secondary-links"><a class="secondary-link" href="https://github.com/Shunsuke-max/Shunsuke-max.github.io">可視化の実装 ↗</a></div>
+            <div class="exhibit-secondary-links"><a class="secondary-link" href="https://github.com/Shunsuke-max/Shunsuke-max.github.io">可視化の実装 ↗</a><a class="secondary-link" href="exhibition/">全5場面のガイド →</a></div>
           </div>
           <div class="study-notes" role="group" aria-label="3D展示の検証範囲">
             <div><strong>実装と検証</strong><p>Three.jsで描いた立体構造と、Canvasで描いた距離行列を連動させました。座標を公開データ（PDB 8ZNL）と照合し、Cα原子間の距離や残基の並び順を自動テストで確認しています。</p></div>
@@ -665,7 +666,7 @@
     <div id="designGraphLabels" class="design-graph-labels" aria-hidden="true" hidden><i id="designGraphFocusRing" class="design-graph-ring"></i><i id="designGraphFocusLeader" class="design-graph-leader"></i><i id="designGraphPairLeader" class="design-graph-leader"></i><span id="designGraphFocusLabel">ARG 08</span><span id="designGraphPairLabel">VAL 46</span></div>
     <aside id="designGraphPanel" class="design-graph-panel" aria-label="立体構造の中で近い残基" hidden>
       <div class="design-graph-eyebrow"><span>選んだ2点の比較</span></div>
-      <div id="designGraphMetrics">
+      <div id="designGraphMetrics" aria-live="polite" aria-atomic="true">
         <div class="design-graph-pair" id="designGraphPairTitle">Arg8 — Val46</div>
         <div class="design-graph-metrics"><div><small>Cα間距離</small><strong id="designGraphDistance">—</strong></div><div><small>配列番号の差</small><strong id="designGraphSeparation">—</strong></div></div>
       </div>
@@ -696,11 +697,11 @@
         <button id="designGraphMatrixClose" type="button" aria-label="行列パネルを閉じる">閉じる ×</button>
       </div>
       <div class="design-matrix-switch" role="group" aria-label="行列の表示切替"><button type="button" data-matrix-mode="adj" aria-pressed="true">近接行列</button><button type="button" data-matrix-mode="dist" aria-pressed="false">距離行列</button></div>
-      <div id="designMatrixViewport"><canvas id="designMatrixCanvas" width="320" height="320" tabindex="0" aria-label="残基間行列。矢印キーで残基ペアを選択"></canvas></div>
+      <div id="designMatrixViewport"><canvas id="designMatrixCanvas" aria-describedby="designMatrixLegend designMatrixReadout" width="320" height="320" tabindex="0" aria-label="残基間行列。矢印キーで残基ペアを選択"></canvas></div>
       <p id="designMatrixLegend">近い残基：1（青緑・金）／ その他：0（暗色）／ 同じ残基：灰色</p>
       <div id="designMatrixReadout" role="status"></div>
       <div class="design-graph-eyebrow"><span>バインダーの配列（鎖A）</span><span>1–58</span></div>
-      <div id="designGraphSequence" class="design-graph-sequence" aria-label="バインダー配列から注目残基を選択"></div>
+      <div id="designGraphSequence" class="design-graph-sequence" role="group" aria-label="バインダー配列から注目残基を選択"></div>
       <p class="design-matrix-help">行列のマスを選ぶか、矢印キーで移動すると模型も変わります。金色は近くの残基、白枠は比較中のペアです。</p>
     </dialog>
     <dialog id="designGraphDetail" class="design-graph-detail" aria-labelledby="designGraphDetailTitle">
@@ -714,7 +715,7 @@
       <p id="designSequenceHint">左右にスクロールして、見たい位置を選べます。</p>
       <div class="design-choice">
         <label class="design-residue-picker">残基 <select id="designSequenceSelect" aria-label="配列上で選ぶ位置" disabled></select></label><span id="designSequenceFocus">側鎖の例（模式図）</span>
-        <div class="design-choice-options" aria-label="アミノ酸の選択例">
+        <div class="design-choice-options" role="group" aria-label="アミノ酸の選択例">
           <button type="button" data-aa-choice="A" aria-pressed="true">A</button>
           <button type="button" data-aa-choice="V" aria-pressed="false">V</button>
           <button type="button" data-aa-choice="S" aria-pressed="false">S</button>
@@ -731,14 +732,14 @@
       </div>
     </div>
     <div id="designEvaluate" class="design-evaluate" hidden>
-      <div class="design-eval-key" aria-label="色の意味">
+      <div class="design-eval-key" role="group" aria-label="色の意味">
         <span><i class="design-dot"></i> 元の形</span>
         <span><i class="design-dot amber"></i> 比較例</span>
         <span><i class="design-dot target"></i> PD-L1</span>
         <span><i class="design-dot coral design-deviation-dot"></i> ずれ</span>
       </div>
       <div class="design-eval-summary" id="designEvalSummary" aria-live="polite">ずれが小さい例です。2つの形はほぼ重なります。</div>
-      <div class="design-compare-options" aria-label="模式的な構造比較の切替">
+      <div class="design-compare-options" role="group" aria-label="模式的な構造比較の切替">
         <button type="button" data-compare="close" aria-pressed="true">ずれが小さい例</button>
         <button type="button" data-compare="different" aria-pressed="false">ずれが大きい例</button>
       </div>

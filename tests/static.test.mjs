@@ -77,3 +77,24 @@ test('case studies preserve the measurement context and do not conflate agreemen
   assert.doesNotMatch(html, /接触位置が一致しました/);
   for (const name of ['EGFR', 'TfR1', 'KRAS G12D pMHC', 'FG-ARI', 'mBO', '推論時の補正', '研究構想の段階']) assert.ok(html.includes(name));
 });
+
+test('all article paths, fragment return links, published images and sitemap entries resolve', () => {
+  const routes = ['', 'studies/foldlens/', 'studies/ensemble/', 'en/', 'exhibition/'];
+  const origin = 'https://shunsuke-max.github.io/';
+  const sitemap = readFileSync('sitemap.xml','utf8');
+  for (const route of routes) {
+    const page = readFileSync(route+'index.html','utf8');
+    assert.ok(sitemap.includes('<loc>'+origin+route+'</loc>'));
+    assert.ok(page.includes('<link rel="canonical" href="'+origin+route+'">'));
+    for (const [,value] of page.matchAll(/\b(?:href|src)="([^"]+)"/g)) {
+      const url = new URL(value, origin+route);
+      if (url.origin+'/' !== origin || value.startsWith('https:')) continue;
+      const file = url.pathname.slice(1) + (url.pathname.endsWith('/')?'index.html':'');
+      assert.ok(existsSync(file), file);
+      if (url.hash) assert.ok(readFileSync(file,'utf8').includes('id="'+url.hash.slice(1)+'"'),value);
+    }
+  }
+  const gallery=readFileSync('assets/js/exhibition.js','utf8');
+  assert.equal(new Set((html+gallery).match(/https:\/\/raw\.githubusercontent\.com\/Shunsuke-max\/[\w-]+\/[a-f0-9]{40}\/assets\/[\w.-]+/g)).size,9);
+  assert.doesNotMatch(html+gallery, /raw\.githubusercontent\.com\/[^"]+\/main\//);
+});

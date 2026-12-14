@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shunsuke Asai | Shunsuke Asai · Morphē</title>
+<meta name="description" content="I study pharmacy and build software to examine how well model predictions hold up. My work spans protein structure analysis, computer vision and language learning. These summaries link to the full Japanese portfolio and public code.">
+<link rel="canonical" href="https://shunsuke-max.github.io/en/">
+<meta property="og:title" content="Shunsuke Asai | Morphē">
+<meta property="og:description" content="I study pharmacy and build software to examine how well model predictions hold up. My work spans protein structure analysis, computer vision and language learning. These summaries link to the full Japanese portfolio and public code.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://shunsuke-max.github.io/en/">
+<meta property="og:image" content="https://shunsuke-max.github.io/assets/8znl.webp">
+<link rel="icon" href="../assets/morphe-favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif&amp;display=swap">
+<link rel="stylesheet" href="../assets/css/base.css">
+<link rel="stylesheet" href="../assets/css/study.css">
+</head>
+<body>
+<header><a class="wordmark" href="../">Morphē</a><a href="../#works" lang="ja">← 日本語</a></header>
+<main>
+  <p class="label" lang="en">Morphē / Portfolio</p>
+  <h1>Shunsuke Asai</h1>
+  <p class="intro">I study pharmacy and build software to examine how well model predictions hold up. My work spans protein structure analysis, computer vision and language learning. These summaries link to the full Japanese portfolio and public code.</p>
+<section>
+    <h2>Selected work</h2>
+    <h3><a href="../studies/foldlens/">FoldLens</a> · Structural analysis</h3>
+    <p>I built a tool for comparing AlphaFold 3 predictions. In one five-model example, the median global RMSD was 0.60 Å, yet the median interface PAE was 11.0 Å. The first describes agreement across predictions. The second reflects the model’s uncertainty. Neither measures binding affinity.</p>
+    <p><a href="https://github.com/Shunsuke-max/foldlens-core">Analysis code and tests ↗</a> · <a href="https://shunsuke-max.github.io/foldlens-portfolio/">Demo with replayed assistant responses ↗</a></p>
+    <h3><a href="../#work-design">Protein design</a> · Inference</h3>
+    <p>I connected three pretrained models in Python and compared proposed structures with predictions from the designed sequences. Some TfR1 candidates changed orientation or contact sites. Binding has not been verified experimentally.</p>
+    <h3><a href="../#work-world">Object-centric video analysis</a> · Training and evaluation</h3>
+    <p>In a course exercise I trained an additional attention module with a frozen feature extractor and compared it with inference-time mask refinement. I selected the latter using FG-ARI and mean best overlap. The same videos informed selection and evaluation, so generalization remains untested.</p>
+    <h3><a href="../studies/ensemble/">BioEmu-2</a> · Quality control</h3>
+    <p>All eight sampled complexes passed the standard check. My additional check flagged two with interchain heavy-atom distances below 2.2 Å. This small sample illustrates the value of a second check. It cannot establish a population rate.</p>
+  </section>
+  <section>
+    <h2>Software and teaching</h2>
+    <p>I developed <a href="../#work-speech">browser-based phoneme comparison</a> and published <a href="../#work-part5">an iOS practice app</a>. I also support learners as a <a href="../#work-gci">GCI World teaching assistant</a>.</p>
+    <p><a href="../exhibition/">Explore Morphē in 3D</a> using an experimental reference structure. The visualization runs no AI inference.</p>
+  </section>
+</main>
+<footer><a href="../#about" lang="ja">← ポートフォリオに戻る</a><a href="https://github.com/Shunsuke-max">Shunsuke Asai ↗</a></footer>
+</body>
+</html>

@@ -26,3 +26,4 @@ tbody tr:nth-child(odd) td { font-size: 1.12em; color: var(--gold); }
 .flow li { padding: 14px 0 14px 10px; border-top: 1px solid var(--line); }
 .flow b { display: block; color: var(--text); }
 .flow li::marker { color: var(--accent); }
+figure img { display: block; width: min(100%, 490px); height: auto; margin: 0 auto 20px; }
