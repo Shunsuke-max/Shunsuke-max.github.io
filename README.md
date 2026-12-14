@@ -14,6 +14,7 @@ python3 -m http.server 4173
 ```
 
 - [改善計画・設計判断](docs/PORTFOLIO-PLAN.md) · [監査130項目](docs/AUDIT-130.md) · [検証結果と残課題](docs/VERIFICATION.md)
+- [Morphēの視覚設計・3案の比較と検証](docs/ART-DIRECTION.md)
 - [開発・構成ガイド](docs/DEVELOPMENT.md)
 - [科学的なデータと計算](docs/GEOMETRY.md)
 

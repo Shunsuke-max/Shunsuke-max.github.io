@@ -1,5 +1,7 @@
 # Morphē — 開発ガイド
 
+[画面設計、図の区別、検証手順](ART-DIRECTION.md)も参照してください。
+
 ## 構成
 
 ```text
@@ -19,6 +21,8 @@ assets/
     portfolio.css             目次・プロフィール・事例
     study.css                 詳細記事・英語要約・展示ガイド
   js/
+    plate.mjs                 導入図の切替・PDBから距離行列を描画
+    pleat.mjs                 抽象図専用の周期曲面と投影
     design.js                 状態・操作・描画の統合エントリ
     design/
       copy.mjs                章の文言・凡例・数式説明
