@@ -96,20 +96,33 @@ html { scroll-behavior: auto; }
   .plate-caption { text-align: center; max-width: 100%; }
 }
 @media (max-width: 800px) {
+  .profile {
     grid-template-columns: 1fr;
     gap: 22px;
     padding-block: 33px 16px;
     background: radial-gradient(ellipse 86% 40% at 42% 67%, #dcf4ebbb, transparent),
                 radial-gradient(ellipse 54% 32% at 80% 74%, #deedfbaa, transparent);
   }
+  .profile-copy { padding: 0; }
+  .profile h1 { font-size: clamp(1.96rem, 8.7vw, 2.65rem); margin: .41em 0 .51em; line-height: 1.35; }
+  .profile p { max-width: 34em; font-size: .91rem; line-height: 1.85; }
+  .profile .byline { font-size: .76rem; gap: 12px; }
   .byline span { font-size: .98rem; }
+  .profile-actions { margin-top: 16px; gap: 21px; }
+  .profile-actions a { font-size: .82rem; gap: 13px; }
   .plate { width: 100%; max-width: 490px; justify-self: center; }
   .plate figcaption { font-size: .75rem; min-height: 87px; margin-top: 0; }
 }
 @media (max-width: 375px) {
+  .profile { padding-top: 24px; gap: 12px; }
+  .profile-actions { gap: 16px; }
+  .profile-actions a { font-size: .77rem; gap: 10px; }
 }
 @media (prefers-reduced-motion: no-preference) {
+  .profile-actions span, .work-list strong { transition: transform .22s ease; }
+  .profile-actions a:hover span { transform: translateY(3px); }
   .work-list a:hover strong { transform: translateX(4px); }
+  .structure > :not([hidden]) { animation: resolve .38s ease both; }
   @keyframes resolve { from { opacity: .32; } }
 }
 
@@ -134,7 +147,7 @@ html { scroll-behavior: auto; }
   line-height: 1.5;
 }
 .work-list span { color: var(--accent); font: 500 .74rem var(--font-mono); }
-.work-list strong { font-size: 1.035rem; font-weight: 400; }
+.work-list strong { font-size: 1.07rem; font-weight: 400; }
 .work-list small, .work-list em { font-size: .81rem; color: var(--muted); }
 .work-list em { grid-column: 2 / -1; font-style: normal; }
 .selected strong { font-size: clamp(1.08rem, 1.72vw, 1.5rem); letter-spacing: -.023em; }
@@ -185,7 +198,7 @@ html { scroll-behavior: auto; }
   text-wrap: pretty;
 }
 .exhibit-copy strong, .study-notes strong, .proposal li strong { color: var(--text-strong); }
-.exhibit-copy p.case-lead { color: var(--text-strong); font-weight: 400; font-size: clamp(1.12rem, 1.4vw, 1.32rem); line-height: 1.75; text-wrap: balance; }
+.exhibit-copy p.case-lead { color: var(--text-strong); font-weight: 400; font-size: clamp(1.12rem, 1.4vw, 1.32rem); line-height: 1.75; text-wrap: pretty; }
 .exhibit-copy .method-line {
   color: var(--accent);
   font: 500 clamp(.8rem, 1.2vw, .93rem)/1.8 var(--font-mono);
@@ -262,7 +275,6 @@ html { scroll-behavior: auto; }
 #foldImageLink:has(img[hidden]) { display: none; }
 .phone-shell .image-area { aspect-ratio: 9 / 19.5; }
 .ensemble-figure { height: clamp(135px, 27vw, 232px); }
-.exhibition .exhibit-visual::before { inset-inline: 0; }
 #work-design .exhibit-visual { transform: none; }
 @media (max-width: 1160px) {
   .further a { grid-template-columns: auto 1fr; padding-block: 10px; }
@@ -273,7 +285,7 @@ html { scroll-behavior: auto; }
   .work-list, #about { grid-template-columns: 1fr; gap: 26px; }
   .work-list a { gap: 3px 10px; }
   .work-list strong { font-size: 1rem; }
-  .work-list small { font-size: .74rem; }
+  .work-list small { font-size: .77rem; }
   .further a { grid-template-columns: auto 1fr auto; padding-block: 14px; }
   .further small { grid-column: auto; }
   .exhibit-copy h3.jp { font-size: clamp(1.55rem, 7vw, 2rem); }
@@ -281,15 +293,16 @@ html { scroll-behavior: auto; }
   .exhibit { padding: 60px 0 44px; }
   .exhibit.reverse .study-notes { grid-column: auto; grid-row: auto; }
   .exhibit-copy p { max-width: none; }
+  .exhibit-copy p.case-lead { text-wrap: balance; }
+  .exhibit-copy p.case-lead:has(wbr) { word-break: keep-all; overflow-wrap: anywhere; }
   .exhibit-index { letter-spacing: .1em; }
   .exhibition-intro { padding: 26px 0 12px; }
   .exhibition-intro h2 { font-size: 1.35rem; margin-bottom: 12px; }
   .exhibit-tabs button, .pipeline-step { min-height: 42px; }
   .proposal { padding-top: 26px; gap: 16px; }
   .visual-caption, .figure-card-label { overflow-wrap: anywhere; }
-  .figure-card-label { flex-wrap: wrap; }
   .exhibit-metric strong { font-size: clamp(.83rem, 4vw, 1.12rem); }
-  .exhibit-metric { padding-inline: 6px; }
+  .exhibit-metric { padding-inline: 0; }
   .exhibit-secondary-links { gap: 12px; }
 }
 

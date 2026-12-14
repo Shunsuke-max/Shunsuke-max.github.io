@@ -44,7 +44,7 @@
     <div class="profile-copy">
       <p class="byline"><span lang="en">Shunsuke Asai</span>研究・開発</p>
       <h1 id="profile-name">AIの予測を、<br>どう確かめるか。</h1>
-      <p>薬学を学びながら、タンパク質の構造予測を比較するツールを開発しています。動画解析では、追加学習と推論時の補正が物体の分離にどう影響するかを調べました。</p>
+      <p>薬学を学びながら、タンパク質の構造予測を比較するツールを開発しています。動画解析では、追加学習と推論時の補正で、物体をどこまで分けられるかを調べました。</p>
       <div class="profile-actions">
         <a href="#works">代表作品を見る <span aria-hidden="true">↓</span></a>
         <a href="#work-foldlens">FoldLensの解析例 <span aria-hidden="true">↓</span></a>
@@ -363,7 +363,7 @@
                   <span id="phaseText">文献と公開されている立体構造を調べ、標的のどこにバインダーを結合させたいかを決めました。</span>
                 </div>
               </div>
-              <div class="visual-caption design-bridge">
+              <div class="visual-caption phase-links">
                 <a id="phaseScene" href="#designJourney">3Dで形の変化を見る ↓</a>
                 <span><a href="#designGeometry" data-graph-example>8番目と46番目の距離を3Dで見る ↓</a></span>
               </div>
@@ -390,7 +390,7 @@
           <div class="exhibit-copy">
             <div class="exhibit-index">03 / OBJECT-CENTRIC LEARNING</div>
             <h3 class="jp" id="title-world">世界モデルと物体分離</h3>
-            <p class="case-lead">重なり合う物体を、別々の領域として捉えられるか。</p>
+            <p class="case-lead">重なり合う物体を、<wbr>別々の領域として捉えられるか。</p>
             <p>世界モデル講座の演習で、STEVEを使って動画を物体ごとの領域に分けました。前景の分け方を維持できる設定の中から、物体の輪郭によりよく合う推論時の補正を選びました。</p>
             <p class="method-line">PyTorch · Slot Attention · AdamW</p>
             <figure class="steps">
@@ -416,7 +416,7 @@
           <div class="exhibit-copy">
             <div class="exhibit-index">04 / STRUCTURE QUALITY</div>
             <h3 class="jp" id="title-ensemble">BioEmu-2の構造検査</h3>
-            <p class="case-lead">標準検査を通った構造を、原子間の距離でもう一度調べる。</p>
+            <p class="case-lead">標準検査を通った構造に、<wbr>原子同士の衝突は残っているか。</p>
             <p>BioEmu-2が生成したVAMP721とPICALM1aの複合体を独自に検査しました。2本の鎖の間で、水素を除く原子（重原子）同士の距離をSciPyで計算しました。</p>
             <p>重原子間の距離が2.2 Å未満なら、衝突があると判定しました。該当した2件の最短距離は、それぞれ2.02 Åと1.62 Åでした。</p>
             <div class="exhibit-metrics" role="group" aria-label="構造の検査結果">
@@ -442,28 +442,28 @@
                 <div class="frame-bars" role="group" aria-label="構造候補ごとの接触ペア数。各棒を選択できます。">
                   <button type="button" class="frame-bar" data-frame="0" aria-pressed="true"
                     aria-label="構造 1、接触数 84"><span>84</span><span class="bar"
-                      style="--bar:64%"></span><span>1</span></button>
+                      style="--contacts:84"></span><span>1</span></button>
                   <button type="button" class="frame-bar" data-frame="1" aria-pressed="false"
                     aria-label="構造 2、接触数 104"><span>104</span><span class="bar"
-                      style="--bar:79%"></span><span>2</span></button>
+                      style="--contacts:104"></span><span>2</span></button>
                   <button type="button" class="frame-bar" data-frame="2" aria-pressed="false"
                     aria-label="構造 3、接触数 103"><span>103</span><span class="bar"
-                      style="--bar:78%"></span><span>3</span></button>
+                      style="--contacts:103"></span><span>3</span></button>
                   <button type="button" class="frame-bar" data-frame="3" aria-pressed="false"
                     aria-label="構造 4、接触数 92"><span>92</span><span class="bar"
-                      style="--bar:70%"></span><span>4</span></button>
+                      style="--contacts:92"></span><span>4</span></button>
                   <button type="button" class="frame-bar" data-frame="4" aria-pressed="false"
                     aria-label="構造 5、接触数 81"><span>81</span><span class="bar"
-                      style="--bar:61%"></span><span>5</span></button>
+                      style="--contacts:81"></span><span>5</span></button>
                   <button type="button" class="frame-bar" data-frame="5" aria-pressed="false"
                     aria-label="構造 6、接触数 110"><span>110</span><span class="bar"
-                      style="--bar:84%"></span><span>6</span></button>
+                      style="--contacts:110"></span><span>6</span></button>
                   <button type="button" class="frame-bar" data-frame="6" aria-pressed="false"
                     aria-label="構造 7、接触数 81"><span>81</span><span class="bar"
-                      style="--bar:61%"></span><span>7</span></button>
+                      style="--contacts:81"></span><span>7</span></button>
                   <button type="button" class="frame-bar" data-frame="7" aria-pressed="false"
                     aria-label="構造 8、接触数 80"><span>80</span><span class="bar"
-                      style="--bar:60%"></span><span>8</span></button>
+                      style="--contacts:80"></span><span>8</span></button>
                 </div>
                 <div class="ensemble-selection" aria-live="polite"><span id="ensembleFrame">構造 1 / 8（衝突あり、最短距離 2.02 Å）</span><strong id="ensembleContacts">84 ペア</strong></div>
               </div>

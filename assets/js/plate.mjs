@@ -3,13 +3,14 @@ import { weave } from './pleat.mjs';
 const plate = document.querySelector('.plate');
 const pleat = plate.querySelector('#pleat');
 const matrix = plate.querySelector('#distances');
+const link = plate.querySelector('.structure');
 const image = plate.querySelector('img');
 const controls = plate.querySelector('.plate-views');
 const caption = plate.querySelector('.plate-caption');
 const motion = matchMedia('(prefers-reduced-motion: no-preference) and (min-width: 801px)');
 const captions = {
   structure: image.alt,
-  pleat: '曲線を重ねて描いた、形の変化のイメージ。',
+  pleat: '一本の曲線から、ねじれた面へ。',
   distances: 'PDB 8ZNLの座標を読み込んでいます。'
 };
 
@@ -65,6 +66,12 @@ let view;
 let distances;
 async function select(next) {
   view = next;
+  const graph = next === 'distances';
+  link.href = graph ? '#designGeometry' : '#designJourney';
+  link.toggleAttribute('data-graph-example', graph);
+  link.setAttribute('aria-label', graph
+    ? '8番目と46番目の距離を3Dで見る'
+    : 'PD-L1とバインダーの実験構造を使ったMorphēの3D展示へ');
   for (const button of controls.querySelectorAll('button')) {
     button.setAttribute('aria-pressed', String(button.dataset.view === view));
   }
@@ -100,7 +107,7 @@ function render() {
     pleat.height = Math.round(width * .77);
   }
   weave(pleat, angle, box.width < 480 ? 24 : 36);
-  pleat.dataset.ready = "true";
+  pleat.dataset.ready = 'true';
 }
 
 function requestRender() {

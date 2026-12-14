@@ -159,6 +159,8 @@
 }
 
 .visual-caption a { color: var(--accent); }
+.phase-links { display: flex; flex-wrap: wrap; gap: 5px 22px; }
+.phase-links a { display: inline-block; padding-block: 5px; }
 .image-unavailable { padding: 24px; color: var(--text); font-size: 0.8125rem; }
 
 /* Measured values share a baseline and a single rule. */
@@ -194,7 +196,7 @@
 }
 
 .exhibit-metric span {
-  font-size: 0.68rem;
+  font-size: .74rem;
   line-height: 1.35;
   color: var(--muted);
 }
@@ -219,44 +221,34 @@
 }
 
 .frame-bars {
-  height: 168px;
+  /* One CSS pixel per contact. The labels have their own fixed space. */
   display: grid;
   grid-template-columns: repeat(8, minmax(0, 1fr));
-  gap: 6px;
+  gap: 4px;
   align-items: end;
   border-bottom: 1px solid var(--line-strong);
-  padding: 8px 4px 0;
-  background:
-    repeating-linear-gradient(
-      to top,
-      transparent 0 41px,
-      color-mix(in oklab, #94b4be 11%, transparent) 41px 42px
-    );
+  padding-top: 8px;
 }
-
 .frame-bar {
-  position: relative;
-  height: 100%;
   display: flex;
   flex-direction: column;
-  justify-content: flex-end;
   align-items: center;
-  gap: 5px;
-  padding: 0 0 6px;
+  justify-content: flex-end;
+  min-height: 158px;
+  gap: 6px;
+  padding: 0 0 7px;
   border: 0;
   background: transparent;
   color: var(--muted);
-  font-family: var(--font-mono);
-  font-size: 0.66rem;
+  font: .75rem/1.3 var(--font-body);
   min-width: 0;
-  cursor: pointer;
 }
-
 .frame-bar .bar {
   display: block;
-  width: min(32px, 78%);
-  height: var(--bar);
-  background: #59989a;
+  width: min(33px, 78%);
+  flex: 0 0 auto;
+  height: calc(var(--contacts) * 1px);
+  background: #478a8e;
 }
 .frame-bar:hover .bar { background: #266c77; }
 .frame-bar[aria-pressed="true"] .bar { background: #1b537e; }
@@ -305,7 +297,9 @@
   display: flex;
   justify-content: space-between;
   font-family: var(--font-mono);
-  font-size: 0.64rem;
+  font-size: .72rem;
+  gap: 4px 12px;
+  flex-wrap: wrap;
   color: #475569;
 }
 

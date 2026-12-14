@@ -54,12 +54,18 @@ jobs:
              if(id==='distances') await p.waitForFunction(()=>document.querySelector('.plate-caption').textContent.includes('5.66'),null,{timeout:5000});
              await snap(id);
            }
-           for(const id of ['works','work-foldlens','work-design','work-world','work-ensemble','work-speech','work-part5','work-gci','work-morphe','work-molecules','about']){
+           for(const id of ['works','work-design','work-world','work-ensemble','about']){
              await p.evaluate(id=>document.getElementById(id).scrollIntoView(),id);
              await p.waitForTimeout(300);
-             if(width===1440||!['work-speech','work-gci','work-morphe','work-molecules'].includes(id))await snap(id);
+             if(id==='work-ensemble'){
+              await p.locator('.frame-bars').evaluate(el=>el.scrollIntoView({block:'center'}));
+              console.log('Observation bar',width,await p.locator('.frame-bar .bar').evaluateAll(els=>els.map(el=>el.getBoundingClientRect().height).join(',')));
+              if(width===390)await snap('chart');
+             }
+             if (width===390 && id==='work-design')await p.locator('.pipeline').evaluate(el=>el.scrollIntoView({block:'center'}));
+             if(width===1440||!['about','work-ensemble'].includes(id))await snap(id);
            }
-           for(const route of ['studies/foldlens/','studies/ensemble/','exhibition/','en/']){
+           for(const route of ['studies/foldlens/','studies/ensemble/']){
              await go(route);await snap(route.split('/').filter(Boolean).at(-1));if(width===390)await qa(route);
            }
            }
@@ -69,5 +75,5 @@ jobs:
           END_RENDER
       - uses: actions/upload-artifact@v7
         with:
-          name: rnd4-review
+          name: rnd5-review
           path: artifacts/visual/

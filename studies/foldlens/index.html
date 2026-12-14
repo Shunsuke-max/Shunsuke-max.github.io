@@ -21,13 +21,13 @@
   <p class="label" lang="en">01 / FoldLens</p>
   <h1><span>構造がそろっても、</span><span>界面は確かか</span></h1>
   <p class="intro">AlphaFold 3で予測した2種類の複合体をFoldLensで調べました。各5予測を比較すると、全体が似ていても、接触面の位置に不確かさが残る例がありました。</p>
-<table>
-    <caption>表1　複合体ごとの予測のばらつき</caption>
+<table class="rmsd">
+    <caption>表1　複合体ごとの予測のばらつき<span class="scale-note">点は中央値、線は最小値から最大値まで。横軸は植物が0–1 Å、ヒトが0–70 Åです。</span></caption>
     <thead><tr><th scope="col">指標</th><th scope="col">植物・2鎖</th><th scope="col">ヒト・3鎖</th></tr></thead>
     <tbody>
-      <tr><th scope="row">全体RMSD</th><td>0.60 Å</td><td>60.33 Å</td></tr>
+      <tr><th scope="row">全体RMSD</th><td>0.60 Å<span class="interval" aria-hidden="true" style="--lo:41%;--hi:90%;--median:60%"></span></td><td>60.33 Å<span class="interval" aria-hidden="true" style="--lo:84.06%;--hi:89.24%;--median:86.19%"></span></td></tr>
       <tr><th scope="row">範囲（Å）</th><td>0.41–0.90</td><td>58.84–62.47</td></tr>
-      <tr><th scope="row">界面RMSD</th><td>0.44 Å</td><td>25.36 Å</td></tr>
+      <tr><th scope="row">界面RMSD</th><td>0.44 Å<span class="interval" aria-hidden="true" style="--lo:33%;--hi:69%;--median:44%"></span></td><td>25.36 Å<span class="interval" aria-hidden="true" style="--lo:33.57%;--hi:38.36%;--median:36.23%"></span></td></tr>
       <tr><th scope="row">範囲（Å）</th><td>0.33–0.69</td><td>23.50–26.85</td></tr>
     </tbody>
   </table>
