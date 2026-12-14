@@ -9,7 +9,7 @@ const controls = plate.querySelector('.plate-views');
 const caption = plate.querySelector('.plate-caption');
 const motion = matchMedia('(prefers-reduced-motion: no-preference) and (min-width: 801px)');
 const captions = {
-  structure: image.alt,
+  structure: 'PDB 8ZNL　青はPD-L1、水色はバインダー。金色は両者の接触部位。',
   pleat: '一本の曲線から、ねじれた面へ。',
   distances: 'PDB 8ZNLの座標を読み込んでいます。'
 };
@@ -25,8 +25,8 @@ async function loadDistances() {
   const { binder } = parsePDB(await response.text());
   const { distances } = buildGeometry(binder);
   drawDistances(distances);
-  return 'PDB 8ZNL　A鎖のCα間距離。濃いほど近く、8番と46番は ' +
-    distances[7][45].toFixed(2) + ' Å。';
+  return 'PDB 8ZNL　A鎖の8番と46番は ' + distances[7][45].toFixed(2) +
+    ' Å。点が濃いほどCα間の距離が短い。';
 }
 
 function drawDistances(rows) {
@@ -94,20 +94,22 @@ async function select(next) {
 }
 
 let frame;
+let lastAngle;
 function render() {
   frame = 0;
   if (view !== 'pleat') return;
   const box = plate.getBoundingClientRect();
-  if (pleat.dataset.ready && (box.bottom < 0 || box.top > innerHeight)) return;
+  if (lastAngle !== undefined && motion.matches && (box.bottom < 0 || box.top > innerHeight)) return;
   const t = motion.matches ? Math.max(0, -box.top / box.height) : 0;
   const angle = -.23 + .32 * t * t * (3 - 2 * t);
   const width = Math.min(1760, Math.round(box.width * 2));
+  if (pleat.width === width && lastAngle === angle) return;
   if (pleat.width !== width) {
     pleat.width = width;
     pleat.height = Math.round(width * .77);
   }
   weave(pleat, angle, box.width < 480 ? 24 : 36);
-  pleat.dataset.ready = 'true';
+  lastAngle = angle;
 }
 
 function requestRender() {
@@ -120,7 +122,8 @@ if (pleat.getContext('2d') && matrix.getContext('2d')) {
   controls.addEventListener('click', event => {
     if (event.target.dataset.view) select(event.target.dataset.view);
   });
-  new ResizeObserver(requestRender).observe(plate);
+  const observer = new ResizeObserver(requestRender);
+  observer.observe(plate);
   motion.addEventListener('change', requestRender);
   window.addEventListener('scroll', () => {
     if (motion.matches) requestRender();

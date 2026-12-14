@@ -18,7 +18,6 @@
   --font-mono: ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", monospace;
   --page-gutter: clamp(1.25rem, 5vw, 6.25rem);
   --page-width: 1440px;
-  --measure: min(var(--page-width), 100% - 2 * var(--page-gutter));
   --gutter: max(var(--page-gutter), (100% - var(--page-width)) / 2);
   --rhythm: clamp(3.75rem, 7vw, 7.5rem);
   --in-oklab: ;

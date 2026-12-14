@@ -31,7 +31,7 @@ jobs:
           import {createRequire} from 'node:module';
           const require=createRequire(import.meta.url);
           mkdirSync('artifacts/visual',{recursive:true});
-          const browser=await chromium.launch();
+          const browser=await chromium.launch({args:['--enable-unsafe-swiftshader']});
           for(const [width,height] of [[1440,900],[390,844],[320,640],[1024,768],[768,1024]]){
            const p=await browser.newPage({viewport:{width,height},reducedMotion:'reduce'});
            p.on('pageerror',e=>console.log('Observation error '+e.message.slice(0,200)));
@@ -46,6 +46,17 @@ jobs:
            await go();
            await p.locator('.structure img').evaluate(img=>img.decode());
            await snap('home');
+           if (width===1440||width===390) {
+            const data=await p.evaluate(async()=>{
+             const {weave}=await import('/assets/js/pleat.mjs');
+             const canvas=document.getElementById('pleat');
+             const times=[];
+             for(let i=0;i<9;i++){const start=performance.now();weave(canvas,-.23+i*.02,innerWidth===390?24:36);times.push(Math.round(performance.now()-start));}
+             weave(canvas,-.23,innerWidth===390?24:36);
+             return [times.sort((a,b)=>a-b)[4],canvas.width,canvas.height,document.fonts.size,performance.getEntriesByType('resource').filter(r=>/pleat|plate/.test(r.name)).map(r=>[r.name.split('/').at(-1),r.encodedBodySize])];
+            });
+            console.log('Observation paint',width,JSON.stringify(data));
+           }
            console.log('Observation home',width,await p.evaluate(()=>JSON.stringify([document.documentElement.scrollWidth,...['.top','.profile-copy','.profile h1','.profile-actions','.structure','.plate figcaption','#works'].map(s=>{const {x,y,width,height}=document.querySelector(s).getBoundingClientRect();return [x,y,width,height].map(Math.round)})])));
            if(width===1440||width===390){
            await qa('intro');
@@ -54,26 +65,29 @@ jobs:
              if(id==='distances') await p.waitForFunction(()=>document.querySelector('.plate-caption').textContent.includes('5.66'),null,{timeout:5000});
              await snap(id);
            }
-           for(const id of ['works','work-design','work-world','work-ensemble','about']){
+           for(const id of ['works','work-foldlens','work-design','work-world','work-ensemble','work-speech','work-part5','work-gci','work-morphe','work-molecules','about']){
              await p.evaluate(id=>document.getElementById(id).scrollIntoView(),id);
              await p.waitForTimeout(300);
-             if(id==='work-ensemble'){
-              await p.locator('.frame-bars').evaluate(el=>el.scrollIntoView({block:'center'}));
-              console.log('Observation bar',width,await p.locator('.frame-bar .bar').evaluateAll(els=>els.map(el=>el.getBoundingClientRect().height).join(',')));
-              if(width===390)await snap('chart');
-             }
-             if (width===390 && id==='work-design')await p.locator('.pipeline').evaluate(el=>el.scrollIntoView({block:'center'}));
-             if(width===1440||!['about','work-ensemble'].includes(id))await snap(id);
+             if(width===1440||!['work-speech','work-gci','work-morphe','work-molecules'].includes(id))await snap(id);
+             if(id==='work-ensemble'&&width===390){await p.locator('.frame-bars').evaluate(el=>el.scrollIntoView({block:'center'}));await snap('chart');}
+             if(id==='work-design'&&width===390){await p.locator('.pipeline').evaluate(el=>el.scrollIntoView({block:'center'}));await snap('pipeline');}
+             if(id==='work-molecules') { await p.locator('.footer').evaluate(el=>el.scrollIntoView());await snap('end'); }
            }
-           for(const route of ['studies/foldlens/','studies/ensemble/']){
+           await go('#designGeometry');
+           await p.waitForFunction(()=>document.querySelector('#design').dataset.designSource==='8ZNL');
+           await p.waitForTimeout(700);await snap('viewer');
+           for(const route of ['studies/foldlens/','studies/ensemble/','exhibition/','en/']){
              await go(route);await snap(route.split('/').filter(Boolean).at(-1));if(width===390)await qa(route);
            }
            }
            await p.close();
           }
+          const p=await browser.newPage({viewport:{width:390,height:844},javaScriptEnabled:false});
+          await p.goto('http://127.0.0.1:4173/');
+          const buf=await p.screenshot({path:'artifacts/visual/nojs.jpg',quality:88});console.log('Preview-nojs '+buf.toString('base64'));
           await browser.close();
           END_RENDER
       - uses: actions/upload-artifact@v7
         with:
-          name: rnd5-review
+          name: rnd6-review
           path: artifacts/visual/

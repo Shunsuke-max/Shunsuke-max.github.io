@@ -21,6 +21,23 @@ export async function verifyPortfolio(browser) {
       });
       await capture('intro');
       assert.deepEqual(resources, [], 'No PDB or Three.js needed on entry');
+      const copy = await page.locator('.profile-copy').boundingBox();
+      const plate = await page.locator('.plate').boundingBox();
+      if (width <= 800) assert.ok(copy.y + copy.height <= plate.y, 'Stack the plate after the question');
+      else assert.ok(copy.x + copy.width <= plate.x + 1, 'Separate the two columns');
+      assert.ok(await page.locator('#pleat').isVisible());
+      assert.ok(await page.locator('#pleat').evaluate(c =>
+        c.getContext('2d').getImageData(0, 0, c.width, c.height).data.some(v => v !== 0)
+      ), 'The drawing is populated even with reduced motion');
+      const bars = await page.locator('.frame-bar').evaluateAll(buttons => buttons.map(button => {
+        const bar = button.querySelector('.bar').getBoundingClientRect();
+        return [Number(button.firstElementChild.textContent), bar.height, bar.bottom];
+      }));
+      assert.equal(bars.length, 8);
+      for (const [value, height, bottom] of bars) {
+        assert.equal(height, value, 'One pixel per contact at ' + width);
+        assert.ok(Math.abs(bottom - bars[0][2]) < 1, 'Shared chart baseline');
+      }
       const profile = page.locator('.profile-actions');
       const buttons = await profile.boundingBox();
       assert.ok(buttons.y + buttons.height <= height, 'Primary links above fold at ' + width);

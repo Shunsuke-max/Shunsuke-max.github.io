@@ -22,6 +22,7 @@ thead th { color: var(--muted); border-block: 1px solid var(--line-strong); }
 tbody td:last-child, .rmsd tbody tr:nth-child(odd) td { font-size: 1.27em; color: var(--accent); }
 .rmsd tbody tr:nth-child(even) td, .rmsd tbody tr:nth-child(even) th { font-size: .92em; color: var(--muted); }
 .scale-note { display: block; margin-top: .45em; font-size: .83rem; color: var(--muted); }
+.rmsd small { display: block; font-size: .9em; white-space: nowrap; }
 .rmsd td { width: 32%; }
 .rmsd td .interval {
   display: block;
@@ -37,9 +38,9 @@ tbody td:last-child, .rmsd tbody tr:nth-child(odd) td { font-size: 1.27em; color
   left: var(--median);
   background: var(--accent);
   border-radius: 50%;
-  width: 8px;
-  height: 8px;
-  margin-left: -4px;
+  width: 6px;
+  height: 6px;
+  margin-left: -3px;
 }
 .strip { margin: 20px 0; font-size: .94rem; }
 .strip div { display: grid; gap: 4px; grid-template-columns: repeat(8,1fr); margin-top: 8px; }
