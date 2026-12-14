@@ -226,7 +226,25 @@ try {
     assert.ok(await page.locator('#design').evaluate(e => e.classList.contains('design-gl')));
   }
   for (const [name, p] of [['noise', .02], ['diffusion-mid', .11], ['ribbon-transition', .27], ['ribbon-final', .36], ['graph', .50]]) {
-    await goDesign(p); await page.locator('#design').screenshot({ path: 'artifacts/screenshots/motion-' + name + '.png' });
+    await goDesign(p);
+    // The live scene already fills the viewport. Avoid a second scroll from
+    // locator.screenshot while the software renderer is animating the canvas.
+    const checkFrame = async () => {
+      const frame = await intro.evaluate(stage => {
+        const rect = stage.getBoundingClientRect();
+        return {
+          edges: [rect.left, rect.top, rect.right - innerWidth, rect.bottom - innerHeight],
+          scene: Number(stage.dataset.designStep),
+          webgl: stage.classList.contains('design-gl')
+        };
+      });
+      assert.ok(frame.edges.every(d => Math.abs(d) < 2), name + ' must fill the viewport');
+      assert.equal(frame.scene, Math.floor(p * 5), name);
+      assert.equal(frame.webgl, true, name);
+    };
+    await checkFrame();
+    await page.screenshot({ path: 'artifacts/screenshots/motion-' + name + '.png' });
+    await checkFrame();
   }
   await resizeViewer(1280, 720);
   await page.locator('[data-design-jump="0"]').click();

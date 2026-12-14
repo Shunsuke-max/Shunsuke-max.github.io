@@ -14,6 +14,8 @@
 |[D 表示と読み込み](https://github.com/Shunsuke-max/Shunsuke-max.github.io/actions/runs/49290797114)|両ジョブ成功、静的・数値21件成功|ハッシュで直接開く場合も実験構造を表示。通常接続で10画像を復号、外部22 URLがHTTP 200。外部遮断時の代替表示も検査。|
 |[依存更新と画面比較](https://github.com/Shunsuke-max/Shunsuke-max.github.io/actions/runs/49291808349)|両ジョブ成功|Playwright 1.65.1に更新。npm ci 時の脆弱性報告は0件。5ページと距離の場面でaxe-coreの対象ルールの違反は0件。|
 
+[見出し調整時の検査](https://github.com/Shunsuke-max/Shunsuke-max.github.io/actions/runs/49293445348)では3幅で見出しの折り返しを確認した後、アニメーション中のWebGL画面の要素撮影で安定待ちが30秒を超過した。全画面の5枚に限り、再スクロールを伴う要素撮影から画面撮影に変更。前後で場面番号・表示範囲・WebGL使用を検査し、距離計算と操作の判定条件は維持した。
+
 ## 比較方法と判定範囲
 
 - [変更前の成果物](https://github.com/Shunsuke-max/Shunsuke-max.github.io/actions/runs/49282589371/artifacts/16750290369) と変更後のジョブの `webgl-screenshots` で、同じ幅・通信条件のファイルを比較する。GitHubへのログインが必要になる場合があり、成果物には保存期限がある。
