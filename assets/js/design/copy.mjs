@@ -2,8 +2,17 @@ export const chapters = [
     ['DIFFUSION', 'ノイズから\nバインダーを生成する', 'PD-L1に結合する小型タンパク質（バインダー）の形が、点の集まりから現れます。スライダーを動かしてみてください。', 'X<sub>t</sub> → X<sub>0</sub>'],
     ['RFD3', '標的に合わせて\n原子を配置する', 'RFdiffusion3は、原子の配置を予測します。ここでは実験で分かった構造を使い、2つのタンパク質が接する部分を拡大できます。', 'p<sub>θ</sub>(X | C)'],
     ['GEOMETRY', '立体構造を\nグラフで表す', 'タンパク質が折り畳まれると、配列上で離れたアミノ酸（残基）が隣り合うことがあります。近い残基同士を線で結びます。', 'G = (V, E)'],
-    ['PROTEINMPNN', '立体構造に合う\n配列を設計する', 'ProteinMPNNは、主鎖の形に合うアミノ酸配列を予測します。下の配列は実験構造のもので、1文字が1つのアミノ酸を表します。', 'p<sub>φ</sub>(S | X<sub>bb</sub>)'],
+    ['PROTEINMPNN', '立体構造に合う\n配列を設計する', 'ProteinMPNNは、主鎖の形に合うアミノ酸配列を予測します。下の配列は8ZNLを参照のもので、1文字が1つのアミノ酸を表します。', 'p<sub>φ</sub>(S | X<sub>bb</sub>)'],
     ['VALIDATION', '設計した形と\n予測した形を比べる', '設計した配列から構造を再予測すると、元の形とどれだけ重なるでしょうか。2つの例を切り替えて、ずれの大きさを比べてみてください。', 'S → X&#x2032; → RMSD']
+];
+
+// Tell visitors what they are looking at without requiring the sources panel.
+export const sceneEvidence = [
+    '形の変化は模式図',
+    '原子の位置は実験データ',
+    '距離は実験座標から計算',
+    '配列は8ZNLを参照、側鎖の例は模式図',
+    '座標のずれは説明用の仮想値'
 ];
 
 export const legends = [

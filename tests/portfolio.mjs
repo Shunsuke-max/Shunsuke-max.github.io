@@ -83,6 +83,8 @@ export async function verifyPortfolio(browser) {
         await page.locator('[data-phase-button="' + i + '"]').click();
         await page.locator('#phaseScene').click();
         await scene(n);
+        const source = [/形の変化は模式図/, /原子の位置は実験データ/, /配列は8ZNLを参照/, /説明用の仮想値/][i];
+        assert.match(await page.locator('#designDisclosure').innerText(), source);
         assert.equal(await page.locator('[aria-current="step"]').getAttribute('data-design-jump'), String(n));
         if (n >= 3 && width > 800) {
           const copy = await page.locator('.design-copy').boundingBox();
@@ -95,6 +97,7 @@ export async function verifyPortfolio(browser) {
       await page.locator('#graphExample').click();
       await scene(2);
       const stage = page.locator('#design');
+      assert.match(await page.locator('#designDisclosure').innerText(), /距離は実験座標から計算/);
       assert.equal(await stage.getAttribute('data-graph-focus'), '8');
       assert.equal(await stage.getAttribute('data-graph-pair'), '46');
       await page.locator('#designNext').click();

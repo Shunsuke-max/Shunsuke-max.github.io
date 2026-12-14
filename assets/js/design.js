@@ -1,4 +1,4 @@
-import {chapters, legends, formulaNotes} from './design/copy.mjs';
+import {chapters, legends, formulaNotes, sceneEvidence} from './design/copy.mjs';
 import {fallback, parsePDB, random} from './design/reference.mjs';
 import {makeRibbon, makeStudioEnv, makeGlowSprite} from './design/mesh.mjs';
 import {buildSidechainExample, displacedCoordinates} from './design/schematic.mjs';
@@ -28,7 +28,7 @@ function syncSiteInspect() {
     b.disabled = !targetSurfaceAtoms.length;
     b.setAttribute('aria-pressed', String(inspectSite));
     const fit = by('designFit'); fit.disabled = !binderSurfaceAtoms.length; fit.hidden = b.hidden; fit.setAttribute('aria-pressed', String(fitMode));
-    if(step===0)updateLegend(0);
+    if (step === 0) updateLegend(0);
 }
 function buildTargetSurface(center, scaleFactor) {
     targetSurfaceAtoms = []; binderSurfaceAtoms = [];
@@ -53,7 +53,6 @@ function buildTargetSurface(center, scaleFactor) {
     stage.dataset.targetContactResidues = contact.join(',');
     stage.dataset.targetSurfaceAtoms = String(targetSurfaceAtoms.length);
     syncSiteInspect();
-    updateLegend(Math.max(0,step));
 }
 
 function buildAtomicStudy(center, scaleFactor) {
@@ -214,6 +213,10 @@ let compare = 'close', choice = 'A';
 let selectedResidue = DEFAULT_FOCUS;
 function updateLegend(n) {
     const e = by('designLegend');
+    const evidence = n === 0 && (fitMode || inspectSite) ? '実験構造の表示' : sceneEvidence[n];
+    const available = real && (n !== 2 || graphModel);
+    by('designDisclosure').textContent =
+        (available ? evidence : '説明用の模式図') + ' · AIによる推論は未実施';
     e.hidden = n === 4;
     const labels=n===0&&fitMode?['バインダー（実験構造）','PD-L1','結合面（接触残基）']:legends[n];
     e.replaceChildren(...labels.filter((_,i)=>!(n===0 && i>0 && !targetSurfaceAtoms.length)).map((label, i) => {
@@ -310,6 +313,7 @@ orbitReset.addEventListener('click', () => {
 });
 
 const sequence = by('designSequence');
+let sequenceState = '';
 function sequenceButton(_, i) {
     const letter = document.createElement('button');
     letter.type = 'button';
@@ -352,7 +356,11 @@ function rebuild() {
     updateGraphStudy();
     const picker=by('designSequenceSelect'); picker.disabled=!graphGeometry; picker.replaceChildren(...(real?raw.map((r,i)=>new Option(residueLabel(i),String(i))):[]));
     updateEvalSummary();
+    sequenceState = '';
     sequence.replaceChildren(...raw.map(sequenceButton));
+    sequence.hidden = by('designSequenceCount').hidden = !real;
+    by('designSequenceHint').hidden = !graphGeometry;
+    updateLegend(Math.max(0, step));
     updateSequence();
     if (gl) gl.rebuild();
 }
@@ -360,6 +368,10 @@ function rebuild() {
 function updateSequence(now = performance.now()) {
     const seqProgress = motion.matches ? 1 : autoplay && step === 3 ? clamp((now - autoplayStepStart) / 3600) : 1;
     const count = real && step === 3 ? Math.round(seqProgress * raw.length) : 0;
+    // Scrolling and playback can trigger many frames between changes to the letters.
+    const state = [step === 3, count, graphFocus, autoplay].join(':');
+    if (state === sequenceState) return;
+    sequenceState = state;
     by('designSequenceCount').textContent = count + ' / ' + raw.length;
     selectedResidue = graphFocus; by('designSequenceSelect').value=String(selectedResidue); stage.dataset.sequenceFocus = String(raw[selectedResidue]?.resseq || selectedResidue + 1);
     by('designSequenceFocus').textContent = real ? residueLabel(selectedResidue) + ' の側鎖候補' : '注目残基の候補例';

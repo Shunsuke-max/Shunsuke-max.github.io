@@ -36,6 +36,9 @@ try{
     await page.waitForFunction(()=>document.querySelector('#design').dataset.designStep==='3');
     assert.match(await page.locator('#designSequenceLabel').innerText(),/取得できませんでした/);
     assert.equal(await page.locator('#designSequenceSelect').isDisabled(),true);
+    assert.equal(await page.locator('#designSequence').isVisible(),false);
+    assert.equal(await page.locator('#designSequenceHint').isVisible(),false);
+    assert.match(await page.locator('#designDisclosure').innerText(),/説明用の模式図/);
     await page.locator('[data-aa-choice="V"]').click();
     assert.equal(await page.locator('#design').getAttribute('data-aa-choice'),'V');
     assert.match(await page.locator('#designChoiceNote').innerText(),/バリン/);
