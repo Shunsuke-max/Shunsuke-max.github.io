@@ -69,15 +69,8 @@ phaseButtons.forEach(b=>b.addEventListener('click',()=>{
  document.querySelectorAll('.pipeline-graphic [data-phase]').forEach(g=>g.classList.toggle('is-selected',Number(g.dataset.phase)===i));
 }));
 
-const motion=window.matchMedia('(prefers-reduced-motion: reduce)');
-const skippedExhibits=new WeakSet();
-const exhibits=Array.from(document.querySelectorAll('.exhibit'));
-for(const el of exhibits){
- el.addEventListener('contentvisibilityautostatechange',ev=>{
-  if(ev.skipped)skippedExhibits.add(el);
-  else skippedExhibits.delete(el);
- });
-}
+// Scroll changes the current entry, never the position of the evidence itself.
+const exhibits = Array.from(document.querySelectorAll('.exhibit'));
 let ticking=false;
 const entries = new Map(Array.from(document.querySelectorAll('.work-list a'), a=>[a.hash.slice(1),a]));
 let active;
@@ -85,12 +78,8 @@ function move(){
  ticking=false;
  let current;
  for(const e of exhibits){
-  if(skippedExhibits.has(e))continue;
   const rect=e.getBoundingClientRect();
-  if(rect.bottom<0||rect.top>innerHeight){e.style.setProperty('--exhibit-shift','0px');continue;}
   if(rect.top<=innerHeight*.35 && rect.bottom>innerHeight*.35) current=entries.get(e.id);
-  const offset=motion.matches?0:Math.max(-24,Math.min(24,(rect.top+rect.height/2-innerHeight/2)*.06));
-  e.style.setProperty('--exhibit-shift',offset.toFixed(1)+'px');
  }
  if(active!==current){
   active?.removeAttribute('aria-current');

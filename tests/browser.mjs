@@ -12,6 +12,11 @@ try{
     await page.route('**/assets/data/8znl-ab.pdb',route=>route.abort());
     await page.route('https://raw.githubusercontent.com/**',route=>route.fulfill({status:404,body:''}));
     await page.goto('http://127.0.0.1:4173/',{waitUntil:'domcontentloaded'});
+    await page.locator('[data-view="distances"]').click();
+    await page.waitForFunction(() => document.querySelector('.plate-caption').textContent.includes('座標を取得できなかった'));
+    assert.ok(await page.locator('.structure img').isVisible());
+    assert.equal(await page.locator('[data-view="structure"]').getAttribute('aria-pressed'), 'true');
+    await page.locator('[data-view="pleat"]').click();
     await page.locator('.structure').click();
     await page.waitForFunction(()=>document.querySelector('#design').dataset.designSource==='schematic');
     assert.match(await page.locator('#designDescription').innerText(),/小型タンパク質（バインダー）/);
@@ -88,4 +93,3 @@ try{
   await editorial(browser);
   await online(browser);
 }finally{await browser.close();}
-

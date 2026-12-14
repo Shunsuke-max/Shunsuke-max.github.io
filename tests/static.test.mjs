@@ -4,7 +4,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { readdirSync } from 'node:fs';
 const html=readFileSync('index.html','utf8');
-const paths=['assets/8znl.webp','assets/css/portfolio.css','assets/css/base.css','assets/css/exhibition.css','assets/js/exhibition.js','assets/morphe-favicon.png','assets/js/design.js',...["assets/css/design/stage.css","assets/css/design/atomic.css","assets/css/design/graph.css","assets/css/design/refinements.css"]];
+const paths=['assets/js/plate.mjs','assets/8znl.webp','assets/css/portfolio.css','assets/css/base.css','assets/css/exhibition.css','assets/js/exhibition.js','assets/morphe-favicon.png','assets/js/design.js',...["assets/css/design/stage.css","assets/css/design/atomic.css","assets/css/design/graph.css","assets/css/design/refinements.css"]];
 const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);
 test('all local assets exist and are referenced',()=>{for(const p of paths){assert.ok(existsSync(p),p);assert.ok(html.includes(p),p);}assert.ok(existsSync('assets/data/8znl-ab.pdb'));assert.ok(readFileSync('assets/js/design.js','utf8').includes('assets/data/8znl-ab.pdb'));});
 test('IDs are unique and internal anchors resolve',()=>{assert.equal(new Set(ids).size,ids.length);for(const m of html.matchAll(/\bhref="#([^"]+)"/g))assert.ok(ids.includes(m[1]),m[1]);});
@@ -97,4 +97,24 @@ test('all article paths, fragment return links, published images and sitemap ent
   const gallery=readFileSync('assets/js/exhibition.js','utf8');
   assert.equal(new Set((html+gallery).match(/https:\/\/raw\.githubusercontent\.com\/Shunsuke-max\/[\w-]+\/[a-f0-9]{40}\/assets\/[\w.-]+/g)).size,9);
   assert.doesNotMatch(html+gallery, /raw\.githubusercontent\.com\/[^"]+\/main\//);
+});
+
+test('printed intervals match the four published RMSD summaries', () => {
+  const page = readFileSync('studies/foldlens/index.html','utf8');
+  const cells = [...page.matchAll(/<td>([\d.]+) Å<span class="interval" aria-hidden="true" style="--lo:([\d.]+)%;--hi:([\d.]+)%;--median:([\d.]+)%"/g)];
+  const spans = [...page.matchAll(/<td>([\d.]+)–([\d.]+)<\/td>/g)];
+  assert.equal(cells.length,4);
+  assert.equal(spans.length,4);
+  for (const [index,cell] of cells.entries()) {
+    const maximum = index % 2 ? 70 : 1;
+    const percent = value => Math.round(Number(value) / maximum * 10000) / 100;
+    assert.deepEqual(cell.slice(2).map(Number), [spans[index][1], spans[index][2], cell[1]].map(percent));
+  }
+});
+
+test('the mark and renderer are local and the home page no longer imports a web font', async () => {
+  assert.ok(existsSync('assets/pleat.svg'));
+  const { weave } = await import('../assets/js/pleat.mjs');
+  assert.equal(typeof weave, 'function');
+  assert.ok(!html.includes('fonts.googleapis.com'));
 });

@@ -8,7 +8,7 @@
 <title>Morphē | Shunsuke Asai の研究・開発ポートフォリオ</title>
 <link rel="icon" href="assets/morphe-favicon.png" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="assets/morphe-favicon.png">
-<meta name="theme-color" content="#070c12">
+<meta name="theme-color" content="#fbfcfa">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Morphē | Shunsuke Asai の研究・開発ポートフォリオ">
 <meta property="og:description" content="Shunsuke Asaiの研究・開発ポートフォリオ。FoldLensによる構造予測の比較、タンパク質設計、動画の物体分離、BioEmu-2の構造検査を紹介します。">
@@ -17,9 +17,6 @@
 <meta property="og:image:alt" content="PD-L1とバインダーの実験構造（PDB 8ZNL）">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://shunsuke-max.github.io/">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif&amp;display=swap">
 <link rel="stylesheet" href="assets/css/base.css">
 <link rel="stylesheet" href="assets/css/design/stage.css">
 <link rel="stylesheet" href="assets/css/design/atomic.css">
@@ -45,19 +42,30 @@
 <main id="main">
   <section class="profile" aria-labelledby="profile-name">
     <div class="profile-copy">
-      <h1 id="profile-name">Shunsuke Asai</h1>
-      <p class="profile-focus">AIの予測を、どう確かめるか。</p>
-      <p>薬学を学びながら、タンパク質の構造予測を比較するツールを開発しています。動画解析では、モデルの一部を追加学習する方法と、推論時に補正する方法を比べました。</p>
+      <p class="byline"><span lang="en">Shunsuke Asai</span>研究・開発</p>
+      <h1 id="profile-name">AIの予測を、<br>どう確かめるか。</h1>
+      <p>薬学を学びながら、タンパク質の構造予測を比べるツールを開発しています。動画解析では、物体の分離に使う注意機構を追加学習し、精度を評価しました。</p>
       <div class="profile-actions">
-        <a href="#works">代表作品を見る <span>↓</span></a>
-        <a href="#work-foldlens">FoldLensの解析例 <span>↓</span></a>
+        <a href="#works">代表作品を見る <span aria-hidden="true">↓</span></a>
+        <a href="#work-foldlens">FoldLensの解析例 <span aria-hidden="true">↓</span></a>
       </div>
     </div>
-    <a class="structure" href="#designJourney" aria-label="PD-L1とバインダーの実験構造を使ったMorphēの3D展示へ">
-      <img src="assets/8znl.webp" width="1240" height="900" fetchpriority="high"
-        alt="PDB 8ZNLの実験構造。青がPD-L1、水色がバインダー。両者が接するPD-L1の残基を金色で表示">
-      <span><b>PDB 8ZNL</b> PD-L1とバインダーの実験構造 <em>3D展示へ ↓</em></span>
-    </a>
+    <figure class="plate" aria-label="Morphēの造形とタンパク質の構造">
+      <a class="structure" href="#designJourney" aria-label="PD-L1とバインダーの実験構造を使ったMorphēの3D展示へ">
+        <canvas id="pleat" hidden aria-hidden="true"></canvas>
+        <canvas id="distances" hidden width="1100" height="1100" aria-hidden="true"></canvas>
+        <img src="assets/8znl.webp" width="1240" height="900" fetchpriority="high"
+          alt="PDB 8ZNLの実験構造。青がPD-L1、水色がバインダー。両者が接するPD-L1の残基を金色で表示">
+      </a>
+      <figcaption>
+        <div class="plate-views" role="group" aria-label="図を切り替える" hidden>
+          <button type="button" aria-pressed="true" data-view="pleat">抽象図</button>
+          <button type="button" aria-pressed="false" data-view="distances">距離行列</button>
+          <button type="button" aria-pressed="false" data-view="structure">実験構造</button>
+        </div>
+        <span class="plate-caption" aria-live="polite">PDB 8ZNL　PD-L1とバインダーの実験構造</span>
+      </figcaption>
+    </figure>
   </section>
 
       <section id="works" class="exhibition" aria-label="研究・開発と活動">
@@ -85,7 +93,7 @@
           <div class="exhibit-copy">
             <div class="exhibit-index">01 / STRUCTURAL AI</div>
             <h3 class="jp" id="title-foldlens">FoldLens</h3>
-            <p class="case-lead">5つの予測が似ていれば、分子の接触面まで信頼できるか。</p>
+            <p class="case-lead">5つの予測が似ていれば、<wbr>分子の接触面まで信頼できるか。</p>
             <p>AlphaFold 3の予測をブラウザで比較するツールを開発しました。座標の重複を確認してから構造を重ね、分子の配置と接触のばらつきを調べます。</p>
             <table class="comparison">
               <caption>予測間の全体RMSDの中央値 · 各系5予測</caption>
@@ -107,7 +115,7 @@
           </div>
           <div class="exhibit-visual">
             <div class="visual-frame">
-              <div class="visual-toolbar"><span><i class="live-mark"></i>FoldLens / 公開デモ</span><span>AlphaFold 3</span></div>
+              <div class="visual-toolbar"><span>FoldLens / 公開デモ</span><span>AlphaFold 3</span></div>
               <div class="exhibit-tabs" role="group" aria-label="FoldLensの画面を切り替える">
                 <button type="button" data-gallery="fold" data-index="0" aria-pressed="true">3D解析</button>
                 <button type="button" data-gallery="fold" data-index="1" aria-pressed="false">予測の比較</button>
@@ -134,7 +142,7 @@
           <div class="exhibit-copy">
             <div class="exhibit-index">02 / PROTEIN DESIGN</div>
             <h3 class="jp" id="title-design">タンパク質設計コンペ</h3>
-            <p class="case-lead">予測した形は、設計と一致するか。</p>
+            <p class="case-lead">予測した形は、<wbr>設計と一致するか。</p>
             <p>Anthropic × Adaptyv 2026のOpen Trackに向けて、標的に結合する小型タンパク質（バインダー）の候補を設計しました。3つの学習済みモデルをつなぎ、設計から検証までの推論パイプラインをPythonで構築しました。</p>
             <p class="method-line">RFdiffusion3 → ProteinMPNN → RF3</p>
             <div class="exhibit-actions design-entry">
@@ -154,7 +162,7 @@
           </div>
           <div class="exhibit-visual">
             <div class="visual-frame">
-              <div class="visual-toolbar"><span><i class="live-mark"></i>コンペでの設計と検証</span><span>模式図</span>
+              <div class="visual-toolbar"><span>コンペでの設計と検証</span><span>模式図</span>
               </div>
               <div class="pipeline">
                 <div class="pipeline-track" role="group" aria-label="設計の工程">
@@ -171,22 +179,22 @@
                   aria-label="タンパク質設計の流れを示す模式図。各工程を選ぶと図の下に説明が表示されます。">
                   <defs>
                     <pattern id="designGrid" width="24" height="24" patternUnits="userSpaceOnUse">
-                      <path d="M24 0H0V24" stroke="#7fd4d1" stroke-opacity=".07" fill="none" />
+                      <path d="M24 0H0V24" stroke="#006860" stroke-opacity=".07" fill="none" />
                     </pattern>
                     <radialGradient id="pipeHalo" cx="50%" cy="50%" r="52%">
-                      <stop offset="0%" stop-color="#1f4959" stop-opacity=".55" />
-                      <stop offset="65%" stop-color="#0d1b26" stop-opacity=".2" />
-                      <stop offset="100%" stop-color="#081018" stop-opacity="0" />
+                      <stop offset="0%" stop-color="#d5eee9" stop-opacity=".55" />
+                      <stop offset="65%" stop-color="#edf5f7" stop-opacity=".2" />
+                      <stop offset="100%" stop-color="#f6f9f8" stop-opacity="0" />
                     </radialGradient>
                     <linearGradient id="ribbonGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-                      <stop offset="0%" stop-color="#5ca7b0" />
-                      <stop offset="50%" stop-color="#8fe2dc" />
-                      <stop offset="100%" stop-color="#609fb8" />
+                      <stop offset="0%" stop-color="#77b5af" />
+                      <stop offset="50%" stop-color="#248789" />
+                      <stop offset="100%" stop-color="#3c7e94" />
                     </linearGradient>
                     <linearGradient id="amberGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-                      <stop offset="0%" stop-color="#c49450" />
-                      <stop offset="50%" stop-color="#f5d49b" />
-                      <stop offset="100%" stop-color="#d5a664" />
+                      <stop offset="0%" stop-color="#c17e41" />
+                      <stop offset="50%" stop-color="#854512" />
+                      <stop offset="100%" stop-color="#995917" />
                     </linearGradient>
                     <filter id="softGlow" x="-20%" y="-20%" width="140%" height="140%">
                       <feGaussianBlur stdDeviation="4" result="b" />
@@ -200,11 +208,11 @@
                   <rect width="560" height="250" fill="url(#pipeHalo)" />
 
                   <!-- Shared faint coordinate axes -->
-                  <g stroke="#7fd4d1" stroke-opacity=".18" stroke-width="1">
+                  <g stroke="#006860" stroke-opacity=".18" stroke-width="1">
                     <line x1="28" y1="218" x2="532" y2="218" />
                     <line x1="28" y1="28" x2="28" y2="218" />
                   </g>
-                  <g fill="#7b969e" font-family="monospace" font-size="9">
+                  <g fill="#4d6972" font-family="monospace" font-size="9">
                     <text x="36" y="38">STRUCTURAL DESIGN SPACE</text>
                     <text x="458" y="234">SCHEMATIC VIEW</text>
                   </g>
@@ -213,10 +221,10 @@
                   <g opacity=".32" fill="none" stroke-linecap="round" stroke-linejoin="round">
                     <path
                       d="M74 162 C 110 74, 152 74, 174 146 C 194 206, 232 198, 258 124 C 284 52, 336 52, 362 126 C 386 190, 434 188, 482 104"
-                      stroke="#4f7c8a" stroke-width="11" />
+                      stroke="#58878c" stroke-width="11" />
                     <path
                       d="M74 162 C 110 74, 152 74, 174 146 C 194 206, 232 198, 258 124 C 284 52, 336 52, 362 126 C 386 190, 434 188, 482 104"
-                      stroke="#8ad4d2" stroke-width="2" stroke-opacity=".6" />
+                      stroke="#b6f6ea" stroke-width="2" stroke-opacity=".6" />
                   </g>
 
                   <!-- Phase 0: Problem & Hotspot Constraint Definition -->
@@ -224,39 +232,39 @@
                     <path
                       d="M74 162 C 110 74, 152 74, 174 146 C 194 206, 232 198, 258 124 C 284 52, 336 52, 362 126 C 386 190, 434 188, 482 104"
                       fill="none" stroke="url(#ribbonGrad)" stroke-width="6" stroke-linecap="round" opacity=".82" />
-                    <circle cx="288" cy="118" r="58" fill="#e4be84" fill-opacity=".1" stroke="#e4be84"
+                    <circle cx="288" cy="118" r="58" fill="#a35f20" fill-opacity=".1" stroke="#a35f20"
                       stroke-width="1.4" stroke-dasharray="5 5" />
-                    <circle cx="288" cy="118" r="32" fill="#e4be84" fill-opacity=".14" stroke="#f5d49b"
+                    <circle cx="288" cy="118" r="32" fill="#a35f20" fill-opacity=".14" stroke="#854512"
                       stroke-width="1.2" />
-                    <g stroke="#f5d49b" stroke-width="1.2" opacity=".85">
+                    <g stroke="#854512" stroke-width="1.2" opacity=".85">
                       <line x1="288" y1="48" x2="288" y2="70" />
                       <line x1="288" y1="166" x2="288" y2="188" />
                       <line x1="218" y1="118" x2="240" y2="118" />
                       <line x1="336" y1="118" x2="358" y2="118" />
                     </g>
-                    <g fill="#f5d49b" filter="url(#softGlow)">
+                    <g fill="#854512" filter="url(#softGlow)">
                       <circle cx="268" cy="108" r="4.5" />
                       <circle cx="298" cy="96" r="4.5" />
                       <circle cx="312" cy="128" r="4.5" />
                     </g>
-                    <line x1="336" y1="78" x2="388" y2="54" stroke="#e4be84" stroke-width="1" />
-                    <rect x="388" y="38" width="144" height="34" rx="6" fill="#13212c" stroke="#e4be84"
+                    <line x1="336" y1="78" x2="388" y2="54" stroke="#a35f20" stroke-width="1" />
+                    <rect x="388" y="38" width="144" height="34" rx="6" fill="#fafdff" stroke="#a35f20"
                       stroke-opacity=".55" />
-                    <text x="400" y="53" fill="#f5d49b" font-family="monospace" font-size="9.5"
+                    <text x="400" y="53" fill="#854512" font-family="monospace" font-size="9.5"
                       font-weight="600">HOTSPOT CONSTRAINTS</text>
-                    <text x="400" y="65" fill="#cbd8dc" font-size="9">結合部位と位置関係を指定</text>
+                    <text x="400" y="65" fill="#304d55" font-size="9">結合部位と位置関係を指定</text>
                   </g>
 
                   <!-- Phase 1: Diffusion Backbone Generation -->
                   <g data-phase="1">
                     <!-- Denoising flow arrows -->
-                    <g stroke="#7fd4d1" stroke-opacity=".42" stroke-width="1.2" stroke-dasharray="3 3" fill="none">
+                    <g stroke="#006860" stroke-opacity=".42" stroke-width="1.2" stroke-dasharray="3 3" fill="none">
                       <path d="M116 48 Q 134 78 148 106" />
                       <path d="M220 208 Q 238 176 254 138" />
                       <path d="M358 44 Q 344 74 334 94" />
                       <path d="M460 194 Q 442 162 426 144" />
                     </g>
-                    <g fill="#7fd4d1" opacity=".48">
+                    <g fill="#006860" opacity=".48">
                       <circle cx="116" cy="48" r="3" />
                       <circle cx="220" cy="208" r="3" />
                       <circle cx="358" cy="44" r="3" />
@@ -274,17 +282,17 @@
                     <path
                       d="M74 162 C 110 74, 152 74, 174 146 C 194 206, 232 198, 258 124 C 284 52, 336 52, 362 126 C 386 190, 434 188, 482 104"
                       fill="none" stroke="url(#amberGrad)" stroke-width="4.5" stroke-linecap="round" />
-                    <g fill="#f5d49b">
+                    <g fill="#854512">
                       <circle cx="148" cy="106" r="4" />
                       <circle cx="254" cy="136" r="4" />
                       <circle cx="334" cy="94" r="4" />
                       <circle cx="426" cy="144" r="4" />
                     </g>
-                    <rect x="372" y="34" width="160" height="34" rx="6" fill="#13212c" stroke="#7fd4d1"
+                    <rect x="372" y="34" width="160" height="34" rx="6" fill="#fafdff" stroke="#006860"
                       stroke-opacity=".5" />
-                    <text x="384" y="49" fill="#7fd4d1" font-family="monospace" font-size="9.5" font-weight="600">DE
+                    <text x="384" y="49" fill="#006860" font-family="monospace" font-size="9.5" font-weight="600">DE
                       NOVO BACKBONE</text>
-                    <text x="384" y="61" fill="#cbd8dc" font-size="9">ノイズから立体構造を生成</text>
+                    <text x="384" y="61" fill="#304d55" font-size="9">ノイズから立体構造を生成</text>
                   </g>
 
                   <!-- Phase 2: Inverse Folding Sequence Design -->
@@ -293,7 +301,7 @@
                       d="M74 162 C 110 74, 152 74, 174 146 C 194 206, 232 198, 258 124 C 284 52, 336 52, 362 126 C 386 190, 434 188, 482 104"
                       fill="none" stroke="url(#ribbonGrad)" stroke-width="5.5" stroke-linecap="round" />
                     <!-- Connectors from backbone nodes to residue badges -->
-                    <g stroke="#e4be84" stroke-opacity=".6" stroke-width="1" stroke-dasharray="2 2">
+                    <g stroke="#a35f20" stroke-opacity=".6" stroke-width="1" stroke-dasharray="2 2">
                       <line x1="126" y1="100" x2="126" y2="62" />
                       <line x1="196" y1="176" x2="196" y2="62" />
                       <line x1="258" y1="124" x2="258" y2="62" />
@@ -301,7 +309,7 @@
                       <line x1="378" y1="154" x2="378" y2="62" />
                       <line x1="444" y1="152" x2="444" y2="62" />
                     </g>
-                    <g fill="#f5d49b">
+                    <g fill="#854512">
                       <circle cx="126" cy="100" r="4" />
                       <circle cx="196" cy="176" r="4" />
                       <circle cx="258" cy="124" r="4" />
@@ -311,20 +319,20 @@
                     </g>
                     <!-- Sequence token chips -->
                     <g font-family="monospace" font-size="11" font-weight="600" text-anchor="middle">
-                      <rect x="112" y="40" width="28" height="24" rx="5" fill="#182c38" stroke="#7fd4d1" /><text x="126"
-                        y="56" fill="#e6faf8">A</text>
-                      <rect x="182" y="40" width="28" height="24" rx="5" fill="#2c251b" stroke="#e4be84" /><text x="196"
-                        y="56" fill="#ffebc8">L</text>
-                      <rect x="244" y="40" width="28" height="24" rx="5" fill="#182c38" stroke="#7fd4d1" /><text x="258"
-                        y="56" fill="#e6faf8">V</text>
-                      <rect x="302" y="40" width="28" height="24" rx="5" fill="#2c251b" stroke="#e4be84" /><text x="316"
-                        y="56" fill="#ffebc8">E</text>
-                      <rect x="364" y="40" width="28" height="24" rx="5" fill="#182c38" stroke="#7fd4d1" /><text x="378"
-                        y="56" fill="#e6faf8">K</text>
-                      <rect x="430" y="40" width="28" height="24" rx="5" fill="#2c251b" stroke="#e4be84" /><text x="444"
-                        y="56" fill="#ffebc8">I</text>
+                      <rect x="112" y="40" width="28" height="24" rx="5" fill="#d3f0e9" stroke="#006860" /><text x="126"
+                        y="56" fill="#174644">A</text>
+                      <rect x="182" y="40" width="28" height="24" rx="5" fill="#fcedd6" stroke="#a35f20" /><text x="196"
+                        y="56" fill="#8d430b">L</text>
+                      <rect x="244" y="40" width="28" height="24" rx="5" fill="#d3f0e9" stroke="#006860" /><text x="258"
+                        y="56" fill="#174644">V</text>
+                      <rect x="302" y="40" width="28" height="24" rx="5" fill="#fcedd6" stroke="#a35f20" /><text x="316"
+                        y="56" fill="#8d430b">E</text>
+                      <rect x="364" y="40" width="28" height="24" rx="5" fill="#d3f0e9" stroke="#006860" /><text x="378"
+                        y="56" fill="#174644">K</text>
+                      <rect x="430" y="40" width="28" height="24" rx="5" fill="#fcedd6" stroke="#a35f20" /><text x="444"
+                        y="56" fill="#8d430b">I</text>
                     </g>
-                    <text x="280" y="206" text-anchor="middle" fill="#b7cbd0" font-family="monospace"
+                    <text x="280" y="206" text-anchor="middle" fill="#305767" font-family="monospace"
                       font-size="9.5">p(Sequence | Backbone) — 主鎖に合う配列</text>
                   </g>
 
@@ -339,15 +347,15 @@
                       d="M76 168 C 114 82, 156 80, 179 150 C 199 210, 236 198, 263 128 C 290 60, 340 58, 367 132 C 392 195, 438 192, 486 112"
                       fill="none" stroke="url(#amberGrad)" stroke-width="3.2" stroke-dasharray="6 4"
                       stroke-linecap="round" />
-                    <circle cx="316" cy="84" r="24" fill="#e4be84" fill-opacity=".12" stroke="#f5d49b"
+                    <circle cx="316" cy="84" r="24" fill="#a35f20" fill-opacity=".12" stroke="#854512"
                       stroke-width="1.3" />
-                    <line x1="336" y1="70" x2="376" y2="52" stroke="#f5d49b" stroke-width="1" />
-                    <rect x="376" y="34" width="158" height="44" rx="6" fill="#13212c" stroke="#e4be84"
+                    <line x1="336" y1="70" x2="376" y2="52" stroke="#854512" stroke-width="1" />
+                    <rect x="376" y="34" width="158" height="44" rx="6" fill="#fafdff" stroke="#a35f20"
                       stroke-opacity=".6" />
-                    <text x="388" y="49" fill="#f5d49b" font-family="monospace" font-size="9.5" font-weight="600">REFOLD
+                    <text x="388" y="49" fill="#854512" font-family="monospace" font-size="9.5" font-weight="600">REFOLD
                       &amp; QC GATE</text>
-                    <text x="388" y="62" fill="#d5e2e5" font-size="9">設計と再予測の結果を比較</text>
-                    <text x="388" y="73" fill="#9eb4ba" font-size="8.2">結合の確認には実験が必要</text>
+                    <text x="388" y="62" fill="#1f4852" font-size="9">設計と再予測の結果を比較</text>
+                    <text x="388" y="73" fill="#445e64" font-size="8.2">結合の確認には実験が必要</text>
                   </g>
                 </svg>
                 <div class="pipeline-detail" aria-live="polite">
@@ -355,7 +363,7 @@
                   <span id="phaseText">文献と公開されている立体構造を調べ、標的のどこにバインダーを結合させたいかを決めました。</span>
                 </div>
               </div>
-              <div class="visual-caption design-bridge">
+              <div class="visual-caption phase-links">
                 <a id="phaseScene" href="#designJourney">3Dで形の変化を見る ↓</a>
                 <span><a href="#designGeometry" data-graph-example>8番目と46番目の距離を3Dで見る ↓</a></span>
               </div>
@@ -382,7 +390,7 @@
           <div class="exhibit-copy">
             <div class="exhibit-index">03 / OBJECT-CENTRIC LEARNING</div>
             <h3 class="jp" id="title-world">世界モデルと物体分離</h3>
-            <p class="case-lead">重なり合う物体を、別々の領域として捉えられるか。</p>
+            <p class="case-lead">重なり合う物体を、<wbr>別々の領域として捉えられるか。</p>
             <p>世界モデル講座の演習で、STEVEを使って動画を物体ごとの領域に分けました。前景の分け方を維持できる設定の中から、物体の輪郭によりよく合う推論時の補正を選びました。</p>
             <p class="method-line">PyTorch · Slot Attention · AdamW</p>
             <figure class="steps">
@@ -408,12 +416,12 @@
           <div class="exhibit-copy">
             <div class="exhibit-index">04 / STRUCTURE QUALITY</div>
             <h3 class="jp" id="title-ensemble">BioEmu-2の構造検査</h3>
-            <p class="case-lead">標準検査を通った構造を、原子間の距離でもう一度調べる。</p>
+            <p class="case-lead">標準検査を通った構造に、<wbr>原子同士の衝突は残っているか。</p>
             <p>BioEmu-2が生成したVAMP721とPICALM1aの複合体を独自に検査しました。2本の鎖の間で、水素を除く原子（重原子）同士の距離をSciPyで計算しました。</p>
             <p>重原子間の距離が2.2 Å未満なら、衝突があると判定しました。該当した2件の最短距離は、それぞれ2.02 Åと1.62 Åでした。</p>
             <div class="exhibit-metrics" role="group" aria-label="構造の検査結果">
               <div class="exhibit-metric"><strong>8 / 8</strong><span>標準検査を通過</span></div>
-              <div class="exhibit-metric"><strong>2,411.3<small> Å²</small></strong><span>平均埋没表面積（片側）</span></div>
+              <div class="exhibit-metric"><strong>2,411.3<small> Å²</small></strong><span>平均埋没表面積<wbr><span>（片側）</span></span></div>
               <div class="exhibit-metric"><strong>2 / 8</strong><span>追加検査で衝突</span></div>
             </div>
             <details class="case-note">
@@ -427,35 +435,35 @@
           </div>
           <div class="exhibit-visual">
             <div class="visual-frame">
-              <div class="visual-toolbar"><span><i class="live-mark"></i>VAMP721–PICALM1a</span><span>BioEmu-2 · pytest
+              <div class="visual-toolbar"><span>VAMP721–PICALM1a</span><span>BioEmu-2 · pytest
                   + Ruff CI</span></div>
               <div class="data-chart">
                 <div class="chart-title"><span>鎖間のCα接触数（8 Å未満）</span></div>
                 <div class="frame-bars" role="group" aria-label="構造候補ごとの接触ペア数。各棒を選択できます。">
                   <button type="button" class="frame-bar" data-frame="0" aria-pressed="true"
                     aria-label="構造 1、接触数 84"><span>84</span><span class="bar"
-                      style="--bar:64%"></span><span>1</span></button>
+                      style="--contacts:84"></span><span>1</span></button>
                   <button type="button" class="frame-bar" data-frame="1" aria-pressed="false"
                     aria-label="構造 2、接触数 104"><span>104</span><span class="bar"
-                      style="--bar:79%"></span><span>2</span></button>
+                      style="--contacts:104"></span><span>2</span></button>
                   <button type="button" class="frame-bar" data-frame="2" aria-pressed="false"
                     aria-label="構造 3、接触数 103"><span>103</span><span class="bar"
-                      style="--bar:78%"></span><span>3</span></button>
+                      style="--contacts:103"></span><span>3</span></button>
                   <button type="button" class="frame-bar" data-frame="3" aria-pressed="false"
                     aria-label="構造 4、接触数 92"><span>92</span><span class="bar"
-                      style="--bar:70%"></span><span>4</span></button>
+                      style="--contacts:92"></span><span>4</span></button>
                   <button type="button" class="frame-bar" data-frame="4" aria-pressed="false"
                     aria-label="構造 5、接触数 81"><span>81</span><span class="bar"
-                      style="--bar:61%"></span><span>5</span></button>
+                      style="--contacts:81"></span><span>5</span></button>
                   <button type="button" class="frame-bar" data-frame="5" aria-pressed="false"
                     aria-label="構造 6、接触数 110"><span>110</span><span class="bar"
-                      style="--bar:84%"></span><span>6</span></button>
+                      style="--contacts:110"></span><span>6</span></button>
                   <button type="button" class="frame-bar" data-frame="6" aria-pressed="false"
                     aria-label="構造 7、接触数 81"><span>81</span><span class="bar"
-                      style="--bar:61%"></span><span>7</span></button>
+                      style="--contacts:81"></span><span>7</span></button>
                   <button type="button" class="frame-bar" data-frame="7" aria-pressed="false"
                     aria-label="構造 8、接触数 80"><span>80</span><span class="bar"
-                      style="--bar:60%"></span><span>8</span></button>
+                      style="--contacts:80"></span><span>8</span></button>
                 </div>
                 <div class="ensemble-selection" aria-live="polite"><span id="ensembleFrame">構造 1 / 8（衝突あり、最短距離 2.02 Å）</span><strong id="ensembleContacts">84 ペア</strong></div>
               </div>
@@ -481,7 +489,7 @@
           <div class="exhibit-copy">
             <div class="exhibit-index">05 / SPEECH AI</div>
             <h3 class="jp" id="title-speech">English Expressions</h3>
-            <p class="case-lead">録音した英語を、発音辞書と一音ずつ比べる。</p>
+            <p class="case-lead">録音した英語を、<wbr>発音辞書と一音ずつ比べる。</p>
             <p>英語の例文を聞いて発音を練習できるWebアプリを開発しました。Kokoroでお手本の音声を合成し、HuBERTで学習者の録音から音の並び（音素列）を推定します。</p>
             <p>録音は端末内で処理します。推定した音素列を発音辞書と照らし合わせると、抜けた音や別の音に置き換わった箇所を確認できます。お手本の音声は保存し、次の再生時に再利用します。</p>
             <details class="case-note">
@@ -497,7 +505,7 @@
           </div>
           <div class="exhibit-visual">
             <div class="visual-frame">
-              <div class="visual-toolbar"><span><i class="live-mark"></i>音声の処理フロー</span><span>Web Worker · WASM</span></div>
+              <div class="visual-toolbar"><span>音声の処理フロー</span><span>Web Worker · WASM</span></div>
               <div class="audio-path">
                 <h4>お手本を聞く</h4>
                 <ol>
@@ -517,7 +525,7 @@
           <div class="exhibit-copy">
             <div class="exhibit-index">06 / iOS APPLICATION</div>
             <h3 class="jp" id="title-part5">Part5 Pro</h3>
-            <p class="case-lead">模試で間違えた問題を、自動で復習リストに加える。</p>
+            <p class="case-lead">模試で間違えた問題を、<wbr>自動で復習リストに加える。</p>
             <p>TOEIC Part 5の対策アプリをSwiftUIで開発し、App Storeで公開しました。開発版では、演習・模試・タイムアタックで間違えた問題を復習に登録し、登録済みの問題は解答履歴に応じて次の出題までの間隔を更新します（SM-2方式）。</p>
             <p>2026年11月19日に開発版の教材<strong>3,966問（59ファイル）</strong>を検査した結果、問題IDの重複や、正解番号が選択肢の範囲を外れる誤りは見つかりませんでした。</p>
             <details class="case-note">
@@ -530,7 +538,7 @@
           </div>
           <div class="exhibit-visual">
             <div class="visual-frame">
-              <div class="visual-toolbar"><span><i class="live-mark"></i>Part5 Pro / アプリ画面</span><span>SwiftUI ·
+              <div class="visual-toolbar"><span>Part5 Pro / アプリ画面</span><span>SwiftUI ·
                   iOS</span></div>
               <div class="exhibit-tabs" role="group" aria-label="Part5 Proの画面を切り替える">
                 <button type="button" data-gallery="part" data-index="0" aria-pressed="true">ホーム</button>
@@ -562,7 +570,7 @@
           <div class="exhibit-copy">
             <div class="exhibit-index">07 / TEACHING &amp; OPERATIONS</div>
             <h3 class="jp" id="title-gci">GCI World</h3>
-            <p class="case-lead">受講生が迷った箇所を、次の案内や質問項目に反映する。</p>
+            <p class="case-lead">受講生が迷った箇所を、<wbr>次の案内や質問項目に反映する。</p>
             <p>東京大学の松尾・岩澤研究室が英語で開講するデータサイエンス講座で、ティーチングアシスタント（TA）を務めています。受講生からの質問に答え、受講ガイドの編集やライブクイズの運営も担当しています。</p>
             <div class="exhibit-actions"><a class="exhibit-link" href="https://weblab.t.u-tokyo.ac.jp/news/2026_07-27-02/">講座の公式紹介 ↗</a></div>
           </div>
@@ -578,8 +586,8 @@
           <div class="exhibit-copy">
             <div class="exhibit-index">08 / INTERACTIVE 3D</div>
             <h3 class="jp" id="title-morphe">Morphē</h3>
-            <p class="case-lead">配列の8番目と46番目。折り畳むと、どれほど近づくでしょうか。</p>
-            <p>タンパク質設計の仕組みを5つの場面でたどる3D展示を制作しました。公開されている立体構造を使い、配列上での位置と、空間での距離を見比べられるようにしました。「03 距離」では、8番目と46番目のアミノ酸の間隔がわずか5.66 Å（Cα原子間）だと分かります。</p>
+            <p class="case-lead">配列の8番目と46番目。<wbr>立体構造ではどれほど近いか。</p>
+            <p>タンパク質設計の仕組みを5つの場面でたどる3D展示を制作しました。公開されている立体構造を使い、配列上での位置と、空間での距離を見比べられるようにしました。「03 距離」では、8番目と46番目のアミノ酸の間隔が5.66 Å（Cα原子間）だと分かります。</p>
             <div class="exhibit-actions">
               <a class="exhibit-link" id="graphExample" data-graph-example href="#designGeometry">8番目と46番目を3Dで比べる ↓</a>
               <a class="secondary-link" href="#designJourney">最初から見る ↓</a>
@@ -598,7 +606,7 @@
           <div class="exhibit-copy">
             <div class="exhibit-index">09 / RESEARCH INTERESTS · 未実施</div>
             <h3 class="jp" id="title-molecules">分子特性予測とGNN</h3>
-            <p class="case-lead">学習データにない骨格を持つ分子の性質も予測できるか。</p>
+            <p class="case-lead">学習データにない骨格の分子でも、<wbr>水溶解度を予測できるか。</p>
             <p>水への溶けやすさを例に、2つの手法を比べる計画を立てました。一方は分子の特徴をあらかじめ数値で与え、もう一方は原子のつながりからモデルに特徴を学習させます。</p>
             <p class="case-boundary">研究構想の段階です。モデルの学習と性能評価は今後の課題です。</p>
 
@@ -798,6 +806,7 @@
     </footer>
   </div>
 
+  <script type="module" src="assets/js/plate.mjs"></script>
   <script defer src="assets/js/exhibition.js"></script>
   <script type="module" src="assets/js/design.js"></script>
 </body>

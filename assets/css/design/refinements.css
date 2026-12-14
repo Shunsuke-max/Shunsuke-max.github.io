@@ -16,7 +16,6 @@
   }
 }
 
-
 .design-residue-picker {display:inline-flex;align-items:center;gap:5px;}
 .design-residue-picker select {background:#132a34;color:var(--text);border:1px solid var(--line-strong);border-radius:5px;padding:3px 5px;font:inherit;}
 .design-deviation[hidden] {display:none;}
@@ -48,19 +47,7 @@
   height: 1px;
   pointer-events: none;
 }
-.design-bridge {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 18px;
-  align-items: center;
-}
-.design-bridge a {
-  font-weight: 600;
-  display: inline-block;
-  padding: 6px 0;
-  text-underline-offset: 4px;
-  text-decoration: underline;
-}
+
 .design-top { top: 18px; }
 .design-sources { top: 60px; }
 .design-orbit-note {
@@ -82,7 +69,7 @@
 #designOrbitReset, #designPrev {
   font: 500 .8rem/1.4 var(--font-body);
   border: 1px solid var(--line-strong);
-  border-radius: 999px;
+  border-radius: 4px;
   background: var(--surface-glass);
   padding: 5px 12px;
   color: var(--text);

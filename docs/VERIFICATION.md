@@ -4,7 +4,7 @@
 
 ## 段階ごとの確認
 
-以下はそれぞれのコミットで実行した検査。最終差分はPRの最新の checks と webgl の両方で確認する。公開中の main には変更を反映していない。
+以下は [PR #24](https://github.com/Shunsuke-max/Shunsuke-max.github.io/pull/24) で実行した検査。2026年12月14日に [6dbcf67](https://github.com/Shunsuke-max/Shunsuke-max.github.io/commit/6dbcf67bdadb21dc85b0313e8d3cfc6eaf67e9ba) として main に取り込んだ。その後のデザイン変更は[視覚設計と検証記録](ART-DIRECTION.md)と [PR #25 の検査](https://github.com/Shunsuke-max/Shunsuke-max.github.io/pull/25/checks)にまとめた。
 
 |段階・実行ログ|結果|コードと画面のレビューで確認したこと|
 |---|---|---|

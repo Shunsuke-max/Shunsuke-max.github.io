@@ -66,6 +66,13 @@ export async function online(browser) {
         return img.src;
       }));
     }
+    await page.locator('[data-view="distances"]').press('Enter');
+    await page.waitForFunction(() => document.querySelector('.plate-caption').textContent.includes('5.66 Å'));
+    assert.equal(await page.locator('.structure').getAttribute('href'), '#designGeometry');
+    assert.ok(await page.locator('#distances').isVisible());
+    await page.locator('[data-view="structure"]').press('Space');
+    assert.equal(await page.locator('.structure').getAttribute('href'), '#designJourney');
+    assert.ok(await page.locator('.structure img').isVisible());
     await decode('.structure img');
     await decode('.ensemble-figure');
     for (const group of ['fold','part']) {
