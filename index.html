@@ -286,13 +286,16 @@
                   <span id="phaseText">文献と公開されている立体構造を調べ、標的のどこにバインダーを結合させたいかを決めました。</span>
                 </div>
               </div>
-              <p class="visual-caption">工程を選ぶと、その段階で使った情報やモデルを確認できます。</p>
+              <div class="visual-caption design-bridge">
+                <a id="phaseScene" href="#designJourney">3Dで形の変化を見る ↓</a>
+                <span>解説にはコンペとは別の公開構造（PDB 8ZNL）を使います。</span>
+              </div>
             </div>
           </div>
           <section class="proposal" aria-labelledby="proposal-title">
             <div>
               <p class="exhibit-index">コンペ後の自主研究計画（未実施）</p>
-              <h4 id="proposal-title">実験データを使えば、結合する候補をより正確に選べるか。</h4>
+              <h4 id="proposal-title" tabindex="-1">実験データを使えば、結合する候補をより正確に選べるか。</h4>
               <p>コンペでは、構造予測の信頼度を示す2つの指標を使いました。ipTMは分子同士の位置関係、pLDDTは局所的な構造に関する指標です。</p>
               <p>どちらの指標からも、実際に結合するか、どれほど強く結合するかは直接分かりません。そこで、公開されている実験結果を使って結合の有無を予測する方法を考えました。</p>
             </div>
@@ -550,9 +553,12 @@
           <div class="exhibit-copy">
             <div class="exhibit-index">09 / INTERACTIVE 3D</div>
             <h3 class="jp" id="title-morphe">Morphē</h3>
-            <p class="case-lead">配列の8番目と46番目のアミノ酸は、立体構造ではどれくらい近いか。</p>
-            <p>タンパク質設計の5つの工程をたどれる3D展示を制作しました。工程03で8番目と46番目のアミノ酸残基を選ぶと、配列上では離れていても、立体構造ではCα原子間の距離が5.66 Åしかないことが分かります。</p>
-            <div class="exhibit-actions"><a class="exhibit-link" href="#designJourney">5工程の3D展示へ ↓</a></div>
+            <p class="case-lead">配列の8番目と46番目。折り畳むと、どれほど近づくでしょうか。</p>
+            <p>タンパク質設計の5つの工程をたどれる3D展示を制作しました。公開されている立体構造を使い、配列上での位置と、空間での距離を見比べられるようにしました。工程03では、8番目と46番目のアミノ酸の間隔がわずか5.66 Å（Cα原子間）だと分かります。</p>
+            <div class="exhibit-actions">
+              <a class="exhibit-link" id="graphExample" href="#designGeometry">8番目と46番目を3Dで比べる ↓</a>
+              <a class="secondary-link" href="#designJourney">最初から見る ↓</a>
+            </div>
             <div class="exhibit-secondary-links"><a class="secondary-link" href="https://github.com/Shunsuke-max/Shunsuke-max.github.io">可視化の実装 ↗</a></div>
           </div>
           <div class="study-notes" role="group" aria-label="3D展示の検証範囲">
@@ -568,16 +574,32 @@
         </div>
       </section>
 <div id="designJourney" class="design-journey">
+  <!-- Native fragment targets share the same scroll positions as the viewer controls. -->
+  <span class="design-stop" id="designAtoms" style="--at: .356" aria-hidden="true"></span>
+  <span class="design-stop" id="designGeometry" style="--at: .414" aria-hidden="true"></span>
+  <span class="design-stop" id="designSequenceScene" style="--at: .76" aria-hidden="true"></span>
+  <span class="design-stop" id="designCompare" style="--at: .84" aria-hidden="true"></span>
   <section id="design" class="design-stage" data-design-step="0" data-aa-choice="A" data-compare="close" data-autoplay="false" aria-label="AIを使ったタンパク質設計の5工程">
     <div class="design-visual" aria-hidden="true"><canvas id="designCanvas"></canvas><div id="designWebGL"></div></div>
     <div class="design-shade" aria-hidden="true"></div>
-    <div class="design-top"><a href="#works">研究・開発へ ↑</a></div>
+    <div class="design-top"><a href="#works">一覧へ ↑</a><a href="#work-design">コンペの解説へ ↑</a>
+      <div class="design-orbit-note" id="designOrbitNote">
+        <span>↔ ドラッグで回転</span>
+        <button type="button" id="designOrbitReset" hidden>↺ 向きを戻す</button>
+      </div>
+    </div>
+    <div id="designOrbit" role="slider" tabindex="0" aria-label="模型を左右に回転" aria-valuenow="0" aria-valuemin="-180" aria-valuemax="180" aria-valuetext="自動表示"></div>
     <div class="design-copy">
       <div class="design-kicker" id="designKicker">01 / 05 — DIFFUSION</div>
-      <h2 id="designTitle">ノイズから<br>バインダーを生成する</h2>
-      <p id="designDescription">PD-L1に結合する小型タンパク質（バインダー）が、ノイズから形を成す様子を模式図で示します。</p>
+      <h2 id="designTitle" aria-live="polite" aria-atomic="true">ノイズから<br>バインダーを生成する</h2>
+      <p id="designDescription">PD-L1に結合する小型タンパク質（バインダー）の形が、点の集まりから現れます。スライダーを動かしてみてください。</p>
       <div class="design-formula-row">
-        <span id="designTimeStep" class="design-timestep" aria-hidden="true">t = 1.00</span>
+        <label class="design-scrubber">
+          <span>ノイズ</span>
+          <input id="designScrub" type="range" min="0" max="100" value="0" aria-label="形が現れる過程をたどる">
+          <span>立体構造</span>
+          <span id="designTimeStep" class="design-timestep" aria-hidden="true">t = 1.00</span>
+        </label>
         <button id="designReplay" class="design-replay" type="button">↺ 最初から再生</button>
         <button id="designSiteInspect" class="design-replay" type="button" aria-pressed="false" disabled>結合面だけ</button>
         <button id="designFit" class="design-replay" type="button" aria-pressed="false" disabled>結合した形</button>
@@ -615,7 +637,7 @@
     </dialog>
     <div id="designSequencePanel" class="design-sequence" hidden>
       <div class="design-seq-head"><span id="designSequenceLabel">参照配列</span><span id="designSequenceCount">0 / 58</span></div>
-      <div id="designSequence" class="design-residues"></div>
+      <div id="designSequence" class="design-residues" role="group" aria-label="配列上で残基を選択"></div>
       <div class="design-choice">
         <label class="design-residue-picker">残基 <select id="designSequenceSelect" aria-label="側鎖を比較する残基" disabled></select></label><span id="designSequenceFocus">注目残基の候補例</span>
         <div class="design-choice-options" aria-label="アミノ酸の選択例">
@@ -633,7 +655,7 @@
         </svg>
         <span id="designChoiceNote" aria-live="polite">A：アラニン（小型・疎水性）</span>
       </div>
-      <p>配列は実験構造に基づきます。側鎖の候補は模式図です。</p>
+      <p id="designSequenceHint">文字を選ぶと、模型の同じ位置が光ります。側鎖の例は模式図です。</p>
     </div>
     <div id="designEvaluate" class="design-evaluate" hidden>
       <div class="design-eval-key" aria-label="色の意味">
@@ -642,7 +664,7 @@
         <span><i class="design-dot target"></i> PD-L1</span>
         <span><i class="design-dot coral design-deviation-dot"></i> 位置のずれ</span>
       </div>
-      <div class="design-eval-summary" id="designEvalSummary" aria-live="polite">ずれ：小（候補に残す例）</div>
+      <div class="design-eval-summary" id="designEvalSummary" aria-live="polite">ずれが小さい例です。2つの形はほぼ重なります。</div>
       <div class="design-compare-options" aria-label="模式的な構造比較の切替">
         <button type="button" data-compare="close" aria-pressed="true">ずれが小さい例</button>
         <button type="button" data-compare="different" aria-pressed="false">ずれが大きい例</button>
@@ -652,22 +674,23 @@
         <div class="design-deviation-chart"><span id="designDeviationScale" class="design-deviation-scale">—</span><div id="designDeviationBars" class="design-deviation-bars" aria-hidden="true"></div></div>
         <label class="design-deviation-control">残基 <input id="designDeviationSelect" type="range" min="1" max="58" value="8" aria-label="位置のずれを確認する残基"></label>
       </div>
-      <p>ここでは説明用に座標をずらしています。結合や機能の確認には実験が必要です。</p>
+      <p>座標のずれは説明用に加えました。形が似ていても、結合や機能の確認には実験が必要です。</p>
       <a href="https://shunsuke-max.github.io/foldlens-portfolio/">FoldLensで実際の予測構造を比較する ↗</a>
     </div>
     <div class="design-bottom">
-      <div class="design-step-nav" aria-label="設計の5工程">
-        <button type="button" data-design-jump="0" aria-current="step"><span>01 / DIFFUSION</span><strong>ノイズから構造を生成する</strong></button>
-        <button type="button" data-design-jump="1"><span>02 / RFD3</span><strong>標的に合わせて原子を配置する</strong></button>
-        <button type="button" data-design-jump="2"><span>03 / GEOMETRY</span><strong>立体構造をグラフで表す</strong></button>
-        <button type="button" data-design-jump="3"><span>04 / PROTEINMPNN</span><strong>構造に合う配列を設計する</strong></button>
-        <button type="button" data-design-jump="4"><span>05 / VALIDATION</span><strong>構造を再予測して検証する</strong></button>
+      <div class="design-step-nav" role="group" aria-label="設計の5工程">
+        <button type="button" data-design-jump="0" aria-current="step" aria-label="01 ノイズから構造を生成する"><span>01 / DIFFUSION</span><strong>ノイズから構造を生成する</strong><b aria-hidden="true">生成</b></button>
+        <button type="button" data-design-jump="1" aria-label="02 標的に合わせて原子を配置する"><span>02 / RFD3</span><strong>標的に合わせて原子を配置する</strong><b aria-hidden="true">原子</b></button>
+        <button type="button" data-design-jump="2" aria-label="03 立体構造をグラフで表す"><span>03 / GEOMETRY</span><strong>立体構造をグラフで表す</strong><b aria-hidden="true">距離</b></button>
+        <button type="button" data-design-jump="3" aria-label="04 構造に合う配列を設計する"><span>04 / PROTEINMPNN</span><strong>構造に合う配列を設計する</strong><b aria-hidden="true">配列</b></button>
+        <button type="button" data-design-jump="4" aria-label="05 構造を再予測して検証する"><span>05 / VALIDATION</span><strong>構造を再予測して検証する</strong><b aria-hidden="true">比較</b></button>
       </div>
       <div class="design-bottom-line">
         <span id="designDisclosure">説明用の模式図 · AIによる推論は未実施</span>
         <div class="design-bottom-actions">
+          <button id="designPrev" type="button" disabled>← 前へ</button>
           <button id="designAutoplay" type="button">▶ 自動で再生</button>
-          <button id="designNext" type="button">次へ：原子配置 ↓</button>
+          <button id="designNext" type="button">原子を見る →</button>
         </div>
       </div>
       <div class="design-track" aria-hidden="true"><span id="designProgress"></span></div>
