@@ -36,7 +36,7 @@ jobs:
           document.body.innerHTML='';
           document.body.style='display:grid;grid-template-columns:repeat(3,1fr);margin:0;background:#f6fbfa';
           window.analyze=async()=>{};
-          for(const v of [-1.25,-.82,-.42,-.06,.26,.63]){
+          for(const v of [-.88,-.45,-.15,.1,.36,.69]){
           let canvas=document.createElement('canvas');
           canvas.width=1080;canvas.height=900;canvas.style.width='540px';document.body.append(canvas);
           weave(canvas,v,36);
@@ -47,5 +47,5 @@ jobs:
           END_RENDER
       - uses: actions/upload-artifact@v7
         with:
-          name: rnd2-review
+          name: rnd3-review
           path: artifacts/visual/

@@ -3,9 +3,12 @@
 const tau = 2 * Math.PI;
 const { cos, sin } = Math;
 
-function orbit(t, view) {
-  const r = 2.08 + 1.01 * cos(3 * t + .18);
-  const x = r * cos(2 * t), y = r * sin(2 * t), z = 1.26 * sin(3 * t);
+function orbit(t, view, f) {
+  const phase = 3 * t + .18;
+  const twist = 2 * t + .78 * sin(phase) + .34 * f;
+  const width = (.8 + .21 * cos(4 * t + .1)) * f;
+  const r = 2.08 + 1.07 * cos(phase) + width * cos(twist);
+  const x = r * cos(2 * t), y = r * sin(2 * t), z = 1.36 * sin(3 * t) + width * sin(twist);
   const a = .37 + view, b = .49 - view / 2, c = -.64;
   const h = x * cos(a) + z * sin(a);
   const d = z * cos(a) - x * sin(a);
@@ -14,29 +17,22 @@ function orbit(t, view) {
 }
 
 function section(t, view) {
-  const [x, y, z] = orbit(t, view);
-  const [u, v, w] = orbit(t + .0001, view);
-  const dx = u - x, dy = v - y, dz = w - z;
-  const len = Math.hypot(dx, dy), tilt = dz / Math.hypot(dx, dy, dz);
-  const a = 2 * t + 1.05 * sin(3 * t) + 1.36 - view * 2;
-  const spread = .71 + .24 * sin(3 * t - .72);
-  return { x, y, z, nx: -dy / len, ny: dx / len, tilt, a, spread };
+  const [x, y, z] = orbit(t, view, 0);
+  return { x, y, z, t, view };
 }
 
 function strand(p, f) {
-  const angle = p.a + .42 * f;
-  const h = f * p.spread * cos(angle);
-  const d = f * p.spread * sin(angle) * p.tilt;
-  return [p.x + p.nx * h + p.ny * d, p.y + p.ny * h - p.nx * d];
+  const [x, y] = orbit(p.t, p.view, f);
+  return [x, y];
 }
 
 // Interpolate light along the folds rather than filling each segment uniformly.
 function pigment(t, f, z, filament) {
   const blue = .5 + .5 * sin(2 * t + .88);
   const highlight = Math.cos(6.6 * f + 2 * t - .2);
-  const light = 53 - 14 * f + 13 * sin(3 * t + 1.3) - z * 3 + highlight * 10;
-  return 'hsl(' + (169 + blue * 44) + ' ' + (56 + blue * 12) + '% ' +
-    (filament ? light - 13 : light + 8) + '% / ' + (filament ? .76 : .52) + ')';
+  const light = 57 - 17 * f + 13 * sin(3 * t + 1.3) - z * 3 + highlight * 10;
+  return 'hsl(' + (167 + blue * 45) + ' ' + (64 + blue * 6) + '% ' +
+    (filament ? light - 13 : light + 8) + '% / ' + (filament ? .76 : .56) + ')';
 }
 
 export function weave(canvas, view = 0, count = 36) {
