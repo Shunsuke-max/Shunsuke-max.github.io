@@ -491,6 +491,8 @@ function setStep(n) {
 const scenes = [journey, ...stops];
 const sceneFromHash = () => scenes.findIndex(scene => '#' + scene.id === location.hash);
 let inJourney = false;
+let chosenPosition = null;
+function releaseSelection() { chosenPosition = null; }
 function syncAddress() {
     const url = '#' + scenes[step].id;
     if (location.hash !== url) history.replaceState(history.state, '', url);
@@ -509,8 +511,11 @@ function updateScroll() {
     if (autoplay && !inJourney) stopAutoplay();
     const total = Math.max(1, journey.offsetHeight - stage.offsetHeight);
     progress = Math.max(0, Math.min(1, -journey.getBoundingClientRect().top / total));
-    const n = Math.min(4, Math.floor(progress * 5));
-    local = Math.min(1, progress * 5 - n);
+    // Focusing a control may scroll the page to center it. Keep the chosen
+    // scene until a scroll gesture, a page key, or a substantial scroll.
+    if (!inJourney || (chosenPosition !== null && Math.abs(progress - chosenPosition) > .16)) releaseSelection();
+    const n = chosenPosition === null ? Math.min(4, Math.floor(progress * 5)) : step;
+    local = Math.max(0, Math.min(1, progress * 5 - n));
     setStep(n);
     if (inJourney && (sceneFromHash() !== -1 || bounds.top < -1)) syncAddress();
     by('designProgress').style.width = (progress * 100) + '%';
@@ -595,6 +600,7 @@ function jump(n) {
     setStep(n);
     const top = scrollY + journey.getBoundingClientRect().top;
     const offset = shortScreen.matches || n === 0 ? 0 : scenes[n].offsetTop;
+    chosenPosition = shortScreen.matches ? null : offset / Math.max(1, journey.offsetHeight - stage.offsetHeight);
     window.scrollTo({ top: top + offset, behavior: 'instant' });
     if (shortScreen.matches) {
         progress = (n + .5) / scenes.length;
@@ -637,7 +643,17 @@ by('designNext').addEventListener('click', () => {
     plan.focus({ preventScroll: true });
     plan.scrollIntoView({ block: 'center', behavior: 'instant' });
 });
-window.addEventListener('wheel', () => { if (autoplay) stopAutoplay(); }, { passive: true });
+function handleScrollGesture(event) {
+    if (event.target.closest?.('dialog, #designGraphPanel, #designEvaluate, #designSequencePanel, .design-sources')) return;
+    releaseSelection();
+    if (autoplay) stopAutoplay();
+}
+window.addEventListener('wheel', handleScrollGesture, { passive: true });
+window.addEventListener('touchmove', handleScrollGesture, { passive: true });
+window.addEventListener('keydown', event => {
+    if (event.defaultPrevented || event.target.closest?.('button, input, select, summary, dialog')) return;
+    if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', ' ', 'Home', 'End'].includes(event.key)) releaseSelection();
+});
 window.addEventListener('touchstart', e => { if (autoplay && e.target !== autoplayButton) stopAutoplay(); }, { passive: true });
 stage.addEventListener('pointerdown', e => { if ((autoplay || pausedAt !== null) && !autoplayButton.contains(e.target)) stopAutoplay(); });
 window.addEventListener('keydown', e => { if ((e.target !== autoplayButton || e.key === 'Escape') && autoplay && ['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Space', ' ', 'Home', 'End', 'Escape'].includes(e.key)) stopAutoplay(); });

@@ -100,6 +100,15 @@ export async function verifyPortfolio(browser) {
       assert.match(await page.locator('#designDisclosure').innerText(), /距離は実験座標から計算/);
       assert.equal(await stage.getAttribute('data-graph-focus'), '8');
       assert.equal(await stage.getAttribute('data-graph-pair'), '46');
+      if (width === 390) {
+        // Keyboard focus and assistive tools can center the disclosure before activating it.
+        const more = page.locator('#designGraphExplore summary');
+        await more.evaluate(el => el.scrollIntoView({block: 'center'}));
+        await more.press('Enter');
+        assert.equal(await stage.getAttribute('data-design-step'), '2');
+        assert.ok(await page.locator('#designGraphK').isVisible());
+        await more.press('Enter');
+      }
       await page.locator('#designGraphMatrixOpen').click();
       assert.equal(await page.locator('#designGraphSequence [tabindex="0"]').count(), 1);
       await page.locator('#designGraphSequence [tabindex="0"]').press('End');
