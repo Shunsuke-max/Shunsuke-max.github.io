@@ -182,11 +182,12 @@ function graphLabelPositions(project) {
     const projected = points.map(project); graphProjected = projected;
     const a = projected[graphFocus], b = projected[graphPair], portrait = mobileLayout.matches;
     // Cache projected points so changes to the camera and parent transform invalidate labels.
-    const key = [width, height, graphFocus, graphPair, a.x, a.y, b.x, b.y, graphPitch, graphAngle].join(':');
+    const key = [width, height, graphFocus, graphPair, a.x, a.y, b.x, b.y, graphPitch, graphAngle, sideMatrix()].join(':');
     if (key === graphFrameKey) return;
     graphFrameKey = key;
     const yaw = Math.round(Math.atan2(Math.sin(graphAngle), Math.cos(graphAngle)) * 180 / Math.PI);
     by('designGraphHit').setAttribute('aria-valuenow', String(yaw));
+    stage.dataset.graphLayout = sideMatrix() ? 'side' : 'full';
     stage.dataset.graphFocusScreen = JSON.stringify([a.x, a.y]); stage.dataset.graphPairScreen = JSON.stringify([b.x, b.y]); stage.dataset.graphYaw = String(graphAngle);
     by('designGraphPairLabel').hidden = graphFocus === graphPair; by('designGraphPairLeader').hidden = graphFocus === graphPair;
     const ring = by('designGraphFocusRing'); ring.style.left = a.x + 'px'; ring.style.top = a.y + 'px';
@@ -201,15 +202,26 @@ function graphLabelPositions(project) {
     for (const [id, lineId, p, other] of [['designGraphFocusLabel', 'designGraphFocusLeader', a, b], ['designGraphPairLabel', 'designGraphPairLeader', b, a]]) {
         if (graphFocus === graphPair && id === 'designGraphPairLabel') continue;
         const el = by(id), leader = by(lineId), w = el.offsetWidth || 58, h = el.offsetHeight || 20;
-        const offset = portrait ? 19 : 29; let best = null, bestScore = Infinity;
-        for (let i = 0; i < 16; i++) {
+        const offset = portrait ? 25 : 36;
+        let best = null, bestScore = Infinity;
+        // Search both a near and a far ring before sacrificing legibility.
+        for (let i = 0; i < 32; i++) {
+            const radius = i < 16 ? offset : offset + 38;
             const angle = i * Math.PI / 8, dx = Math.cos(angle), dy = Math.sin(angle);
-            const x = p.x + dx * (offset + w / 2) - w / 2, y = p.y + dy * (offset + h / 2) - h / 2;
+            const x = p.x + dx * (radius + w / 2) - w / 2, y = p.y + dy * (radius + h / 2) - h / 2;
             if (x < 8 || x + w > width - 8 || y < 8 || y + h > height - 8) continue;
             const overlap = (q, r) => Math.max(0, Math.min(q.x + q.w, r.x + r.w + 8) - Math.max(q.x, r.x - 8)) * Math.max(0, Math.min(q.y + q.h, r.y + r.h + 8) - Math.max(q.y, r.y - 8));
             const rect = { x, y, w, h };
-            let penalty = placed.reduce((v, r) => v + overlap(rect, r) * 2, 0);
-            for (const q of projected) { const ddx = Math.max(x - q.x, 0, q.x - x - w), ddy = Math.max(y - q.y, 0, q.y - y - h); const distance = Math.hypot(ddx, ddy); penalty += Math.max(0, 14 - distance) * 4; }
+            let penalty = placed.some(otherBox => overlap(rect, otherBox)) ? 1e6 : 0;
+            for (const q of projected) {
+                const ddx = Math.max(x - q.x, 0, q.x - x - w);
+                const ddy = Math.max(y - q.y, 0, q.y - y - h);
+                const distance = Math.hypot(ddx, ddy);
+                // A label must clear BOTH points, especially where a helix folds back.
+                if ((q === a && distance < (portrait ? 17 : 29)) || (q === b && distance < 12)) penalty += 1e5;
+                penalty += Math.max(0, 14 - distance) * 4;
+            }
+            penalty += (radius - offset) * 1.5;
             const outward = (p.x - other.x) * dx + (p.y - other.y) * dy;
             penalty += exclusions.reduce((v, r) => v + overlap(rect, r) * 3, 0);
             const score = penalty - outward * .09 + Math.abs(dy) * 2;
@@ -230,6 +242,7 @@ function describeScene() {
     if (step === 2 && (!graphModel || graphFocus !== DEFAULT_FOCUS || graphPair !== DEFAULT_PAIR)) {
         description = 'アミノ酸を点で表し、立体構造の中で近い点同士を線で結びます。';
     }
+    if (!real && step === 1) description = '実験構造が読み込めないため、原子の配置は表示できません。';
     if (!real && step === 3) description = 'この場面では、配列の文字と模型上の位置の関係を示します。';
     by('designDescription').textContent = description;
     by('designContext').textContent = contextNotes[step];
@@ -444,7 +457,10 @@ function setStep(n) {
     if (pausedAt !== null) stopAutoplay();
     graphFromAtoms = n === 2 && step === 1 && real; graphTransitionStart = performance.now(); step = n; stage.dataset.designStep = String(n);
     scrubProgress = null;
-    if (n === 0) step0IntroStart = null;
+    if (n === 0) {
+        step0IntroStart = null;
+        stage.removeAttribute('data-exploring');
+    }
     by('designGraphExplore').open = false;
     stage.querySelector('.design-sources').open = false;
     inspectSite = false; fitMode=false; syncSiteInspect();
@@ -457,6 +473,8 @@ function setStep(n) {
     if (n !== 2) { if (by('designGraphDetail').open) by('designGraphDetail').close(); setMatrixOpen(false); }
     by('designGraphLabels').hidden = n !== 2 || !graphModel; updateLegend(n);
     const c = chapters[n];
+    by('designGraphPanel').scrollTop = 0;
+    by('designEvaluate').scrollTop = 0;
     by('designKicker').textContent = '0' + (n + 1) + ' / 05 — ' + c[0];
     by('designTitle').textContent = c[1];
     by('designFormula').innerHTML = c[3];
@@ -478,6 +496,7 @@ function syncAddress() {
     if (location.hash !== url) history.replaceState(history.state, '', url);
 }
 function updateScroll() {
+    if (stage.querySelector('dialog:modal')) return;
     const bounds = journey.getBoundingClientRect();
     inJourney = bounds.top <= 1 && bounds.bottom >= Math.min(innerHeight, stage.offsetHeight) - 1;
     if (shortScreen.matches) {
@@ -539,6 +558,8 @@ function startAutoplay() {
     pausedAt = null;
     autoplay = true;
     if (!resume) {
+        if (graphMatrixOpen) setMatrixOpen(false);
+        stage.querySelector('.design-sources').open = false;
         jump(0);
         step0IntroStart = performance.now();
         scrubProgress = null;
@@ -573,8 +594,8 @@ function jump(n) {
     // change from the user scrolling down to reach the controls.
     setStep(n);
     const top = scrollY + journey.getBoundingClientRect().top;
-    const offset = shortScreen.matches ? 0 : scenes[n].offsetTop;
-    window.scrollTo({ top: n === 0 ? top : top + offset, behavior: 'instant' });
+    const offset = shortScreen.matches || n === 0 ? 0 : scenes[n].offsetTop;
+    window.scrollTo({ top: top + offset, behavior: 'instant' });
     if (shortScreen.matches) {
         progress = (n + .5) / scenes.length;
         local = n === 0 ? 0 : 1;
@@ -619,7 +640,7 @@ by('designNext').addEventListener('click', () => {
 window.addEventListener('wheel', () => { if (autoplay) stopAutoplay(); }, { passive: true });
 window.addEventListener('touchstart', e => { if (autoplay && e.target !== autoplayButton) stopAutoplay(); }, { passive: true });
 stage.addEventListener('pointerdown', e => { if ((autoplay || pausedAt !== null) && !autoplayButton.contains(e.target)) stopAutoplay(); });
-window.addEventListener('keydown', e => { if (e.target !== autoplayButton && autoplay && ['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Space', ' ', 'Home', 'End', 'Escape'].includes(e.key)) stopAutoplay(); });
+window.addEventListener('keydown', e => { if ((e.target !== autoplayButton || e.key === 'Escape') && autoplay && ['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Space', ' ', 'Home', 'End', 'Escape'].includes(e.key)) stopAutoplay(); });
 
 let modelY = 0, modelSpace = 0;
 function measureNav() {
@@ -698,6 +719,9 @@ function draw(now) {
     if (step === 0) {
         const tVal = Math.max(0, 1 - g.u / .90);
         if (scrubProgress === null) scrub.value = String(Math.round(100 * (1 - tVal)));
+        if (!stage.hasAttribute('data-exploring') && (tVal < .18 || scrubProgress !== null || inspectSite || fitMode || motion.matches)) {
+            stage.setAttribute('data-exploring', '');
+        }
         by('designPercent').textContent = scrub.value + '%';
         by('designTimeStep').textContent = 't = ' + tVal.toFixed(2);
     }
@@ -1095,6 +1119,7 @@ const matrixZoom = by('designMatrixZoom');
 function setMatrixOpen(open) {
     graphFrameKey = '';
     graphMatrixOpen = open;
+    delete stage.dataset.graphLayout;
     stage.classList.toggle('graph-matrix-open', open);
     by('designGraphMatrixOpen').setAttribute('aria-expanded', String(open));
     if (open) {
@@ -1177,7 +1202,13 @@ by('designGraphPairSelect').addEventListener('change', e => selectGraph(graphFoc
 by('designGraphK').addEventListener('input', e => { graphK = Number(e.target.value); updateGraphStudy(false); schedule(); });
 for (const b of stage.querySelectorAll('[data-matrix-mode]')) b.addEventListener('click', () => { graphMode = b.dataset.matrixMode; updateGraphStudy(false); });
 by('designGraphMatrixOpen').addEventListener('click', () => setMatrixOpen(!graphMatrixOpen));
-function closeGraphMatrix() { setMatrixOpen(false); by('designGraphMatrixOpen').focus({ preventScroll: true }); }
+function closeGraphMatrix() {
+    const wasModal = matrixPanel.matches(':modal');
+    setMatrixOpen(false);
+    // Restoring focus to an offscreen control must not scroll into the next scene.
+    if (wasModal && !shortScreen.matches && step === 2) jump(2);
+    by('designGraphMatrixOpen').focus({ preventScroll: true });
+}
 by('designGraphMatrixClose').addEventListener('click', closeGraphMatrix);
 by('designGraphMatrix').addEventListener('keydown', e => { if (e.key === 'Escape' && graphMatrixOpen) { e.preventDefault(); closeGraphMatrix(); } });
 by('designGraphMessage').addEventListener('click', () => { graphMessage = !graphMessage; by('designGraphMessage').setAttribute('aria-pressed', String(graphMessage)); by('designGraphMessageNote').hidden = !graphMessage; schedule(); });

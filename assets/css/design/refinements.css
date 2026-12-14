@@ -221,6 +221,10 @@
 #design[data-design-step="2"].graph-matrix-open h2 { font-size: clamp(1.5rem, 2.3vw, 2.65rem); }
 #designDisclosure, #designDataStatus { display: block; color: #bdd1d6; font: 400 .77rem/1.6 var(--font-body); }
 #designDisclosure { color: var(--gold); }
+.design-formula-row .design-scrubber { flex-basis: 100%; }
+#design:not([data-exploring]) :is(#designSiteInspect, #designFit):not(:focus-visible) {
+  color: #aabdc3; border-color: transparent; background: transparent;
+}
 #designPercent { min-width: 4ch; text-align: right; color: var(--accent); font: 500 .85rem var(--font-mono); }
 #design :is(.design-legend,.design-seq-head,.design-eval-key,.design-eval-summary,.design-sequence p,.design-evaluate p,.design-atomic-panel p,.design-atomic-heading) {
   font-size: .76rem; line-height: 1.5;
@@ -317,4 +321,6 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   #design .design-step-nav button, #design .design-replay { transition: border-color .18s, color .18s, background-color .18s; }
+  #design[data-exploring] :is(#designSiteInspect, #designFit) { animation: show-options .3s ease-out; }
+  @keyframes show-options { from { opacity: .65; transform: translateY(3px); } }
 }

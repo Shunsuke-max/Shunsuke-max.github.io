@@ -17,8 +17,8 @@ export const contextNotes = [
 // Tell visitors what they are looking at without requiring the sources panel.
 export const sceneEvidence = [
     '形の変化は模式図',
-    '原子の位置は実験データ',
-    '距離は実験座標から計算',
+    '原子の位置は実験データ（8ZNL）',
+    '距離は実験座標から計算（8ZNL）',
     '配列は8ZNLを参照・側鎖は模式図',
     '座標のずれは説明用の仮想値'
 ];

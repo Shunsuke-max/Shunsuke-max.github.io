@@ -93,6 +93,7 @@ try {
       await verifyRing(page);
       assert.equal(await page.locator('#designGraphMatrix').isVisible(), false);
       await page.locator('#designGraphMatrixOpen').click();
+      await page.waitForFunction(() => document.querySelector('#design').dataset.graphLayout === 'side');
       await page.locator('#designGraphExplore summary').click();
       assert.equal(await page.locator('#designGraphNeighbors').innerText(), 'A7 · E9 · A11 · E5 · R6 · L10 · V46 · R4');
       await page.locator('#designGraphLabels').waitFor({ state: 'visible' });
@@ -190,6 +191,11 @@ try {
   assert.equal(await page.locator('#design').getAttribute('data-autoplay'), 'true');
   await page.locator('#designAutoplay').click();
   assert.equal(await page.locator('#design').getAttribute('data-autoplay'), 'false');
+  assert.match(await page.locator('#designAutoplay').innerText(), /続きから/);
+  await page.locator('#designAutoplay').press('Enter');
+  assert.equal(await intro.getAttribute('data-autoplay'), 'true');
+  await page.locator('#designAutoplay').press('Escape');
+  assert.equal(await intro.getAttribute('data-autoplay'), 'false');
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   async function goDesign(p) {
     await page.evaluate(p => { const story = document.getElementById('designJourney'), stage = document.getElementById('design'); const top = scrollY + story.getBoundingClientRect().top; scrollTo({ top: top + (story.offsetHeight - stage.offsetHeight) * p, behavior: 'instant' }); }, p);
@@ -216,7 +222,8 @@ try {
   await page.waitForFunction(() => document.querySelector('#design').dataset.designStep === '2');
   await page.waitForTimeout(150);
   await page.locator('#designGraphMatrixOpen').click();
-  await page.waitForFunction(() => document.querySelector('#designGraphMatrix').open);
+  // The dialog opens synchronously, the camera moves on the following draw.
+  await page.waitForFunction(() => document.querySelector('#design').dataset.graphLayout === 'side');
   const s2 = await page.locator('.design-sources').boundingBox(), m2 = await page.locator('#designGraphMatrix').boundingBox(), b2 = await page.locator('.design-bottom').boundingBox();
   assert.ok(s2.y + s2.height <= m2.y + 1, 'laptop step 03 sources must not overlap matrix');
   assert.ok(m2.y + m2.height <= b2.y - 2, 'laptop step 03 matrix must not overlap bottom nav');
@@ -287,10 +294,19 @@ try {
 
 // A stale parent transform used to leave both labels behind after a scene change.
 async function verifyRing(page) {
+  await page.waitForFunction(() => document.querySelector('#design').dataset.graphLayout === 'full');
   const ring = page.locator('#designGraphFocusRing');
   const select = page.locator('#designGraphPairSelect');
   const before = await ring.boundingBox();
   const selected = await select.inputValue();
+  for (const id of ['#designGraphFocusLabel', '#designGraphPairLabel']) {
+    const box = await page.locator(id).boundingBox();
+    const x = before.x + before.width / 2;
+    const y = before.y + before.height / 2;
+    const dx = Math.max(box.x - x, x - box.x - box.width, 0);
+    const dy = Math.max(box.y - y, y - box.y - box.height, 0);
+    assert.ok(Math.hypot(dx, dy) >= before.width / 2, id + ' overlaps selected point');
+  }
   await select.selectOption('7');
   await select.selectOption(selected);
   await page.waitForFunction(() => document.getElementById('designGraphPairLabel').getClientRects().length > 0);

@@ -741,7 +741,8 @@
   box-shadow: var(--shadow-panel);
 }
 #designGraphMatrix::backdrop { background: #03070cc9; }
-html:has(#designGraphMatrix:modal, #designGraphDetail:modal) { overflow: hidden; }
+/* Keep the page width (and therefore the scroll position) when a modal opens. */
+html:has(#designGraphMatrix:modal, #designGraphDetail:modal) { overflow: hidden; scrollbar-gutter: stable; }
 .matrix-tools { position: sticky; top: 0; z-index: 1; padding: 9px 0; background: #0d1d26; }
 #designMatrixViewport { overflow: auto; max-height: min(50svh, 386px); scrollbar-width: thin; }
 #designMatrixViewport.zoomed { height: min(50svh, 386px); }
