@@ -1,4 +1,4 @@
-import {chapters, legends, formulaNotes, sceneEvidence} from './design/copy.mjs';
+import {chapters, legends, formulaNotes, contextNotes, sceneEvidence} from './design/copy.mjs';
 import {fallback, parsePDB, random} from './design/reference.mjs';
 import {makeRibbon, makeStudioEnv, makeGlowSprite} from './design/mesh.mjs';
 import {buildSidechainExample, displacedCoordinates} from './design/schematic.mjs';
@@ -9,7 +9,9 @@ const by = id => document.getElementById(id);
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
 // Use the same breakpoints as the panels, even with a visible scrollbar.
 const mobileLayout = matchMedia('(max-width: 800px)');
-const matrixLayout = matchMedia('(min-width: 1280px)');
+const matrixLayout = matchMedia('(min-width: 1280px) and (min-height: 700px)');
+const shortScreen = matchMedia('(max-height: 699px)');
+const sideMatrix = () => graphMatrixOpen && matrixLayout.matches;
 const DEFAULT_FOCUS = 7, DEFAULT_PAIR = 45, DEFAULT_K = 8;
 let raw = fallback(), targetRaw = [], real = false, points = [], targetPoints = [], noise = [], edges = [], complexShift = { x: 0, y: 0, z: 0 };
 let step = -1, progress = 0, local = 0, visible = true, raf = 0, gl = null;
@@ -129,6 +131,7 @@ function updateAtomicMode() {
     if(atomicMode !== 'local' || !detailAtoms.length) atomicZoom=false;
     by('designAtomicZoom').disabled=atomicMode!=='local'||!detailAtoms.length;
     by('designAtomicZoom').setAttribute('aria-pressed',String(atomicZoom));
+    by('designAtomicZoom').textContent = atomicZoom ? '元の大きさに戻す' : '接触部を拡大';
 }
 for (const b of stage.querySelectorAll('[data-atomic-mode]')) b.addEventListener('click', () => { atomicMode = b.dataset.atomicMode; updateAtomicMode(); schedule(); });
 
@@ -149,10 +152,11 @@ function updateGraphStudy(rebuildGeometry = true) {
     const pair = graphModel ? geometryModule.describePair(graphGeometry, graphModel, graphFocus, graphPair) : null;
     by('designGraphDistance').textContent = pair ? pair.distance.toFixed(2) + ' Å' : '—';
     by('designGraphSeparation').textContent = pair ? String(pair.sequenceSeparation) : '—';
-    by('designGraphStatus').textContent = pair ? ('ドラッグで回転し、クリックで残基を選べます') : '参照構造を取得できないため、近傍グラフを表示できません。';
+    by('designGraphStatus').textContent = pair ? '模型の点を選ぶか、下の2つの位置を変えてみましょう。' : '参照構造を取得できないため、近傍グラフを表示できません。';
     by('designGraphNeighbors').textContent = graphModel ? graphModel.neighbors[graphFocus].map(j => raw[j].aa + raw[j].resseq).join(' · ') : '—';
     by('designGraphMetrics').hidden = !pair; by('designGraphControls').hidden = !pair; by('designGraphHit').hidden = step !== 2 || !pair; by('designGraphMatrix').hidden = step !== 2 || !pair;
     if (pair) renderGraphUI(pair);
+    if (step === 2) describeScene();
     by('designGraphLabels').hidden = step !== 2 || !pair;
     if (pair && rebuildGeometry) {
         const ids = [graphFocus, ...graphNeighbors], f = points[graphFocus], p = points[graphPair];
@@ -176,12 +180,24 @@ function graphLabelPositions(project) {
     const labels = by('designGraphLabels'); labels.hidden = step !== 2 || !graphModel;
     if (labels.hidden) return;
     const projected = points.map(project); graphProjected = projected;
-    const key = [width, height, graphFocus, graphPair, graphAngle, graphPitch, step].join(':'); if (key === graphFrameKey) return; graphFrameKey = key;
     const a = projected[graphFocus], b = projected[graphPair], portrait = mobileLayout.matches;
+    // Cache projected points so changes to the camera and parent transform invalidate labels.
+    const key = [width, height, graphFocus, graphPair, a.x, a.y, b.x, b.y, graphPitch, graphAngle].join(':');
+    if (key === graphFrameKey) return;
+    graphFrameKey = key;
+    const yaw = Math.round(Math.atan2(Math.sin(graphAngle), Math.cos(graphAngle)) * 180 / Math.PI);
+    by('designGraphHit').setAttribute('aria-valuenow', String(yaw));
     stage.dataset.graphFocusScreen = JSON.stringify([a.x, a.y]); stage.dataset.graphPairScreen = JSON.stringify([b.x, b.y]); stage.dataset.graphYaw = String(graphAngle);
     by('designGraphPairLabel').hidden = graphFocus === graphPair; by('designGraphPairLeader').hidden = graphFocus === graphPair;
     const ring = by('designGraphFocusRing'); ring.style.left = a.x + 'px'; ring.style.top = a.y + 'px';
     const placed = [];
+    const origin = stage.getBoundingClientRect();
+    const exclusions = [stage.querySelector('.design-copy'), by('designGraphPanel'), by('designGraphMatrix')]
+        .filter(el => el.getClientRects().length)
+        .map(el => {
+            const box = el.getBoundingClientRect();
+            return { x: box.left - origin.left, y: box.top - origin.top, w: box.width, h: box.height };
+        });
     for (const [id, lineId, p, other] of [['designGraphFocusLabel', 'designGraphFocusLeader', a, b], ['designGraphPairLabel', 'designGraphPairLeader', b, a]]) {
         if (graphFocus === graphPair && id === 'designGraphPairLabel') continue;
         const el = by(id), leader = by(lineId), w = el.offsetWidth || 58, h = el.offsetHeight || 20;
@@ -195,8 +211,6 @@ function graphLabelPositions(project) {
             let penalty = placed.reduce((v, r) => v + overlap(rect, r) * 2, 0);
             for (const q of projected) { const ddx = Math.max(x - q.x, 0, q.x - x - w), ddy = Math.max(y - q.y, 0, q.y - y - h); const distance = Math.hypot(ddx, ddy); penalty += Math.max(0, 14 - distance) * 4; }
             const outward = (p.x - other.x) * dx + (p.y - other.y) * dy;
-            const matrix = by('designGraphMatrix'), copy = stage.querySelector('.design-copy'), stageRect = stage.getBoundingClientRect();
-            const exclusions = [copy, by('designGraphPanel'), matrix].filter(e => e && e.getClientRects().length).map(e => { const b = e.getBoundingClientRect(); return { x: b.left - stageRect.left, y: b.top - stageRect.top, w: b.width, h: b.height }; });
             penalty += exclusions.reduce((v, r) => v + overlap(rect, r) * 3, 0);
             const score = penalty - outward * .09 + Math.abs(dy) * 2;
             if (score < bestScore) { bestScore = score; best = rect; }
@@ -211,7 +225,17 @@ function graphLabelPositions(project) {
 
 let compare = 'close', choice = 'A';
 let selectedResidue = DEFAULT_FOCUS;
+function describeScene() {
+    let description = chapters[step][2];
+    if (step === 2 && (!graphModel || graphFocus !== DEFAULT_FOCUS || graphPair !== DEFAULT_PAIR)) {
+        description = 'アミノ酸を点で表し、立体構造の中で近い点同士を線で結びます。';
+    }
+    if (!real && step === 3) description = 'この場面では、配列の文字と模型上の位置の関係を示します。';
+    by('designDescription').textContent = description;
+    by('designContext').textContent = contextNotes[step];
+}
 function updateLegend(n) {
+    if (step >= 0) describeScene();
     const e = by('designLegend');
     const evidence = n === 0 && (fitMode || inspectSite) ? '実験構造の表示' : sceneEvidence[n];
     const available = real && (n !== 2 || graphModel);
@@ -233,7 +257,7 @@ function updateEvalSummary() {
     const el = by('designEvalSummary');
     if (!el) return;
     const isDiff = compare === 'different';
-    el.textContent = isDiff ? 'ずれが大きい例です。赤い線が長いほど、その位置でのずれが大きくなります。' : 'ずれが小さい例です。2つの形はほぼ重なります。';
+    el.textContent = isDiff ? '赤い線が長いほど、その位置のずれが大きくなります。' : 'ずれが小さく、2つの形はほぼ重なります。';
     el.classList.toggle('is-warn', isDiff);
     const panel=by('designDeviationPanel');
     const valid=real&&geometryModule&&points.length;
@@ -241,7 +265,7 @@ function updateEvalSummary() {
     if(!valid) return;
     const stats=geometryModule.fixedFrameDeviation(points,comparisonPoints(points),displayScale);
     stage.dataset.rmsd=stats.rmsd.toFixed(6);
-    by('designRmsd').textContent='Cα RMSD（模式） '+stats.rmsd.toFixed(2)+' Å';
+    by('designRmsd').textContent=stats.rmsd.toFixed(2)+' Å';
     const bars=by('designDeviationBars');
     const maxDeviation=Math.ceil(Math.max(1,...geometryModule.fixedFrameDeviation(points,displacedCoordinates(points,'different'),displayScale).distances));
     by('designDeviationScale').textContent='0–'+maxDeviation+' Å';
@@ -317,6 +341,7 @@ let sequenceState = '';
 function sequenceButton(_, i) {
     const letter = document.createElement('button');
     letter.type = 'button';
+    letter.dataset.position = String(i + 1);
     letter.setAttribute('aria-label', real ? residueLabel(i) : '参照配列なし');
     letter.addEventListener('click', () => selectGraph(i));
     return letter;
@@ -366,16 +391,17 @@ function rebuild() {
 }
 
 function updateSequence(now = performance.now()) {
-    const seqProgress = motion.matches ? 1 : autoplay && step === 3 ? clamp((now - autoplayStepStart) / 3600) : 1;
+    const playing = autoplay || pausedAt !== null;
+    const seqProgress = !motion.matches && playing && step === 3 ? clamp(((pausedAt ?? now) - autoplayStepStart) / 3600) : 1;
     const count = real && step === 3 ? Math.round(seqProgress * raw.length) : 0;
     // Scrolling and playback can trigger many frames between changes to the letters.
     const state = [step === 3, count, graphFocus, autoplay].join(':');
     if (state === sequenceState) return;
     sequenceState = state;
-    by('designSequenceCount').textContent = count + ' / ' + raw.length;
+    if (playing) by('designSequenceCount').textContent = count + ' / ' + raw.length;
     selectedResidue = graphFocus; by('designSequenceSelect').value=String(selectedResidue); stage.dataset.sequenceFocus = String(raw[selectedResidue]?.resseq || selectedResidue + 1);
-    by('designSequenceFocus').textContent = real ? residueLabel(selectedResidue) + ' の側鎖候補' : '注目残基の候補例';
-    by('designSequenceLabel').textContent = real ? '実験構造の配列（8ZNL・鎖A）' : '参照配列を取得できませんでした';
+    by('designSequenceFocus').textContent = real ? '側鎖の例（模式図）' : '側鎖の例';
+    by('designSequenceLabel').textContent = real ? '実験構造の配列・鎖A' : '参照配列を取得できませんでした';
     [...sequence.children].forEach((letter, i) => {
         const shown = i < count;
         const selected = shown && i === selectedResidue;
@@ -393,13 +419,34 @@ function updateSequence(now = performance.now()) {
             sequence.scrollLeft = letter.offsetLeft - (sequence.clientWidth - letter.offsetWidth) / 2;
         }
     }
+    updateRange();
     if (gl) gl.updateSidechain();
 }
 
+function updateRange() {
+    if (!real || step !== 3 || !sequence.clientWidth || autoplay || pausedAt !== null) return;
+    const box = sequence.getBoundingClientRect();
+    const visibleLetters = [...sequence.children].filter(letter => {
+        const bounds = letter.getBoundingClientRect();
+        return bounds.left >= box.left - 1 && bounds.right <= box.right + 1;
+    });
+    if (!visibleLetters.length) return;
+    const first = visibleLetters[0].dataset.position, last = visibleLetters.at(-1).dataset.position;
+    by('designSequenceCount').textContent = first + '–' + last + ' / 全' + raw.length;
+    const more = sequence.scrollWidth > sequence.clientWidth + 1;
+    by('designSequenceHint').textContent = '選択中　' + (graphFocus + 1) + '番目（' + residueLabel(graphFocus) + '）' +
+        (more ? '　↔ 左右にスクロール' : '');
+}
+sequence.addEventListener('scroll', updateRange, { passive: true });
 by('designSequenceSelect').addEventListener('change',e=>selectGraph(Number(e.target.value)));
 function setStep(n) {
-    if (n === step) return; graphFromAtoms = n === 2 && step === 1 && real; graphTransitionStart = performance.now(); step = n; stage.dataset.designStep = String(n);
+    if (n === step) return;
+    if (pausedAt !== null) stopAutoplay();
+    graphFromAtoms = n === 2 && step === 1 && real; graphTransitionStart = performance.now(); step = n; stage.dataset.designStep = String(n);
     scrubProgress = null;
+    if (n === 0) step0IntroStart = null;
+    by('designGraphExplore').open = false;
+    stage.querySelector('.design-sources').open = false;
     inspectSite = false; fitMode=false; syncSiteInspect();
     pointer = null;
     turnTo(null);
@@ -412,7 +459,6 @@ function setStep(n) {
     const c = chapters[n];
     by('designKicker').textContent = '0' + (n + 1) + ' / 05 — ' + c[0];
     by('designTitle').textContent = c[1];
-    by('designDescription').innerHTML = c[2];
     by('designFormula').innerHTML = c[3];
     by('designFormulaNote').textContent = formulaNotes[n];
     by('designSequencePanel').hidden = n !== 3;
@@ -424,13 +470,30 @@ function setStep(n) {
     measureNav();
 }
 
+const scenes = [journey, ...stops];
+const sceneFromHash = () => scenes.findIndex(scene => '#' + scene.id === location.hash);
+let inJourney = false;
+function syncAddress() {
+    const url = '#' + scenes[step].id;
+    if (location.hash !== url) history.replaceState(history.state, '', url);
+}
 function updateScroll() {
-    if (autoplay && performance.now() > programmaticScrollUntil) stopAutoplay();
+    const bounds = journey.getBoundingClientRect();
+    inJourney = bounds.top <= 1 && bounds.bottom >= Math.min(innerHeight, stage.offsetHeight) - 1;
+    if (shortScreen.matches) {
+        inJourney = bounds.top <= 1 && bounds.bottom > 40;
+        if (step === -1) setStep(Math.max(0, sceneFromHash()));
+        if (inJourney) updateRange();
+        schedule();
+        return;
+    }
+    if (autoplay && !inJourney) stopAutoplay();
     const total = Math.max(1, journey.offsetHeight - stage.offsetHeight);
     progress = Math.max(0, Math.min(1, -journey.getBoundingClientRect().top / total));
     const n = Math.min(4, Math.floor(progress * 5));
     local = Math.min(1, progress * 5 - n);
     setStep(n);
+    if (inJourney && (sceneFromHash() !== -1 || bounds.top < -1)) syncAddress();
     by('designProgress').style.width = (progress * 100) + '%';
     updateSequence();
     schedule();
@@ -439,22 +502,29 @@ function updateScroll() {
 const autoplayButton = by('designAutoplay');
 const replayButton = by('designReplay');
 const autoplayDurations = [6500, 7500, 10000, 8000, 8500];
-let autoplay = false, autoplayTimer = 0, autoplayStepStart = 0, step0IntroStart = null, programmaticScrollUntil = 0;
+let autoplay = false, autoplayTimer = 0, autoplayStepStart = 0, step0IntroStart = null;
+let pausedAt = null, pausedElapsed = 0, timeOffset = 0;
 function syncAutoplayUI() {
     stage.dataset.autoplay = String(autoplay);
-    if (autoplayButton) autoplayButton.textContent = autoplay ? '⏸ 一時停止' : '▶ 自動で再生';
+    if (autoplayButton) autoplayButton.textContent = autoplay ? '⏸ 一時停止' : pausedAt !== null ? '▶ 続きから再生' : '▶ 全5場面を再生';
     if (!autoplay) buttons.forEach(b => b.style.setProperty('--step-progress', '0'));
 }
-function stopAutoplay() {
-    if (!autoplay && !autoplayTimer) return;
+function stopAutoplay(pause = false) {
+    if (!autoplay && !autoplayTimer && pausedAt === null) return;
+    if (pause) {
+        pausedAt = performance.now();
+        pausedElapsed = pausedAt - autoplayStepStart;
+    } else {
+        pausedAt = null;
+    }
     autoplay = false; clearTimeout(autoplayTimer); autoplayTimer = 0;
     syncAutoplayUI(); updateSequence(); schedule();
 }
-function scheduleAutoplayNext(targetStep) {
+function scheduleAutoplayNext(targetStep, elapsed = 0) {
     clearTimeout(autoplayTimer);
     if (!autoplay) return;
-    autoplayStepStart = performance.now();
-    const delay = autoplayDurations[Math.max(0, Math.min(4, targetStep))] || 8000;
+    autoplayStepStart = performance.now() - elapsed;
+    const delay = autoplayDurations[targetStep] - elapsed;
     autoplayTimer = setTimeout(() => {
         if (!autoplay) return;
         if (targetStep >= 4) { stopAutoplay(); return; }
@@ -464,17 +534,25 @@ function scheduleAutoplayNext(targetStep) {
     }, delay);
 }
 function startAutoplay() {
-    scrubProgress = null;
-    inspectSite = false; fitMode=false; syncSiteInspect();
+    const resume = pausedAt !== null;
+    if (resume) timeOffset += performance.now() - pausedAt;
+    pausedAt = null;
     autoplay = true;
+    if (!resume) {
+        jump(0);
+        step0IntroStart = performance.now();
+        scrubProgress = null;
+        inspectSite = fitMode = false;
+        syncSiteInspect();
+    }
     syncAutoplayUI();
-    const startStep = step >= 4 ? 0 : Math.max(0, step);
-    if (step >= 4) jump(0);
-    else if (startStep === 0) step0IntroStart = performance.now();
-    scheduleAutoplayNext(startStep);
+    scheduleAutoplayNext(step, resume ? pausedElapsed : 0);
     schedule();
 }
-if (autoplayButton) autoplayButton.addEventListener('click', () => { if (autoplay) stopAutoplay(); else startAutoplay(); });
+autoplayButton.addEventListener('click', () => {
+    if (autoplay) stopAutoplay(true);
+    else startAutoplay();
+});
 if (replayButton) replayButton.addEventListener('click', () => {
     stopAutoplay();
     scrubProgress = null;
@@ -491,11 +569,36 @@ by('designSiteInspect').addEventListener('click', () => {
 });
 by('designFit').addEventListener('click',()=>{if(!real||step!==0)return;stopAutoplay();scrubProgress=null;fitMode=!fitMode;inspectSite=false;if(!fitMode)step0IntroStart=performance.now()-siteIntroMs;syncSiteInspect();schedule();});
 function jump(n) {
-    programmaticScrollUntil = performance.now() + 1100;
+    // Short screens scroll through a single scene. They must never infer a scene
+    // change from the user scrolling down to reach the controls.
+    setStep(n);
     const top = scrollY + journey.getBoundingClientRect().top;
-    const offset = n === 0 ? 0 : stops[n - 1].offsetTop;
-    window.scrollTo({ top: top + offset, behavior: 'instant' });
+    const offset = shortScreen.matches ? 0 : scenes[n].offsetTop;
+    window.scrollTo({ top: n === 0 ? top : top + offset, behavior: 'instant' });
+    if (shortScreen.matches) {
+        progress = (n + .5) / scenes.length;
+        local = n === 0 ? 0 : 1;
+        by('designProgress').style.width = (n + 1) * 20 + '%';
+        dimensions();
+        updateSequence();
+    }
+    updateScroll();
+    syncAddress();
 }
+
+function followScene() {
+    const n = sceneFromHash();
+    if (n === -1) return;
+    stopAutoplay();
+    jump(n);
+}
+window.addEventListener('hashchange', followScene);
+document.addEventListener('click', event => {
+    const anchor = event.target.closest('a[href^="#"]');
+    if (!anchor || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+    if (anchor.hasAttribute('data-graph-example')) by('designGraphReset').click();
+    if (anchor.hash === location.hash && sceneFromHash() !== -1) followScene();
+});
 buttons.forEach((b, i) => b.addEventListener('click', () => { stopAutoplay(); jump(i); }));
 stage.querySelector('.design-step-nav').addEventListener('keydown', e => {
     const n = { ArrowLeft: step - 1, ArrowRight: step + 1, Home: 0, End: buttons.length - 1 }[e.key];
@@ -504,32 +607,43 @@ stage.querySelector('.design-step-nav').addEventListener('keydown', e => {
     buttons[n].focus({ preventScroll: true });
     buttons[n].click();
 });
-by('graphExample').addEventListener('click', () => by('designGraphReset').click());
 by('designPrev').addEventListener('click', () => { stopAutoplay(); jump(Math.max(0, step - 1)); });
 by('designNext').addEventListener('click', () => {
     stopAutoplay();
     if (step < 4) return jump(step + 1);
     const plan = by('proposal-title');
+    history.pushState(null, '', '#proposal-title');
     plan.focus({ preventScroll: true });
     plan.scrollIntoView({ block: 'center', behavior: 'instant' });
 });
 window.addEventListener('wheel', () => { if (autoplay) stopAutoplay(); }, { passive: true });
 window.addEventListener('touchstart', e => { if (autoplay && e.target !== autoplayButton) stopAutoplay(); }, { passive: true });
-stage.addEventListener('pointerdown', e => { if (autoplay && e.target !== autoplayButton && !autoplayButton?.contains(e.target)) stopAutoplay(); });
-window.addEventListener('keydown', e => { if (autoplay && ['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Space', ' ', 'Home', 'End', 'Escape'].includes(e.key)) stopAutoplay(); });
+stage.addEventListener('pointerdown', e => { if ((autoplay || pausedAt !== null) && !autoplayButton.contains(e.target)) stopAutoplay(); });
+window.addEventListener('keydown', e => { if (e.target !== autoplayButton && autoplay && ['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Space', ' ', 'Home', 'End', 'Escape'].includes(e.key)) stopAutoplay(); });
 
+let modelY = 0, modelSpace = 0;
 function measureNav() {
     const bottom = stage.querySelector('.design-bottom');
     const copy = stage.querySelector('.design-copy');
     stage.style.setProperty('--design-copy-end', (copy.offsetTop + copy.offsetHeight) + 'px');
-    stage.style.setProperty('--design-nav-height', (bottom.offsetHeight + Math.max(0, stage.getBoundingClientRect().bottom - bottom.getBoundingClientRect().bottom)) + 'px');
+    stage.style.setProperty('--design-nav-height', (stage.offsetHeight - bottom.offsetTop) + 'px');
+    const panel = [null, by('designAtomicPanel'), by('designGraphPanel'), by('designSequencePanel'), by('designEvaluate')][step];
+    const start = copy.offsetTop + copy.offsetHeight;
+    const end = (panel || bottom).offsetTop;
+    modelY = (start + end) / 2;
+    modelSpace = Math.max(130, end - start);
+    stage.style.setProperty('--model-end', (stage.offsetHeight - end) + 'px');
+    graphFrameKey = '';
+    schedule();
 }
 
 function dimensions() {
     const rect = stage.getBoundingClientRect(); measureNav();
+    if (!rect.width || !rect.height) return;
     width = rect.width; height = rect.height; dpr = Math.min(devicePixelRatio || 1, 2);
     canvas.width = Math.round(width * dpr); canvas.height = Math.round(height * dpr);
     if (gl) gl.resize(); graphFrameKey = ''; if (graphModel) drawMatrix();
+    updateRange();
     schedule();
 }
 
@@ -543,7 +657,7 @@ function geometry(now = performance.now()) {
         else if (inspectSite && real) { siteOnly = true; u = 0; }
         else if (scrubProgress !== null) { u = .90 * scrubProgress; }
         else if (motion.matches) { u = .90; }
-        else if (autoplay) {
+        else if (autoplay || pausedAt !== null) {
             const elapsed = now - autoplayStepStart;
             siteOnly = real && elapsed < siteIntroMs;
             const t = clamp((elapsed - (real ? siteIntroMs : 0)) / 4800);
@@ -579,25 +693,29 @@ function draw(now) {
         const dur = autoplayDurations[step] || 8000;
         buttons[step].style.setProperty('--step-progress', clamp((now - autoplayStepStart) / dur).toFixed(3));
     }
-    const g = geometry(now);
+    const g = geometry(pausedAt ?? now);
+    const clock = (pausedAt ?? now) - timeOffset;
     if (step === 0) {
         const tVal = Math.max(0, 1 - g.u / .90);
         if (scrubProgress === null) scrub.value = String(Math.round(100 * (1 - tVal)));
+        by('designPercent').textContent = scrub.value + '%';
         by('designTimeStep').textContent = 't = ' + tVal.toFixed(2);
     }
     stage.dataset.siteOnly = String(g.siteOnly);
     stage.dataset.fitVisible=String(step===0&&real&&fitMode);
     stage.dataset.atomicZoom=String(step===1&&real&&atomicZoom);
-    const autoAngle = step === 0 && real ? targetSiteYaw + (motion.matches || g.siteOnly || fitMode ? 0 : .16 * Math.sin(now * .00035)) : step === 2 ? graphAngle : step === 1 && real && atomicMode === 'local' ? atomicAngle + (motion.matches ? 0 : .16 * Math.sin(now * .00035)) : .52 + (motion.matches ? 0 : now * .00012);
+    const autoAngle = step === 0 && real ? targetSiteYaw + (motion.matches || g.siteOnly || fitMode ? 0 : .16 * Math.sin(clock * .00035)) : step === 2 ? graphAngle : step === 1 && real && atomicMode === 'local' ? atomicAngle + (motion.matches ? 0 : .16 * Math.sin(clock * .00035)) : .52 + (motion.matches ? 0 : clock * .00012);
     const angle = manualAngle ?? autoAngle;
     renderedAngle = angle;
     if (gl) { try { gl.draw(g, angle); stage.classList.add('design-gl'); } catch { gl.dispose(); gl = null; stage.classList.remove('design-gl'); } }
     if (!gl && ctx) {
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, width, height);
-        const portrait = mobileLayout.matches, wide = matrixLayout.matches, cx = width * (step === 2 && wide ? .51 : portrait ? .50 : step >= 3 ? .70 : .67), cy = height * (portrait ? (step === 1 ? .49 : step === 2 ? .40 : step >= 3 ? .41 : .54) : step === 2 ? .43 : .45);
+        const portrait = mobileLayout.matches, wide = sideMatrix();
+        const cx = width * (step === 2 && wide ? .51 : portrait ? .50 : step >= 3 ? .70 : .67);
+        const cy = portrait ? modelY : height * (step === 2 ? .43 : .45);
         const showTarget = real && targetPoints.length && (step === 0 || step === 1 || step === 4);
         const shift = step===1&&atomicZoom&&real?atomicCenter:showTarget ? complexShift : { x: 0, y: 0, z: 0 };
-        const scale = Math.min(width * (portrait ? .040 : .035), height * (portrait ? .027 : .045)) * (step===1&&atomicZoom?1.25:showTarget ? .78 : step === 2 && wide ? .76 : portrait&&step===3?1.19:1);
+        const scale = Math.min(width * (portrait ? .040 : .035), portrait ? modelSpace / 12 : height * .045) * (step===1&&atomicZoom?1.25:showTarget ? .78 : step === 2 && wide ? .76 : portrait&&step===3?1.19:1);
         const a = Math.cos(angle), b = Math.sin(angle);
         const project = v => { const vx = v.x - shift.x, vy = v.y - shift.y, vz = v.z - shift.z; const x = vx * a + vz * b, z = -vx * b + vz * a; const k = 1 / (1 + (step === 0 || step === 2 ? -z : z) * .025); return { x: cx + x * scale * k, y: cy - (step === 2 ? vy * Math.cos(graphPitch) - z * Math.sin(graphPitch) : vy) * scale * k, z, k }; };
         const trace = (q, color, w) => { ctx.strokeStyle = color; ctx.lineWidth = w; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.beginPath(); ctx.moveTo(q[0].x, q[0].y); for (let i = 1; i < q.length - 1; i++) ctx.quadraticCurveTo(q[i].x, q[i].y, (q[i].x + q[i + 1].x) / 2, (q[i].y + q[i + 1].y) / 2); ctx.lineTo(q.at(-1).x, q.at(-1).y); ctx.stroke(); };
@@ -631,7 +749,7 @@ function draw(now) {
         if (step === 2) graphLabelPositions(project);
         if (step === 1 && real && g.ribbon > .94) { const q = detailAtoms.map(project); for (const [i, j] of detailBonds) { if (!visibleAtomic(detailAtoms[i]) || !visibleAtomic(detailAtoms[j])) continue; ctx.strokeStyle = detailAtoms[i].chain === 'B' ? '#708798' : '#8a989b'; ctx.lineWidth = atomicMode === 'local' ? 2.4 : 1.3; ctx.beginPath(); ctx.moveTo(q[i].x, q[i].y); ctx.lineTo(q[j].x, q[j].y); ctx.stroke(); } if (atomicMode === 'local') { ctx.setLineDash([4, 4]); ctx.strokeStyle = '#f2cc84'; ctx.lineWidth = 1.6; for (const [i, j] of interfaceContacts) { ctx.beginPath(); ctx.moveTo(q[i].x, q[i].y); ctx.lineTo(q[j].x, q[j].y); ctx.stroke(); } ctx.setLineDash([]); } q.map((pt, i) => ({ ...pt, i })).filter(pt => visibleAtomic(detailAtoms[pt.i])).sort((a, b) => b.z - a.z).forEach(pt => { const at = detailAtoms[pt.i]; ctx.fillStyle = (at.chain === 'B' ? targetElementColors : elementColors)[at.element]; ctx.beginPath(); ctx.arc(pt.x, pt.y, (atomicMode === 'local' ? 3.5 : 2.5) * (at.element === 'S' ? 1.25 : 1) * pt.k, 0, Math.PI * 2); ctx.fill(); }); }
     }
-    if (!motion.matches && (step !== 2 || graphMessage || graphTransition < 1 || autoplay)) raf = requestAnimationFrame(draw);
+    if (!motion.matches && pausedAt === null && (step !== 2 || graphMessage || graphTransition < 1 || autoplay)) raf = requestAnimationFrame(draw);
 }
 function schedule() { if (visible && !raf) raf = requestAnimationFrame(draw); }
 
@@ -644,7 +762,7 @@ function initGL(T) {
     renderer.setClearColor(0x070c12, 0);
     webgl.append(renderer.domElement);
 
-    const scene = new T.Scene(), camera = new T.PerspectiveCamera(42, 1, .1, 120), group = new T.Group(), inner = new T.Group();
+    const scene = new T.Scene(), camera = new T.PerspectiveCamera(42, 1, .1, 480), group = new T.Group(), inner = new T.Group();
     const envRT = makeStudioEnv(T, renderer);
     scene.environment = envRT.texture;
     group.add(inner);
@@ -808,17 +926,22 @@ function initGL(T) {
         const shift=step===1&&atomicZoom&&real?atomicCenter:showTarget?complexShift:{x:0,y:0,z:0};inner.position.set(-shift.x,-shift.y,-shift.z);
 
         const depth = step === 0 ? 1 - ease(local) : 0;
-        const mobileDistance = Math.max(31, 9.4 / (Math.tan(camera.fov * Math.PI / 360) * camera.aspect));
+        const mobileDistance = Math.max(30, 8.2 / (Math.tan(camera.fov * Math.PI / 360) * camera.aspect),
+            (step === 0 ? 16 : step === 2 ? 17 : 15) * height / Math.max(1, modelSpace));
         const complexBoost = showTarget ? 1.24 : 1;
-        const desktopDistance = (step === 2 ? (matrixLayout.matches ? Math.max(25, 12.4 / (2 * Math.tan(camera.fov * Math.PI / 360) * camera.aspect * .39)) : 20.8) : step >= 3 ? 22.8 : 20.4) * complexBoost;
+        const desktopDistance = (step === 2 ? (sideMatrix() ? Math.max(25, 12.4 / (2 * Math.tan(camera.fov * Math.PI / 360) * camera.aspect * .39)) : 20.8) : step >= 3 ? 22.8 : 20.4) * complexBoost;
         camera.position.set(0, 0, (step === 1 && real ? (portrait ? (atomicMode === 'local' ? Math.max(25, mobileDistance * .84) : mobileDistance * 1.05) : 24.4) : (portrait ? (step === 2 ? Math.max(23, mobileDistance * .76) : mobileDistance * complexBoost) : desktopDistance)) + depth * 3.0);
+        if (!portrait && (shortScreen.matches || width < 1040)) {
+            // Keep the model in the right column on narrow landscape displays.
+            camera.position.z = Math.max(camera.position.z, (showTarget ? 13 : 9) * height / width * 3.8);
+        }
         if(step===1&&atomicZoom&&real)camera.position.z*=.68;
         if(portrait&&step===3)camera.position.z*=.84;
         camera.lookAt(0, 0, 0);
         camera.setViewOffset(
             width, height,
-            portrait ? 0 : step === 2 && matrixLayout.matches ? -Math.round(width * .01) : -Math.round(width * (step >= 3 ? .20 : .17)),
-            portrait ? Math.round(height * (step === 1 ? .015 : step === 2 ? .10 : step >= 3 ? .09 : -.075)) : Math.round(height * (step >= 3 ? .055 : .035)),
+            portrait ? 0 : step === 2 && sideMatrix() ? -Math.round(width * .01) : -Math.round(width * (step >= 3 ? .20 : .17)),
+            portrait ? Math.round(height / 2 - modelY) : Math.round(height * (step >= 3 ? .055 : .035)),
             width, height
         );
         group.rotation.y = angle;
@@ -928,7 +1051,7 @@ function initGL(T) {
             graphRods.instanceMatrix.needsUpdate = true; if (graphRods.instanceColor) graphRods.instanceColor.needsUpdate = true; if (graphMessage) graphSignals.instanceMatrix.needsUpdate = true;
         }
         focusHalo.visible=(step===2&&graphMessage&&!!graphModel)||(step===4&&real);if(focusHalo.visible){const f=points[step===2?graphFocus:evalResidue];focusHalo.position.set(f.x,f.y,f.z);focusHalo.quaternion.copy(group.quaternion).invert();focusHalo.scale.setScalar(step===2?1+graphArrival()*.6:1);}
-        if (step === 2) { inner.updateMatrixWorld(true); camera.updateMatrixWorld(true); graphLabelPositions(p => { projected.set(p.x, p.y, p.z).applyMatrix4(inner.matrixWorld).project(camera); return { x: (projected.x + 1) * width / 2, y: (1 - projected.y) * height / 2, z: projected.z }; }); }
+        if (step === 2) { inner.updateWorldMatrix(true, false); camera.updateMatrixWorld(true); graphLabelPositions(p => { projected.set(p.x, p.y, p.z).applyMatrix4(inner.matrixWorld).project(camera); return { x: (projected.x + 1) * width / 2, y: (1 - projected.y) * height / 2, z: projected.z }; }); }
         renderer.render(scene, camera);
     }
 
@@ -955,7 +1078,7 @@ function renderGraphUI(pair) {
     }
     const track = by('designGraphSequence');
     if (track.children.length !== raw.length) { track.replaceChildren(...raw.map((r, i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = r.aa; b.dataset.residue = String(i); b.title = residueLabel(i); b.setAttribute('aria-label', residueLabel(i) + ' を注目残基に選択'); b.addEventListener('click', () => selectGraph(i)); return b; })); }
-    [...track.children].forEach((b, i) => { b.classList.toggle('near', graphNeighbors.has(i)); b.classList.toggle('pair', i === graphPair); b.setAttribute('aria-pressed', String(i === graphFocus)); });
+    [...track.children].forEach((b, i) => { b.tabIndex = i === graphFocus ? 0 : -1; b.classList.toggle('near', graphNeighbors.has(i)); b.classList.toggle('pair', i === graphPair); b.setAttribute('aria-pressed', String(i === graphFocus)); });
     by('designMatrixReadout').textContent = residueLabel(graphFocus) + ' → ' + residueLabel(graphPair) + ' · ' + pair.distance.toFixed(2) + ' Å · ' + (pair.self ? '同一残基' : pair.isNeighbor ? '近傍内' : '近傍外');
     for (const b of stage.querySelectorAll('[data-matrix-mode]')) b.setAttribute('aria-pressed', String(b.dataset.matrixMode === graphMode));
     by('designMatrixLegend').textContent = graphMode === 'adj' ? '近い残基：1（青緑・金）／ その他：0（暗色）／ 同じ残基：灰色' : 'Cα間距離：明るいほど近い（0〜24 Å以上）';
@@ -966,17 +1089,72 @@ function selectGraph(i, j = null) {
     graphFocus = i; graphPair = j === null ? graphGeometry.rankings[i][Math.min(6, graphK - 1)] : Math.max(0, Math.min(raw.length - 1, j));
     updateGraphStudy(false); updateSequence(); schedule();
 }
+const matrixPanel = by('designGraphMatrix');
+const matrixViewport = by('designMatrixViewport');
+const matrixZoom = by('designMatrixZoom');
 function setMatrixOpen(open) {
     graphFrameKey = '';
-    graphMatrixOpen = open; stage.classList.toggle('graph-matrix-open', open);
+    graphMatrixOpen = open;
+    stage.classList.toggle('graph-matrix-open', open);
     by('designGraphMatrixOpen').setAttribute('aria-expanded', String(open));
-    if (open) { drawMatrix(); by('designMatrixCanvas').focus({ preventScroll: true }); } schedule();
+    if (open) {
+        if (matrixLayout.matches) matrixPanel.show();
+        else matrixPanel.showModal();
+        matrixPanel.scrollTop = 0;
+        drawMatrix();
+        matrixCanvas.focus({ preventScroll: true });
+    } else {
+        if (matrixPanel.open) matrixPanel.close();
+        matrixViewport.classList.remove('zoomed');
+        if (matrixCanvas.width !== 640) matrixCanvas.width = matrixCanvas.height = 640;
+        matrixZoom.setAttribute('aria-pressed', 'false');
+        matrixZoom.textContent = '行列を拡大';
+    }
+    schedule();
 }
+function centerCell() {
+    if (!matrixViewport.classList.contains('zoomed')) return;
+    const side = matrixCanvas.clientWidth;
+    const axis = i => (matrixOrigin + (i + .5) * matrixSpan / raw.length) * side / 320;
+    matrixViewport.scrollLeft = axis(graphPair) - matrixViewport.clientWidth / 2;
+    matrixViewport.scrollTop = axis(graphFocus) - matrixViewport.clientHeight / 2;
+}
+matrixZoom.addEventListener('click', () => {
+    const zoomed = matrixViewport.classList.toggle('zoomed');
+    matrixCanvas.width = matrixCanvas.height = zoomed ? 1760 : 640;
+    drawMatrix();
+    matrixZoom.textContent = zoomed ? '全体を表示' : '行列を拡大';
+    matrixZoom.setAttribute('aria-pressed', String(zoomed));
+    centerCell();
+});
+matrixPanel.addEventListener('cancel', event => {
+    event.preventDefault();
+    closeGraphMatrix();
+});
+by('designGraphSequence').addEventListener('keydown', event => {
+    const next = { ArrowLeft: graphFocus - 1, ArrowRight: graphFocus + 1, Home: 0, End: raw.length - 1 }[event.key];
+    if (!Number.isInteger(next)) return;
+    event.preventDefault();
+    const button = event.currentTarget.children[next];
+    if (!button) return;
+    selectGraph(next);
+    button.focus({ preventScroll: true });
+    const box = button.getBoundingClientRect(), panel = matrixPanel.getBoundingClientRect();
+    if (box.bottom > panel.bottom || box.top < panel.top) matrixPanel.scrollTop += box.top - panel.top - 52;
+    centerCell();
+});
+by('designGraphExplore').addEventListener('toggle', event => {
+    const panel = by('designGraphPanel');
+    panel.scrollTop = event.target.open ? panel.scrollHeight : 0;
+    graphFrameKey = '';
+    schedule();
+});
 const matrixCanvas = by('designMatrixCanvas'), matrixContext = matrixCanvas.getContext('2d');
 const matrixOrigin = 30, matrixSpan = 276;
 function drawMatrix() {
     if (!graphModel || !matrixContext) return;
     const ctx = matrixContext, n = graphModel.size, cell = matrixSpan / n;
+    ctx.setTransform(matrixCanvas.width / 320, 0, 0, matrixCanvas.height / 320, 0, 0);
     ctx.clearRect(0, 0, 320, 320); ctx.fillStyle = '#10232e'; ctx.fillRect(matrixOrigin, matrixOrigin, matrixSpan, matrixSpan);
     for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
         const active = graphModel.adjacency[i][j] === 1, d = graphGeometry.distances[i][j];
@@ -993,7 +1171,7 @@ function drawMatrix() {
     matrixCanvas.setAttribute('aria-label', '残基間行列 ' + residueLabel(graphFocus) + ' と ' + residueLabel(graphPair) + '。矢印キーでペアを選択');
 }
 matrixCanvas.addEventListener('click', e => { if (!graphModel) return; const r = matrixCanvas.getBoundingClientRect(), x = (e.clientX - r.left) * 320 / r.width, y = (e.clientY - r.top) * 320 / r.height, j = Math.floor((x - matrixOrigin) * graphModel.size / matrixSpan), i = Math.floor((y - matrixOrigin) * graphModel.size / matrixSpan); if (i >= 0 && j >= 0 && i < graphModel.size && j < graphModel.size) selectGraph(i, j); });
-matrixCanvas.addEventListener('keydown', e => { const delta = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] }[e.key]; if (!delta || !graphModel) return; e.preventDefault(); selectGraph(Math.max(0, Math.min(raw.length - 1, graphFocus + delta[0])), Math.max(0, Math.min(raw.length - 1, graphPair + delta[1]))); });
+matrixCanvas.addEventListener('keydown', e => { const delta = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] }[e.key]; if (!delta || !graphModel) return; e.preventDefault(); selectGraph(Math.max(0, Math.min(raw.length - 1, graphFocus + delta[0])), Math.max(0, Math.min(raw.length - 1, graphPair + delta[1]))); centerCell(); });
 by('designGraphFocusSelect').addEventListener('change', e => selectGraph(Number(e.target.value)));
 by('designGraphPairSelect').addEventListener('change', e => selectGraph(graphFocus, Number(e.target.value)));
 by('designGraphK').addEventListener('input', e => { graphK = Number(e.target.value); updateGraphStudy(false); schedule(); });
@@ -1006,6 +1184,14 @@ by('designGraphMessage').addEventListener('click', () => { graphMessage = !graph
 by('designGraphReset').addEventListener('click', () => { graphK = DEFAULT_K; graphMode = 'adj'; graphAngle = graphInitialAngle; graphPitch = .20; graphMessage = false; by('designGraphMessage').setAttribute('aria-pressed', 'false'); by('designGraphMessageNote').hidden = true; selectGraph(DEFAULT_FOCUS, DEFAULT_PAIR); });
 let drag = null;
 const hit = by('designGraphHit');
+hit.addEventListener('keydown', e => {
+    const angle = { ArrowLeft: graphAngle - Math.PI / 18, ArrowRight: graphAngle + Math.PI / 18, Home: -Math.PI, End: Math.PI }[e.key];
+    if (angle === undefined) return;
+    e.preventDefault();
+    stopAutoplay();
+    graphAngle = angle;
+    schedule();
+});
 hit.addEventListener('pointerdown', e => { if (!graphModel || e.button !== 0) return; drag = { x: e.clientX, y: e.clientY, angle: graphAngle, pitch: graphPitch, moved: false }; hit.setPointerCapture(e.pointerId); });
 hit.addEventListener('pointermove', e => { if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (Math.hypot(dx, dy) > 6) drag.moved = true; if (drag.moved) { graphAngle = drag.angle + dx * .009; graphPitch = Math.max(-1.2, Math.min(1.2, drag.pitch + dy * .006)); schedule(); } });
 hit.addEventListener('pointercancel', () => { drag = null; });
@@ -1034,9 +1220,20 @@ if ('ResizeObserver' in window) {
     const observer = new ResizeObserver(measureNav);
     observer.observe(stage.querySelector('.design-bottom'));
     observer.observe(stage.querySelector('.design-copy'));
+    for (const panel of stage.querySelectorAll('.design-atomic-panel, .design-graph-panel, .design-sequence, .design-evaluate')) observer.observe(panel);
+    new ResizeObserver(() => {
+        if (Math.abs(stage.clientHeight - height) > 1 || Math.abs(stage.clientWidth - width) > 1) dimensions();
+    }).observe(stage);
 }
 window.addEventListener('scroll', updateScroll, { passive: true });
-window.addEventListener('resize', () => { dimensions(); updateScroll(); }, { passive: true });
+window.addEventListener('resize', () => {
+    const keepStep = inJourney && step >= 0;
+    if (graphMatrixOpen && matrixPanel.matches(':modal') === matrixLayout.matches) closeGraphMatrix();
+    dimensions();
+    if (keepStep) jump(step);
+    else updateScroll();
+}, { passive: true });
+if (sceneFromHash() >= 0) followScene();
 if ('IntersectionObserver' in window) new IntersectionObserver(entries => { visible = entries[0].isIntersecting; if (visible) schedule(); else { if (autoplay) stopAutoplay(); if (raf) { cancelAnimationFrame(raf); raf = 0; } } }, { threshold: .01 }).observe(stage);
 document.addEventListener('visibilitychange', () => { if (document.hidden) { if (autoplay) stopAutoplay(); if (raf) { cancelAnimationFrame(raf); raf = 0; } } else schedule(); });
 motion.addEventListener?.('change', () => { if (motion.matches && autoplay) stopAutoplay(); updateSequence(); schedule(); });

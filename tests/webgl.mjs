@@ -90,6 +90,10 @@ try {
       assert.equal(await stage.getAttribute('data-graph-pair'), '46');
       assert.equal(await page.locator('#designGraphDistance').innerText(), '5.66 Å');
       assert.equal(await page.locator('#designGraphSeparation').innerText(), '38');
+      await verifyRing(page);
+      assert.equal(await page.locator('#designGraphMatrix').isVisible(), false);
+      await page.locator('#designGraphMatrixOpen').click();
+      await page.locator('#designGraphExplore summary').click();
       assert.equal(await page.locator('#designGraphNeighbors').innerText(), 'A7 · E9 · A11 · E5 · R6 · L10 · V46 · R4');
       await page.locator('#designGraphLabels').waitFor({ state: 'visible' });
       const boxes = await Promise.all(['#designGraphFocusLabel', '#designGraphPairLabel'].map(id => page.locator(id).boundingBox()));
@@ -211,6 +215,8 @@ try {
   await page.locator('[data-design-jump="2"]').click();
   await page.waitForFunction(() => document.querySelector('#design').dataset.designStep === '2');
   await page.waitForTimeout(150);
+  await page.locator('#designGraphMatrixOpen').click();
+  await page.waitForFunction(() => document.querySelector('#designGraphMatrix').open);
   const s2 = await page.locator('.design-sources').boundingBox(), m2 = await page.locator('#designGraphMatrix').boundingBox(), b2 = await page.locator('.design-bottom').boundingBox();
   assert.ok(s2.y + s2.height <= m2.y + 1, 'laptop step 03 sources must not overlap matrix');
   assert.ok(m2.y + m2.height <= b2.y - 2, 'laptop step 03 matrix must not overlap bottom nav');
@@ -245,12 +251,19 @@ try {
       await page.locator('#designAtomicZoom').click();
     }
     if (name === 'graph') {
+      await verifyRing(page);
       await page.locator('#designGraphMatrixOpen').click();
       await page.locator('#designGraphMatrix').waitFor({ state: 'visible' });
       const ms = await page.locator('#designGraphMatrix').evaluate(el => { const s = getComputedStyle(el); return { opacity: s.opacity, background: s.backgroundColor, animation: s.animationName }; });
       assert.equal(ms.opacity, '1'); assert.equal(ms.background, 'rgb(13, 29, 38)'); assert.equal(ms.animation, 'none');
       await page.locator('#design').screenshot({ path: 'artifacts/screenshots/mobile-graph-matrix.png' });
-      await page.locator('#designGraphMatrixClose').click();
+      assert.ok(await page.locator('#designGraphMatrix').evaluate(el => el.matches(':modal')));
+      await page.locator('#designMatrixZoom').click();
+      assert.ok(await page.locator('#designMatrixViewport').evaluate(el => el.scrollWidth > el.clientWidth));
+      await page.locator('#designMatrixCanvas').press('ArrowRight');
+      assert.equal(await intro.getAttribute('data-graph-pair'), '47');
+      await page.keyboard.press('Escape');
+      assert.equal(await page.evaluate(() => document.activeElement.id), 'designGraphMatrixOpen');
       await page.locator('#designGraphMatrix').waitFor({ state: 'hidden' });
     }
     if (name === 'graph' || name === 'ribbon' || name === 'sequence' || name === 'compare') {
@@ -259,6 +272,30 @@ try {
       assert.ok(a.y + a.height <= b.y - 4, 'mobile panel must not overlap navigation: ' + name);
     }
   }
+  await page.locator('[data-design-jump="3"]').click();
+  await page.locator('#designSequence [aria-pressed="true"]').press('End');
+  assert.match(await page.locator('#designSequenceCount').innerText(), /–58 \/ 全58/);
+  await page.setViewportSize({width:844, height:390});
+  await page.waitForFunction(() => document.getElementById('design').clientWidth > 800);
+  assert.equal(await intro.getAttribute('data-design-step'), '3');
+  assert.equal(await intro.getAttribute('data-sequence-focus'), '58');
+  assert.equal(new URL(page.url()).hash, '#designSequenceScene');
+  await intro.screenshot({path:'artifacts/screenshots/landscape-sequence.png'});
   assert.deepEqual(errors, []);
   console.log('Real libraries + RCSB 8ZNL PD-L1 complex: WebGL scene navigation and design controls passed');
 } finally { await browser.close(); }
+
+// A stale parent transform used to leave both labels behind after a scene change.
+async function verifyRing(page) {
+  const ring = page.locator('#designGraphFocusRing');
+  const select = page.locator('#designGraphPairSelect');
+  const before = await ring.boundingBox();
+  const selected = await select.inputValue();
+  await select.selectOption('7');
+  await select.selectOption(selected);
+  await page.waitForFunction(() => document.getElementById('designGraphPairLabel').getClientRects().length > 0);
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  const after = await ring.boundingBox();
+  assert.ok(Math.hypot(before.x - after.x, before.y - after.y) < 2, 'Ring moved when reselecting the same pair');
+  assert.equal(await page.locator('#designGraphDistance').innerText(), '5.66 Å');
+}
