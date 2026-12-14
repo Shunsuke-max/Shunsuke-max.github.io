@@ -7,7 +7,7 @@
     "test:webgl": "node tests/webgl.mjs"
   },
   "devDependencies": {
-    "playwright": "1.51.1",
+    "playwright": "1.65.1",
     "three": "0.170.0",
     "axe-core": "4.11.4"
   }

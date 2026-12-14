@@ -2,12 +2,14 @@ import { chromium } from 'playwright';
 import assert from 'node:assert/strict';
 import { mkdir } from 'node:fs/promises';
 import { resolve } from 'node:path';
+import { reviewPortfolio } from './review.mjs';
 import { verifyPortfolio } from './portfolio.mjs';
 import { verifyReferenceGeometry } from './geometry-reference.mjs';
 await verifyReferenceGeometry();
 await mkdir('artifacts/screenshots', { recursive: true });
 const browser = await chromium.launch({ headless: true, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 try {
+  await reviewPortfolio(browser);
   await verifyPortfolio(browser);
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
   const errors = [];
