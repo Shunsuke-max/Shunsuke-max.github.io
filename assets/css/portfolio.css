@@ -213,7 +213,8 @@ html { scroll-behavior: auto; }
   text-wrap: pretty;
 }
 .exhibit-copy strong, .study-notes strong, .proposal li strong { color: var(--text-strong); }
-.exhibit-copy p.case-lead { color: var(--text-strong); font-weight: 400; font-size: clamp(1.12rem, 1.4vw, 1.32rem); line-height: 1.75; text-wrap: pretty; }
+.exhibit-copy p.case-lead { color: var(--text-strong); font-weight: 400; font-size: clamp(1.12rem, 1.4vw, 1.32rem); line-height: 1.75; word-break: keep-all; overflow-wrap: anywhere; }
+.exhibit-metric span span { display: inline-block; white-space: nowrap; }
 .exhibit-copy .method-line {
   color: var(--accent);
   font: 500 clamp(.8rem, 1.2vw, .93rem)/1.8 var(--font-mono);
@@ -318,8 +319,6 @@ html { scroll-behavior: auto; }
   .exhibit { padding: 60px 0 44px; }
   .exhibit.reverse .study-notes { grid-column: auto; grid-row: auto; }
   .exhibit-copy p { max-width: none; }
-  .exhibit-copy p.case-lead { text-wrap: balance; }
-  .exhibit-copy p.case-lead:has(wbr) { word-break: keep-all; overflow-wrap: anywhere; }
   .exhibit-index { letter-spacing: .1em; }
   .exhibition-intro { padding: 26px 0 12px; }
   .exhibition-intro h2 { font-size: 1.35rem; margin-bottom: 12px; }
@@ -340,7 +339,6 @@ html { scroll-behavior: auto; }
 #work-design .design-entry { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin: 16px 0 0; }
 .design-entry a:last-child { font-size: .85rem; text-decoration: underline; text-underline-offset: 4px; }
 #work-design .design-entry-note { font-size: .8rem; color: var(--muted); line-height: 1.7; margin: 8px 0 18px; }
-#work-design .case-lead { word-break: keep-all; overflow-wrap: anywhere; }
 
 .comparison { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; margin: 20px 0; }
 .comparison caption, .steps figcaption {

@@ -29,6 +29,14 @@ export async function verifyPortfolio(browser) {
       assert.ok(await page.locator('#pleat').evaluate(c =>
         c.getContext('2d').getImageData(0, 0, c.width, c.height).data.some(v => v !== 0)
       ), 'The drawing is populated even with reduced motion');
+      const leadLines = await page.locator('.case-lead').evaluateAll(leads => leads.map(lead => {
+        const range = document.createRange();
+        return Array.from(lead.childNodes).filter(node => node.nodeType === Node.TEXT_NODE).map(node => {
+          range.selectNodeContents(node);
+          return Math.round(range.getBoundingClientRect().height / parseFloat(getComputedStyle(lead).lineHeight));
+        });
+      }));
+      assert.deepEqual(leadLines, Array.from({ length: 9 }, () => [1, 1]), 'Keep each lead phrase intact at ' + width);
       const bars = await page.locator('.frame-bar').evaluateAll(buttons => buttons.map(button => {
         const bar = button.querySelector('.bar').getBoundingClientRect();
         return [Number(button.firstElementChild.textContent), bar.height, bar.bottom];

@@ -9,7 +9,7 @@ const controls = plate.querySelector('.plate-views');
 const caption = plate.querySelector('.plate-caption');
 const motion = matchMedia('(prefers-reduced-motion: no-preference) and (min-width: 801px)');
 const captions = {
-  structure: 'PDB 8ZNL　青はPD-L1、水色はバインダー。金色は両者の接触部位。',
+  structure: 'PDB 8ZNL　PD-L1（青）とバインダー（水色）。金色はPD-L1の接触残基。',
   pleat: '一本の曲線から、ねじれた面へ。',
   distances: 'PDB 8ZNLの座標を読み込んでいます。'
 };
