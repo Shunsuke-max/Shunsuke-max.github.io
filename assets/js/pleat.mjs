@@ -30,55 +30,50 @@ function strand(p, f) {
   return [p.x + p.nx * h + p.ny * d, p.y + p.ny * h - p.nx * d];
 }
 
-function pigment(t, f, opacity) {
+// Interpolate light along the folds rather than filling each segment uniformly.
+function pigment(t, f, z, filament) {
   const blue = .5 + .5 * sin(2 * t + .88);
-  const shimmer = cos(8 * f + 2 * t) * .052;
-  const l = 56 - 16 * f + 12 * sin(3 * t + 1.3) + shimmer * 100;
-  return 'hsl(' + (168 + blue * 52) + ' 80% ' + l + '% / ' + opacity + ')';
+  const highlight = Math.cos(6.6 * f + 2 * t - .2);
+  const light = 53 - 14 * f + 13 * sin(3 * t + 1.3) - z * 3 + highlight * 10;
+  return 'hsl(' + (169 + blue * 44) + ' ' + (56 + blue * 12) + '% ' +
+    (filament ? light - 13 : light + 8) + '% / ' + (filament ? .76 : .52) + ')';
 }
 
-export function weave(canvas, view = 0, steps = 58) {
+export function weave(canvas, view = 0, count = 36) {
   const ctx = canvas.getContext('2d');
-  const m = canvas.width / 8.1;
-  ctx.setTransform(m, 0, 0, m, canvas.width * .455, canvas.height * .493);
+  const m = canvas.width / 8.5;
+  ctx.setTransform(m, 0, 0, m, canvas.width * .474, canvas.height * .5);
   ctx.clearRect(-10, -10, 20, 20);
-  const panels = Array.from({length: 24}, (_, i) => {
-    const t = tau * i / 24;
-    const points = Array.from({length: 19}, (_, j) => section(t + tau * j / 432, view));
-    return { t, points, z: points[9].z };
+  const panels = Array.from({ length: 36 }, (_, i) => {
+    const t = tau * i / 36;
+    const points = Array.from({ length: 13 }, (_, j) => section(t + tau * j / 432, view));
+    return { t, points, z: points[6].z };
   }).sort((a,b) => a.z - b.z);
 
-  for (const { t, points, z } of panels) {
+  for (const { t, points } of panels) {
     const first = points[0], last = points.at(-1);
-    const glass = ctx.createLinearGradient(...strand(points[9], -1), ...strand(points[9], 1));
-    for (let i = 0; i <= 12; i++) {
-      const f = i / 6 - 1;
-      glass.addColorStop(i / 12, pigment(t + tau / 48, f, .21 + .17 * cos(6 * f + t)));
+    function color(f, filament) {
+      const grad = ctx.createLinearGradient(...strand(first, f), ...strand(last, f));
+      grad.addColorStop(0, pigment(t, f, first.z, filament));
+      grad.addColorStop(1, pigment(t + tau / 36, f, last.z, filament));
+      return grad;
     }
-    const line = (f, reverse) => {
-      for (let j = 0; j < points.length; j++) {
-        ctx.lineTo(...strand(points[reverse ? points.length - 1 - j : j], f));
-      }
-    };
-    ctx.beginPath();
-    line(-1);
-    line(1, true);
-    ctx.closePath();
-    ctx.fillStyle = 'rgba(248,255,255,.51)';
-    ctx.fill();
-    ctx.fillStyle = glass;
-    ctx.fill();
-    for (let i = 0; i < steps; i++) {
-      const f = 2 * i / (steps - 1) - 1;
-      const grad = ctx.createLinearGradient(first.x, first.y, last.x, last.y);
-      const alpha = .48 + .22 * f + .12 * sin(i * 3.1) + .05 * z;
-      grad.addColorStop(0, pigment(t, f, alpha));
-      grad.addColorStop(1, pigment(t + tau / 24, f, alpha));
-      ctx.strokeStyle = i % 7 === 3 ? 'rgba(255,255,255,.79)' : grad;
-      ctx.lineWidth = (i === 0 || i === steps - 1 ? 1.55 : .82) / 106;
+    let edge = points.map(p => strand(p, -1));
+    for (let i = 0; i < count; i++) {
+      const f = (2 * (i + 1) / count) - 1;
+      const next = points.map(p => strand(p, f));
       ctx.beginPath();
-      line(f);
+      for (const v of edge) ctx.lineTo(...v);
+      for (let k = next.length - 1; k >= 0; k--) ctx.lineTo(...next[k]);
+      ctx.closePath();
+      ctx.fillStyle = color(f, false);
+      ctx.fill();
+      ctx.beginPath();
+      for (const v of next) ctx.lineTo(...v);
+      ctx.strokeStyle = i % 5 === 1 ? 'rgba(255,255,255,.95)' : color(f, true);
+      ctx.lineWidth = (i === count - 1 ? 1.4 : .79) / 100;
       ctx.stroke();
+      edge = next;
     }
   }
 }
