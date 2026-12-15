@@ -1,3 +1,4 @@
+import { verifyOpening } from './opening.mjs';
 import { verifyFlux } from './flux.mjs';
 import { editorial, online } from './editorial.mjs';
 import { chromium } from 'playwright';
@@ -91,6 +92,7 @@ try{
   await canvasPage.waitForFunction(()=>document.querySelector('#design').dataset.siteOnly==='false');
   assert.deepEqual(canvasErrors,[]);
   await canvasPage.close();
+  await verifyOpening(browser);
   await verifyFlux(browser);
   await editorial(browser);
   await online(browser);

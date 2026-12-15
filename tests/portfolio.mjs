@@ -60,6 +60,14 @@ export async function verifyPortfolio(browser) {
       const initial = await readCaptions();
       await profile.locator('a').first().click();
       assert.equal(new URL(page.url()).hash, '#works');
+      const cover = page.locator('#covers img.visible');
+      const dimensions = await cover.evaluate(async image => {
+        await image.decode();
+        const rect = image.getBoundingClientRect();
+        return [image.naturalWidth, rect.width, rect.height, rect.top, rect.bottom];
+      });
+      const [source, w, h, top, bottom] = dimensions;
+      assert.ok(source && w > 0 && h > 0 && top < height && bottom > 0, 'Visible work at ' + width);
       await capture('works');
       await page.locator('.work-list a[href="#work-design"]').click();
       assert.equal(new URL(page.url()).hash, '#work-design');

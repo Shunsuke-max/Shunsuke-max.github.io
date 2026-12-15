@@ -1,5 +1,13 @@
 # Morphē の視覚設計と検証記録
 
+## 2026-12-15　The Opening Sequence
+
+〈羽〉の粒子が波を描き、FoldLens の図版へつながる。表紙から[代表作品](https://shunsuke-max.github.io/#works)へ直接進むこともできる。作品01〜04は作品名に触れると抽象造形が切り替わり、行の右端にある矢印から本文を開ける。05〜09はその下に続く。
+
+- [概要](https://shunsuke-max.github.io/#foldlens)の図版は公開例の1件目。観察では同じ予測を接写し、ほかの4件の輪郭を重ねる。[比較](https://shunsuke-max.github.io/#foldlens-compare)では回転角を保って5件を切り替える。各点は形を表現するために並べたもので、点の密度から予測の信頼度は読み取れない。
+- [解説](https://shunsuke-max.github.io/#fold-notes)に集計方法と[公開例](https://github.com/Shunsuke-max/foldlens-portfolio/tree/gh-pages/samples)へのリンクを掲載した。図版・数値には [AlphaFold Server Output Terms of Use](https://alphafoldserver.com/output-terms) が適用される。配布元の利用条件を assets/opening/ に同梱した。
+- 既存の [FoldLens 本文](https://shunsuke-max.github.io/#work-foldlens) と [詳細記事](https://shunsuke-max.github.io/studies/foldlens/) の URL は維持した。拡大を選ばずに読み進めた場合、観察と比較のスクロール区間は追加されない。
+
 ## 2026-12-15　In Flux
 
 トップの〈羽〉（Plume、16秒）は、六本の曲線が描く膜の全体を見せる。研究ノートの〈潮〉（Tide、12秒）は、膜の縁と粒子の動きに近づく。視点の移動に合わせて、問いもタンパク質の形から予測の検証方法へと絞り込む。どちらも抽象作品で、分子運動の計算結果や実験値を示す意図はない。

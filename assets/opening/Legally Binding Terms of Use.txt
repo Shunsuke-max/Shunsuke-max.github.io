@@ -1,0 +1,2 @@
+This information is subject to AlphaFold Server Output Terms of Use found at https://alphafoldserver.com/output-terms
+Display modifications include rigid alignment, smoothing, surface sampling, projection, lighting, and coloring of the published FoldLens examples. See terms.md for the terms supplied with the original output.
