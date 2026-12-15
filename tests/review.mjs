@@ -4,6 +4,9 @@ export async function reviewPortfolio(browser) {
   const cases = {
     intro: base,
     research: base + '#research',
+    plate: base + '#foldlens',
+    closeup: base + '#foldlens-observe',
+    comparison: base + '#foldlens-compare',
     works: base + '#works',
     fold: base + '#work-foldlens',
     study: base + 'studies/foldlens/',
@@ -21,6 +24,15 @@ export async function reviewPortfolio(browser) {
         console.log('Review screenshot', name, width);
         await page.goto(url, {timeout: 30000, waitUntil: 'load'});
         await page.evaluate(() => document.fonts.ready);
+        if (name === 'plate') await page.locator('#edition .whole').evaluate(img => img.decode());
+        if (name === 'closeup') await page.locator('#plane').waitFor({state: 'visible'});
+        if (name === 'comparison') {
+          await page.locator('#dust[data-state=ready]').waitFor();
+          await page.waitForFunction(() => {
+            const last = document.querySelector('.specimens button:last-child canvas');
+            return last.getContext('2d').getImageData(0, 0, last.width, last.height).data.some((v,i) => i % 4 === 1 && v > 80);
+          });
+        }
         // A same-document fragment jump can finish before the new poster paints.
         if (name === 'intro' || name === 'research') {
           const selector = name === 'intro' ? '.profile img' : '#research img';

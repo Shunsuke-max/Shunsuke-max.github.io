@@ -2,7 +2,7 @@
 
 ## 2026-12-15　The Opening Sequence
 
-〈羽〉の粒子が波を描き、FoldLens の図版へつながる。表紙から[代表作品](https://shunsuke-max.github.io/#works)へ直接進むこともできる。作品01〜04は番号で抽象造形を切り替え、作品名から本文を開く。05〜09はその下に続く。
+〈羽〉の粒子が波を描き、FoldLens の図版へつながる。表紙から[代表作品](https://shunsuke-max.github.io/#works)へ直接進むこともできる。作品01〜04は作品名に触れると抽象造形が切り替わり、行の右端にある矢印から本文を開ける。05〜09はその下に続く。
 
 - [概要](https://shunsuke-max.github.io/#foldlens)の図版は公開例の1件目。観察では同じ予測を接写し、ほかの4件の輪郭を重ねる。[比較](https://shunsuke-max.github.io/#foldlens-compare)では回転角を保って5件を切り替える。各点は形を表現するために並べたもので、点の密度から予測の信頼度は読み取れない。
 - [解説](https://shunsuke-max.github.io/#fold-notes)に集計方法と[公開例](https://github.com/Shunsuke-max/foldlens-portfolio/tree/gh-pages/samples)へのリンクを掲載した。図版・数値には [AlphaFold Server Output Terms of Use](https://alphafoldserver.com/output-terms) が適用される。配布元の利用条件を assets/opening/ に同梱した。

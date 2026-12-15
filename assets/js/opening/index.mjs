@@ -14,7 +14,7 @@ function mount(root) {
  const readings = rows.map(button => button.lastElementChild.textContent);
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
  const scene=createScene($('.whole'),$('#plane'),$('#dust'),all('.specimens canvas'),request);
- let current=-1,stage=-1,model=0,az=0,el=0,drag,layout,raf=0,travel=null,prior=-1,quiet=0,clock=0;
+ let current=-1,stage=-1,model=0,az=0,el=0,drag,layout,raf=0,travel=null,prior=-1,quiet=0;
  let previousY=-1,deltaY=0,returnFrame=0;
  const intro=$('#home'),film=$('#film-plume'),works=$('#works'),foot=$('footer');
  let held;
@@ -258,7 +258,10 @@ function mount(root) {
 
  for(const type of ['wheel','touchstart','pointerdown','keydown'])addEventListener(type,cancel,{passive:true,capture:true});
  addEventListener('scroll',()=>{if(Math.abs(scrollY-previousY)>.2)request()},{passive:true});
- addEventListener('resize',()=>{cancelAnimationFrame(clock);clock=requestAnimationFrame(measure)});
+ // The downstream 3D exhibit repositions its active stop on resize. Commit
+ // the opening height before it reads document offsets, including on rotation.
+ // Canvas painting remains batched in the next animation frame.
+ addEventListener('resize', measure, {capture: true, passive: true});
  if(reduced.addEventListener)reduced.addEventListener('change',()=>{cancel();request()});
  const locations = ['#foldlens', '#foldlens-observe', '#foldlens-contact',
     '#foldlens-confidence', '#foldlens-compare', '#fold-notes'];
