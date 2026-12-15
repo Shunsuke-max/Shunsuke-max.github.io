@@ -45,6 +45,9 @@
     if (!mp4 && !webm) continue;
 
     let visible = !('IntersectionObserver' in window);
+    // A sticky viewport can remain intersecting while its cover has dissolved.
+    // Preserve pause intent while the opening renderer holds the current frame.
+    let held = false;
     let requested = automatic();
     let failed = false;
     let attempt = 0;
@@ -60,7 +63,7 @@
 
     function sync() {
       const id = ++attempt;
-      if (!requested || !visible || document.hidden || failed) {
+      if (held || !requested || !visible || document.hidden || failed) {
         video.pause();
         label();
         return;
@@ -78,6 +81,12 @@
       label();
     }
 
+    if (name === 'plume') {
+      section.addEventListener('fluxhold', ({ detail }) => {
+        held = detail;
+        sync();
+      });
+    }
     video.addEventListener('playing', () => {
       video.classList.add('ready');
       label();

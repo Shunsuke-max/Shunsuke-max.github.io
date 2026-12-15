@@ -24,30 +24,48 @@
 <link rel="stylesheet" href="assets/css/design/graph.css">
 <link rel="stylesheet" href="assets/css/design/refinements.css">
 <link rel="stylesheet" href="assets/css/exhibition.css">
-<link rel="stylesheet" href="assets/css/portfolio.css">
-<link rel="stylesheet" href="assets/css/flux.css?v=2">
+<link rel="stylesheet" href="assets/css/portfolio.css?v=3">
+<link rel="stylesheet" href="assets/css/flux.css?v=3">
+<link rel="stylesheet" href="assets/css/opening.css">
+<link rel="stylesheet" href="assets/css/foldlens.css">
+<link rel="stylesheet" href="assets/css/selected.css">
 </head>
 
 <body>
-<a class="skip" href="#main">本文へ移動</a>
+<a class="skip" href="#works">代表作品へ移動</a>
 <div class="page">
-<header class="top">
-  <div class="identity">
+<main id="main">
+<div class="opening">
+<header class="top mast" data-section="intro">
+ <div class="mast-wrap">
+  <div class="brand">
     <a class="wordmark" href="./">Morphē</a>
     <span class="signature" lang="en">Shunsuke Asai</span>
   </div>
-  <nav aria-label="メインナビゲーション">
-    <a href="#works">作品</a>
+  <nav class="main-nav" aria-label="メインナビゲーション">
+    <a href="#works" data-way="works">作品</a>
     <a href="#research">研究<span>ノート</span></a>
     <a href="#designJourney">3D展示</a>
     <a href="#about">自己紹介</a>
-    <a class="header-github" href="https://github.com/Shunsuke-max">GitHub ↗</a>
+    <a class="github" href="https://github.com/Shunsuke-max" target="_blank" rel="noopener">GitHub <svg class="i" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 22V2M4 10L12 2l8 8" transform="rotate(45 12 12)"/></svg></a>
     <a href="en/" lang="en" hreflang="en" aria-label="English summary">EN</a>
   </nav>
+  <nav class="fold-nav" aria-label="FoldLensの各章">
+   <button data-go="0" aria-current="location" aria-controls="edition">概要</button>
+   <button data-go="1" aria-controls="story">観察</button>
+   <button data-go="4" aria-controls="show">比較</button>
+   <button data-go="5" aria-controls="fold-notes">解説</button>
+   <a href="#works" data-way="works">作品 <svg class="i" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 22V2M4 10L12 2l8 8" transform="rotate(180 12 12)"/></svg></a>
+  </nav>
+  <button class="info" aria-label="図の見方と操作方法" aria-haspopup="dialog" aria-controls="fold-help" title="図の見方と操作方法"><svg viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="13.6"/><path d="M15 13v9" stroke-width="1.7"/><circle cx="15" cy="8.9" r="1.2" fill="currentColor" stroke="none"/></svg></button>
+
+ </div>
 </header>
-<main id="main">
-  <section class="profile" data-flux="plume" aria-labelledby="profile-name">
-    <div class="flux-art" aria-hidden="true">
+<div id="journey">
+ <div id="foldlens" aria-hidden="true"></div>
+ <div class="room">
+<section class="profile" id="home" data-flux="plume" aria-labelledby="profile-name">
+ <div class="flux-art" aria-hidden="true">
       <picture>
         <source media="(min-width: 801px)" sizes="max(100vw, 160vh)"
           srcset="assets/flux/plume-1920.webp 1920w, assets/flux/plume-2880.webp 2880w">
@@ -55,42 +73,214 @@
           sizes="(max-width: 600px) 100vw, (orientation: portrait) 100vh, 100vw"
           width="1920" height="1200" fetchpriority="high" alt="抽象造形〈羽〉">
       </picture>
-      <video id="film-plume" muted loop playsinline preload="none" disablepictureinpicture></video>
-    </div>
-    <div class="profile-copy">
-      <h1 id="profile-name" lang="en">Proteins<br>in motion.</h1>
-      <p>薬学を学びながら、AIが予測した<br>タンパク質の形を比べるツールを開発中です。</p>
-      <div class="profile-actions">
-        <a href="#works">代表作品を見る <span aria-hidden="true">↓</span></a>
-        <a href="#work-foldlens">FoldLensの解析例 <span aria-hidden="true">↘</span></a>
-      </div>
-    </div>
-    <button class="flux-control" type="button" hidden aria-controls="film-plume" aria-label="Plume 羽（抽象造形）を再生">
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <path class="flux-play" d="M7 4.5 19 12 7 19.5Z"/>
-        <path class="flux-pause" d="M7 5h3v14H7zm7 0h3v14h-3z"/>
-      </svg>
-      <span lang="en">Plume</span><span class="flux-divider" aria-hidden="true"></span>羽
+   <video id="film-plume" muted loop playsinline preload="none" disablepictureinpicture></video>
+ </div>
+ <div class="profile-copy">
+  <h1 id="profile-name" tabindex="-1" lang="en">Proteins<br>in motion.</h1>
+  <p>薬学を学びながら、AIが予測した<br>タンパク質の形を比べるツールを開発中です。</p>
+  <div class="profile-actions">
+   <a href="#works" data-way="works">代表作品を見る <svg class="i" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 22V2M4 10L12 2l8 8" transform="rotate(180 12 12)"/></svg></a>
+   <a href="#foldlens" data-way="fold">FoldLensの解析例 <svg class="i" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 22V2M4 10L12 2l8 8" transform="rotate(135 12 12)"/></svg></a>
+  </div>
+ </div>
+ <button class="flux-control" type="button" hidden aria-controls="film-plume" aria-label="Plume 羽（抽象造形）を再生">
+  <svg aria-hidden="true" viewBox="0 0 24 24">
+   <path class="flux-play" d="M7 4.5 19 12 7 19.5Z"/>
+   <path class="flux-pause" d="M7 4.5h3.35v15H7zm6.65 0H17v15h-3.35z"/>
+  </svg>
+  <span lang="en">Plume</span><span class="flux-divider" aria-hidden="true"></span>羽
+ </button>
+</section>
+<canvas id="transfer" aria-hidden="true"></canvas>
+ <canvas id="plane" aria-hidden="true"></canvas>
+ <div id="wash" aria-hidden="true"></div>
+ <canvas id="dust" aria-hidden="true"></canvas>
+<section id="edition" class="edition" aria-labelledby="a-title">
+ <div class="spread">
+  <div class="a-title">
+   <h2 class="fold-title" lang="en" id="a-title" tabindex="-1">FoldLens</h2>
+   <h3>5つの予測が重なれば、<br>接触面も確かだろうか。</h3>
+  </div>
+  <div class="a-dek">
+   <p>AlphaFold 3の予測をブラウザで重ね、<br class="desktop">全体の一致と接触面の不確かさを<br class="desktop">見比べるツールを開発しました。</p>
+   <a class="inkline" href="https://shunsuke-max.github.io/foldlens-portfolio/?case=vamp721" target="_blank" rel="noopener">解析例を開く</a>
+  </div>
+  <figure class="engraving" id="fold-plate" data-zoom="out">
+   <div class="print">
+    <img class="whole" width="2400" height="2400" src="assets/opening/frames/v00.webp" fetchpriority="low" decoding="async" alt="1件目の構造予測。青緑のPICALM1aに、珊瑚色のVAMP721が斜めに沿う。">
+    <svg class="leader" viewBox="0 0 1000 750" fill="none" aria-hidden="true">
+     <path d="M464.2 359.6 653 534H738" stroke="#fff" stroke-width="3.4"/>
+     <path d="M464.2 359.6 653 534H738" stroke="currentColor" stroke-width="1.35"/>
+     <circle cx="464.2" cy="359.6" r="5" fill="#fff" stroke="currentColor" stroke-width="1.7"/>
+    </svg>
+    <button class="zoom" type="button" data-go="1" aria-controls="story">
+     <svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="16.5"/><path d="M10 18H26"/><path class="plus" d="M18 10V26"/></svg><span>接触面を拡大</span>
     </button>
-  </section>
+   </div>
+   <figcaption><span>PICALM1a</span><span>VAMP721</span></figcaption>
+  </figure>
+ </div>
+ <div class="insight">
+  <div><b>0.60 Å</b><span>全体RMSD<span class="visually">の中央値</span></span></div>
+  <div><b>11.0 Å</b><span>界面PAE<span class="visually">の中央値</span></span></div>
+  <p>全体の形は似ていても、<wbr>接触面の位置には<wbr>不確かさが残ります。</p>
+ </div>
+ <p class="plate-credit">図は予測構造をリボンに加工　<a href="https://alphafoldserver.com/output-terms" target="_blank" rel="noopener" lang="en">AlphaFold Server Output Terms of Use</a> 適用</p>
+</section>
+<section id="story" inert aria-labelledby="b-title">
+ <div class="story-screen">
+  <div id="sequence" role="img" aria-label="5件の予測を重ね、カメラを2本の鎖が接する部分へ近づけます。中央のリボンは最初の予測、淡い輪郭はほかの4件です。"></div>
+  <div class="b-body">
+    <h2 class="fold-title" id="b-title">FoldLens</h2>
+    <div class="copy-stack" aria-live="polite" aria-atomic="true">
+     <div class="stop active"><h3>5つの予測を、<br>重ねてみる。</h3><p>全体RMSDの中央値</p><b>0.60 Å</b></div>
+     <div class="stop" aria-hidden="true"><h3>接触面に、<br>近づいてみる。</h3><p>接触するペアの一致率</p><b>85–91<span>%</span></b></div>
+     <div class="stop" aria-hidden="true"><h3>一致と確かさを、<br>分けて読む。</h3><p>界面PAEの中央値</p><b>11.0 Å</b></div>
+    </div>
+  </div>
+  <div class="chapters">
+    <p class="cue">スクロールで観察</p>
+    <div role="group" aria-label="観察する場面">
+     <button data-go="1" aria-pressed="true">重ねる</button>
+     <button data-go="2" aria-pressed="false">近づく</button>
+     <button data-go="3" aria-pressed="false">見分ける</button>
+     <button data-go="4">5件を比較</button>
+    </div>
+  </div>
+ </div>
+</section>
+<section id="show" inert aria-labelledby="c-title">
+ <div class="hall">
+  <h2 class="fold-title" id="c-title">FoldLens</h2>
+  <div class="canvas-wrap" id="dots" tabindex="0" role="img" aria-label="予測構造の点描。ドラッグまたは矢印キーで回転。Homeキーで向きを戻せます。"></div>
+  <p class="model-status" role="status" hidden></p>
+  <div class="caption">
+   <p>PICALM1a <span>/</span> VAMP721</p>
+   <h3 id="model" aria-live="polite" aria-atomic="true">Model 01</h3>
+   <p id="reading">全体RMSDの基準</p><p class="hint">ドラッグで回転</p>
+  </div>
+  <button id="reset"><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M4 10a9.5 9.5 0 1 1 .2 7.2M4 4v6.4h6.4"/></svg>向きを戻す</button>
+ </div>
+ <div class="specimens" role="group" aria-label="同じ角度で表示する予測を選択">
+  <button type="button" aria-pressed="true" aria-label="Model 01"><span>01</span><canvas width="480" height="295" aria-hidden="true"></canvas></button><button type="button" aria-pressed="false" aria-label="Model 02"><span>02</span><canvas width="480" height="295" aria-hidden="true"></canvas></button><button type="button" aria-pressed="false" aria-label="Model 03"><span>03</span><canvas width="480" height="295" aria-hidden="true"></canvas></button><button type="button" aria-pressed="false" aria-label="Model 04"><span>04</span><canvas width="480" height="295" aria-hidden="true"></canvas></button><button type="button" aria-pressed="false" aria-label="Model 05"><span>05</span><canvas width="480" height="295" aria-hidden="true"></canvas></button>
+ </div>
+</section>
+ </div>
+</div>
+<section hidden class="notes" id="fold-notes" aria-labelledby="fold-notes-title">
+ <div class="ledger">
+  <div class="kicker">PICALM1a <span>/</span> VAMP721</div>
+  <div class="folio">FoldLens <span lang="en">Research notes</span></div>
+ </div>
+ <div class="notes-body">
+  <div class="essay">
+   <h2 id="fold-notes-title" tabindex="-1">形は重なる。<br>どこまで信じられるか。</h2>
+   <p>2本の鎖は5件すべてで接していました。接触する重原子のペアを予測ごとに比べると、一致率は<span class="value">85〜91%</span>です。それでも、接触面の位置にどれだけ自信を持てるかは別の問いです。</p>
+   <p><strong>0.60 Å</strong> は、1件目に残りの4件をそれぞれ重ねて測った、全体のずれの中央値です。<strong>11.0 Å</strong> は、接触面での相対的な位置について、モデルが見積もった誤差の中央値です。どちらも実験構造と比べた値ではありません。</p>
+  </div>
+  <div class="chart">
+   <h3>予測ごとのずれ</h3>
+   <p>Model 01を基準にした全体RMSD</p>
+   <div class="scale"><span>0 Å</span><span>0.5</span><span>1 Å</span></div>
+   <div class="rows"><button type="button" aria-label="Model 02、0.90 オングストローム。比較で開く"><span>Model 02</span><i style="--value:90.40%" aria-hidden="true"></i><span>0.90 Å</span></button><button type="button" aria-label="Model 03、0.41 オングストローム。比較で開く"><span>Model 03</span><i style="--value:40.61%" aria-hidden="true"></i><span>0.41 Å</span></button><button type="button" aria-label="Model 04、0.48 オングストローム。比較で開く"><span>Model 04</span><i style="--value:47.60%" aria-hidden="true"></i><span>0.48 Å</span></button><button type="button" aria-label="Model 05、0.73 オングストローム。比較で開く"><span>Model 05</span><i style="--value:73.20%" aria-hidden="true"></i><span>0.73 Å</span></button></div>
+   <p class="footnote">行を選ぶと、その予測を同じ角度で開きます。番号は公開データ順です。</p>
+  </div>
+ </div>
+ <div class="method">
+  <h2>実装で工夫したこと</h2>
+  <div><p>構造の比較はブラウザ内の別スレッドで行い、AIの回答に含まれる数値と参照先をサーバーで照合する仕組みを実装しました。公開デモでは実際に構造を比較できます。AIの回答は収録済みの例です。</p>
+  <div class="links"><a class="inkline" href="studies/foldlens/" target="_blank" rel="noopener">2鎖と3鎖の比較を読む</a><a class="inkline" href="https://github.com/Shunsuke-max/foldlens-core" target="_blank" rel="noopener">コードとテスト</a><a class="inkline" href="https://shunsuke-max.github.io/foldlens-portfolio/?case=vamp721" target="_blank" rel="noopener">公開デモ</a></div></div>
+ </div>
+</section>
+<footer class="fold-references" hidden>
+ <div class="fine">
+  <p id="render-note">冒頭の図は1件目の予測です。接写では同じ構造に残り4件の輪郭を重ねました。カメラが移動する間、各予測の形は固定しています。</p>
+  <p><a href="https://github.com/Shunsuke-max/foldlens-portfolio/tree/gh-pages/samples" target="_blank" rel="noopener">FoldLensの公開例</a>をもとに、主鎖を重ねて滑らかなリボンと点で表示しています。色は鎖の違いを表します。図と数値には <a href="https://alphafoldserver.com/output-terms" target="_blank" rel="noopener" lang="en">AlphaFold Server Output Terms of Use</a> が適用されます。</p>
+  <details><summary>出典と利用条件</summary><p>全体RMSDの図は、公開例の5件に含まれるCα座標を用いて再集計しました。界面PAEと接触ペアの一致率は公開記事によります。線の幅や点の密度、奥行きの表現は描画上の演出です。予測の信頼度を表すものではありません。</p><p lang="en">This information is subject to AlphaFold Server Output Terms of Use found at <a href="https://alphafoldserver.com/output-terms" target="_blank" rel="noopener">alphafoldserver.com/output-terms</a>. Display modifications include alignment, smoothing, projection, coloring, and custom sampling of the published predictions.</p><p><a href="assets/opening/terms.md">配布元の利用条件（英語）</a></p></details>
+ </div>
+ <button data-go="0" class="fold-home inkline">FoldLensの先頭へ</button>
+</footer>
+<section id="works" aria-labelledby="works-title">
+ <h2 id="works-title" tabindex="-1"><span lang="en">Selected works</span><small>代表作品</small></h2>
+ <div class="work-content">
+   <div class="plates" id="covers" aria-hidden="true">
+     <img width="1640" height="1640" alt="青緑と珊瑚色の点で描いたリボン" class="plate-0" loading="lazy" src="assets/opening/helix.webp" decoding="async" fetchpriority="low">
+     <img width="1640" height="1640" alt="幾重もの帯が三角形の空洞を囲む造形" class="plate-1 visible" loading="lazy" src="assets/opening/aperture.webp" decoding="async" fetchpriority="low">
+     <img width="1640" height="1640" alt="奥へ連なる四角い曲線" class="plate-2" loading="lazy" src="assets/opening/portal.webp" decoding="async" fetchpriority="low">
+     <img width="1640" height="1640" alt="波打つ帯が交差する造形" class="plate-3" loading="lazy" src="assets/opening/tide.webp" decoding="async" fetchpriority="low">
+   </div>
+   <nav class="work-list" aria-label="代表作品の詳細">
+    <ol class="selected-works">
+    <li>
+     <button type="button" aria-pressed="false" aria-controls="covers">
+      <span class="no">01</span>
+      <span class="work-label"><b lang="en">FoldLens</b><span>AlphaFold 3の予測を重ねて比べる</span></span>
+      <span class="visually">の図を表示</span>
+     </button>
+     <a aria-label="FoldLensの詳細を読む" title="FoldLensの詳細を開く" href="#work-foldlens"><svg class="i" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 22V2M4 10L12 2l8 8" transform="rotate(45 12 12)"/></svg></a>
+    </li>
+    <li class="chosen">
+     <button type="button" aria-pressed="true" aria-controls="covers">
+      <span class="no">02</span>
+      <span class="work-label"><b>タンパク質設計</b><span>設計した形と再予測した形を照合する</span></span>
+      <span class="visually">の図を表示</span>
+     </button>
+     <a aria-label="タンパク質設計の詳細を読む" title="タンパク質設計の詳細を開く" href="#work-design"><svg class="i" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 22V2M4 10L12 2l8 8" transform="rotate(45 12 12)"/></svg></a>
+    </li>
+    <li>
+     <button type="button" aria-pressed="false" aria-controls="covers">
+      <span class="no">03</span>
+      <span class="work-label"><b>世界モデルと物体分離</b><span>動画の中で重なり合う物体を見分ける</span></span>
+      <span class="visually">の図を表示</span>
+     </button>
+     <a aria-label="世界モデルと物体分離の詳細を読む" title="世界モデルと物体分離の詳細を開く" href="#work-world"><svg class="i" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 22V2M4 10L12 2l8 8" transform="rotate(45 12 12)"/></svg></a>
+    </li>
+    <li>
+     <button type="button" aria-pressed="false" aria-controls="covers">
+      <span class="no">04</span>
+      <span class="work-label"><b lang="en">BioEmu-2</b><span>標準検査を通った構造を調べる</span></span>
+      <span class="visually">の図を表示</span>
+     </button>
+     <a aria-label="BioEmu-2の詳細を読む" title="BioEmu-2の詳細を開く" href="#work-ensemble"><svg class="i" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 22V2M4 10L12 2l8 8" transform="rotate(45 12 12)"/></svg></a>
+    </li>
+    </ol>
+   </nav>
+ </div>
+ <div class="work-foot">
+  <a href="#more-projects">すべての作品と活動 <svg class="i" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 22V2M4 10L12 2l8 8" transform="rotate(45 12 12)"/></svg></a>
+  <a href="#main" data-way="home">ページの先頭へ <svg class="i" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 22V2M4 10L12 2l8 8" transform="rotate(0 12 12)"/></svg></a>
+ </div>
+</section>
 
-      <section id="works" class="exhibition" aria-label="研究・開発と活動">
-        <header class="exhibition-intro">
-          <nav class="work-list" aria-label="プロジェクト一覧">
-            <div class="selected">
-              <h2 id="works-title">代表作品 <span lang="en">Selected works</span></h2>
-              <a href="#work-foldlens"><span>01</span><strong>FoldLens</strong><small>構造解析ツール</small><em>AlphaFold 3の予測を比較し、配置のばらつきを検出</em></a>
-              <a href="#work-design"><span>02</span><strong>タンパク質設計</strong><small>推論</small><em>設計した形と再予測した形を照合</em></a>
-              <a href="#work-world"><span>03</span><strong>世界モデルと物体分離</strong><small>追加学習・評価</small><em>動画の領域分割を2つの指標で評価</em></a>
-              <a href="#work-ensemble"><span>04</span><strong>BioEmu-2</strong><small>構造検査</small><em>標準検査を通った8構造のうち2件で原子の衝突を検出</em></a>
-            </div>
+<dialog id="fold-help" aria-labelledby="memo-title">
+ <form method="dialog"><button aria-label="閉じる" autofocus><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M6 6L26 26M26 6L6 26"/></svg></button></form>
+ <p lang="en" class="folio">Morphē <span>FoldLens</span></p>
+ <h2 id="memo-title">図の見方</h2>
+ <p>青緑はPICALM1a、珊瑚色はVAMP721です。図の「接触面を拡大」を選ぶと、2本が接する場所に近づきます。</p>
+ <div class="guide">
+  <button data-go="0"><span>概要</span></button>
+  <p>最初の図は1件目の予測です。「接触面を拡大」を選ぶと、同じらせんに沿って進みます。</p>
+  <button data-go="1"><span>観察</span></button>
+  <p>太い帯は1件目、細い輪郭はほかの4件です。下の見出しを選ぶと、気になる場面で止められます。</p>
+  <button data-go="4"><span>比較</span></button>
+  <p>図をドラッグするか矢印キーで回転し、向きを保ったまま5件を切り替えられます。点はリボンの表面を描くためのものです。</p>
+ </div>
+ <p class="help-note">予測構造の重ね合わせと色分けは表示のための加工です。粒子の動きは分子運動を示しません。図と数値には <a href="https://alphafoldserver.com/output-terms" target="_blank" rel="noopener" lang="en">AlphaFold Server Output Terms of Use</a> が適用されます。</p>
+ <button class="inkline read" type="button" data-go="5">図と数値の読み方</button>
+</dialog>
+</div>
+      <section class="exhibition" aria-label="研究・開発と活動">
+        <header class="exhibition-intro" id="more-projects">
+          <nav class="work-list" aria-label="その他のプロジェクト一覧">
             <div class="further">
               <h2>開発・活動と研究構想</h2>
+              <div class="further-list">
               <a href="#work-speech"><span>05</span><strong>English Expressions</strong><small>音声AI</small></a>
               <a href="#work-part5"><span>06</span><strong>Part5 Pro</strong><small>iOS・公開実績</small></a>
               <a href="#work-gci"><span>07</span><strong>GCI World</strong><small>講座運営・TA</small></a>
               <a href="#work-morphe"><span>08</span><strong>Morphē</strong><small>3D展示</small></a>
               <a href="#work-molecules"><span>09</span><strong>分子特性予測とGNN</strong><small>研究構想・未実施</small></a>
+              </div>
             </div>
           </nav>
         </header>
@@ -851,7 +1041,8 @@
     </footer>
   </div>
 
-  <script defer src="assets/js/flux.js?v=2"></script>
+  <script defer src="assets/js/flux.js?v=3"></script>
+  <script type="module" src="assets/js/opening/index.mjs"></script>
   <script type="module" src="assets/js/plate.mjs"></script>
   <script defer src="assets/js/exhibition.js"></script>
   <script type="module" src="assets/js/design.js"></script>

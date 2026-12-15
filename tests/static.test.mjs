@@ -4,11 +4,11 @@ import { readFileSync, existsSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { readdirSync } from 'node:fs';
 const html=readFileSync('index.html','utf8');
-const paths=['assets/js/flux.js','assets/css/flux.css','assets/fonts/dm-sans.woff','assets/js/plate.mjs','assets/8znl.webp','assets/css/portfolio.css','assets/css/base.css','assets/css/exhibition.css','assets/js/exhibition.js','assets/morphe-favicon.png','assets/js/design.js',...["assets/css/design/stage.css","assets/css/design/atomic.css","assets/css/design/graph.css","assets/css/design/refinements.css"]];
+const paths=['assets/css/opening.css','assets/css/foldlens.css','assets/css/selected.css','assets/js/opening/index.mjs','assets/js/flux.js','assets/css/flux.css','assets/fonts/dm-sans.woff','assets/js/plate.mjs','assets/8znl.webp','assets/css/portfolio.css','assets/css/base.css','assets/css/exhibition.css','assets/js/exhibition.js','assets/morphe-favicon.png','assets/js/design.js',...["assets/css/design/stage.css","assets/css/design/atomic.css","assets/css/design/graph.css","assets/css/design/refinements.css"]];
 const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);
 test('all local assets exist and are referenced',()=>{for(const p of paths){assert.ok(existsSync(p),p);assert.ok(html.includes(p),p);}assert.ok(existsSync('assets/data/8znl-ab.pdb'));assert.ok(readFileSync('assets/js/design.js','utf8').includes('assets/data/8znl-ab.pdb'));});
 test('IDs are unique and internal anchors resolve',()=>{assert.equal(new Set(ids).size,ids.length);for(const m of html.matchAll(/\bhref="#([^"]+)"/g))assert.ok(ids.includes(m[1]),m[1]);});
-test('JavaScript parses and literal element references resolve',()=>{for(const p of [...paths.filter(p=>p.endsWith('.js')),...readdirSync('assets/js/design').filter(p=>p.endsWith('.mjs')).map(p=>'assets/js/design/'+p)]){const js=readFileSync(p,'utf8');execFileSync(process.execPath,['--input-type=module','--check'],{input:js});for(const m of js.matchAll(/\b(?:by|get)\('([^']+)'\)/g))assert.ok(ids.includes(m[1]),m[1]);}});
+test('JavaScript parses and literal element references resolve',()=>{for(const p of [...paths.filter(p=>p.endsWith('.js')),...readdirSync('assets/js/opening').filter(p=>p.endsWith('.mjs')).map(p=>'assets/js/opening/'+p),...readdirSync('assets/js/design').filter(p=>p.endsWith('.mjs')).map(p=>'assets/js/design/'+p)]){const js=readFileSync(p,'utf8');execFileSync(process.execPath,['--input-type=module','--check'],{input:js});for(const m of js.matchAll(/\b(?:by|get)\('([^']+)'\)/g))assert.ok(ids.includes(m[1]),m[1]);}});
 test('existing exhibits and design controls remain present',()=>{for(const id of ['designJourney','design','designCanvas','designAutoplay','designNext','designReplay','designTimeStep','designEvalSummary','work-foldlens','work-ensemble','work-part5','work-design'])assert.ok(ids.includes(id),id);assert.ok(!ids.includes('experiments'));assert.ok(!ids.includes('scaleJourney'));assert.match(html,/lang="ja"/);});
 
 test('Morphē is the visible brand, with matching descriptive metadata',()=>{
@@ -37,7 +37,9 @@ import './geometry.test.mjs';
 import './reference.test.mjs';
 
 test('the project index covers the portfolio exactly once, in reading order', () => {
-  const index = html.match(/<nav class="work-list"[^>]*>([\s\S]*?)<\/nav>/)[1];
+  const groups = [...html.matchAll(/<nav class="work-list"[^>]*>([\s\S]*?)<\/nav>/g)].map(m => m[1]);
+  assert.deepEqual(groups.map(s => s.match(/href="#work-/g)?.length), [4, 5]);
+  const index = groups.join('\n');
   const targets = [...index.matchAll(/href="#(work-[^"]+)"/g)].map(m => m[1]);
   const projects = [...html.matchAll(/<article [^>]*id="(work-[^"]+)"/g)].map(m => m[1]);
   assert.deepEqual(targets, projects);
@@ -144,4 +146,22 @@ test('Plume has both desktop poster sizes and local video alternatives', () => {
   for (const name of ['plume-1440.webm', 'plume-1920-av1.mp4', 'plume-1920.mp4', 'plume-2880.mp4', 'plume-2880.webm']) {
     assert.ok(existsSync('assets/flux/' + name) && player.includes(name), name);
   }
+});
+
+test('opening camera, display paths and local plates are complete', async () => {
+  const { path } = await import('../assets/js/opening/camera.mjs');
+  const { frameUrl } = await import('../assets/js/opening/data.mjs');
+  assert.equal(path.marks.length, 3 * path.N + 1);
+  assert.equal(readdirSync('assets/opening/frames').length, path.marks.length);
+  for (const [index, mark] of path.marks.entries()) {
+    assert.ok(mark.every(Number.isFinite));
+    assert.ok(existsSync(new URL(frameUrl(index))));
+  }
+  for (const file of ['aperture.webp', 'helix.webp', 'tide.webp', 'portal.webp', 'terms.md']) {
+    assert.ok(existsSync('assets/opening/' + file));
+    assert.ok(html.includes('assets/opening/' + file));
+  }
+  assert.equal(readFileSync('assets/opening/guide.bin').byteLength, 16 * 3 * 192 * 9 * 2);
+  assert.equal(readFileSync('assets/opening/display.bin').byteLength, 5 * 2962 * 7 * 2);
+  assert.doesNotMatch(html, /data:(image|video)\/\w+;base64/);
 });

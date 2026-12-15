@@ -19,11 +19,16 @@ assets/
       refinements.css         後続の表示調整
     exhibition.css            研究・開発展示
     portfolio.css             目次・図・事例
-    flux.css                  トップ・研究ノートの書体、構図、再生ボタン
+    flux.css                  書体と研究ノート、映像の再生ボタン
+    opening.css               表紙とナビゲーション
+    foldlens.css              FoldLens の図版、比較画面、解説
+    selected.css              代表作品4件の一覧と造形
     study.css                 詳細記事・英語要約・展示ガイド
   flux/                       羽・潮の静止画（WebP）と動画（MP4、WebM）
+  opening/                    表示用データ、接写の連番画像、代表作品の図と利用条件
   fonts/                      DM Sans と SIL Open Font License
   js/
+    opening/                  index.mjs で各場面の移動と履歴を管理
     flux.js                   映像の読み込み、再生状態、端末設定への対応
     plate.mjs                 作品08の図の切替・PDBから距離行列を描画
     pleat.mjs                 抽象図専用の周期曲面と投影
