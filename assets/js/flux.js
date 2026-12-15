@@ -5,6 +5,36 @@
   const automatic = () => !reduced.matches && !connection?.saveData && 'IntersectionObserver' in window;
   const compact = matchMedia('(max-width: 800px)');
 
+  // Choose once on first play. A resize should never restart a playing loop.
+  function sourcesFor(name, video, mp4, webm) {
+    const sources = [];
+    const desktop = name === 'plume' && !compact.matches;
+    if (desktop) {
+      // object-fit: cover scales the 16:10 frame by the larger dimension.
+      const pixels = Math.max(video.clientWidth, video.clientHeight * 1.6) * (window.devicePixelRatio || 1);
+      const mbps = connection?.downlink;
+      const slow = connection?.saveData || ['slow-2g', '2g', '3g'].includes(connection?.effectiveType)
+        || (mbps > 0 && mbps < 5);
+      if (!slow) {
+        const av1 = video.canPlayType('video/mp4; codecs="av01.0.08M.08"');
+        const avc = video.canPlayType('video/mp4; codecs="avc1.640032"');
+        const fast = !(mbps > 0 && mbps < 8);
+        if (fast && (pixels > 1920 || (!av1 && !avc))) {
+          if (video.canPlayType('video/mp4; codecs="av01.0.12M.08"')) sources.push('plume-2880.mp4');
+          if (webm) sources.push('plume-2880.webm');
+        }
+        if (av1) sources.push('plume-1920-av1.mp4');
+        if (avc) sources.push('plume-1920.mp4');
+      }
+      if (mp4) sources.push('plume.mp4?v=2');
+      if (webm) sources.push('plume-1440.webm');
+    } else {
+      if (mp4) sources.push(name + (compact.matches ? '-small.mp4' : '.mp4'));
+      if (webm) sources.push(name + '.webm');
+    }
+    return sources;
+  }
+
   for (const section of document.querySelectorAll('[data-flux]')) {
     const name = section.dataset.flux;
     const video = section.querySelector('video');
@@ -18,7 +48,7 @@
     let requested = automatic();
     let failed = false;
     let attempt = 0;
-    let fallback = !mp4;
+    let sources;
     button.hidden = false;
     video.muted = true;
 
@@ -36,8 +66,8 @@
         return;
       }
       if (!video.hasAttribute('src')) {
-        const suffix = fallback ? '.webm' : compact.matches ? '-small.mp4' : '.mp4';
-        video.src = 'assets/flux/' + name + suffix;
+        if (!sources) sources = sourcesFor(name, video, mp4, webm);
+        video.src = 'assets/flux/' + sources.shift();
       }
       video.play().catch(error => {
         // A pause or a format switch can cancel a pending play request.
@@ -55,8 +85,7 @@
     video.addEventListener('pause', label);
     video.addEventListener('error', () => {
       video.classList.remove('ready');
-      if (!fallback && webm) {
-        fallback = true;
+      if (sources?.length) {
         video.removeAttribute('src');
         sync();
       } else {
