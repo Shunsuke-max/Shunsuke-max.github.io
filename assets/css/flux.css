@@ -139,11 +139,13 @@
 #research .flux-control { bottom: clamp(20px, 2.4vw, 48px); }
 #about .art-note { font-size: .84rem; }
 
-@media (min-width: 1700px) {
+/* Keep the nearest particles away from the links as the page gutters grow. */
+@media (min-width: 1680px) and (orientation: landscape) {
   .profile h1 { font-size: min(7vw, 12vh, 8rem); }
+  .flux-art { left: calc(50% - 840px); right: 0; width: auto; max-width: 2100px; }
+  .flux-art > * { -webkit-mask-image: linear-gradient(to right,transparent,black 15%); mask-image: linear-gradient(to right,transparent,black 15%); }
 }
-@media (min-width: 2101px) {
-  .flux-art { left: calc(50% - 1050px); width: min(100%,2100px); }
+@media (min-width: 2521px) and (orientation: landscape) {
   .flux-art > * { -webkit-mask-image: linear-gradient(to right, transparent, black 13%,black 87%,transparent); mask-image: linear-gradient(to right,transparent,black 13%,black 87%,transparent); }
 }
 @media (max-width: 1099px) {
@@ -190,7 +192,7 @@
   .profile::before { display: none; }
   .flux-art {
     left: 50%;
-    top: 56%;
+    top: 59%;
     width: max(100vh,145vw);
     height: max(100vw,62.5vh);
     transform: translate(-50%,-50%) rotate(90deg);
@@ -199,6 +201,10 @@
     object-position: 26% center;
     -webkit-mask-image: linear-gradient(to right,transparent,black 15%);
     mask-image: linear-gradient(to right,transparent,black 15%);
+  }
+  .profile .flux-art > * {
+    -webkit-mask-image: linear-gradient(to right,transparent,#0006 32%,black 38%);
+    mask-image: linear-gradient(to right,transparent,#0006 32%,black 38%);
   }
   .profile h1 { font-size: min(12.8vw,7.1vh); letter-spacing: -.062em; }
   .profile-copy p { font-size: clamp(.79rem,min(3.93vw,1.7vh),1.1rem); line-height: 1.83; margin-top: 2.4vh; }
@@ -231,7 +237,7 @@
   .profile { padding-top: 72px; }
   .profile-copy p { margin-top: 1.8vh; }
   .profile-actions { margin-top: .6vh; }
-  .flux-art { top: 59%; }
+  .flux-art { top: 63%; }
 }
 @media (orientation: landscape) and (max-height: 595px) {
   .profile { min-height: max(320px,100vh); min-height: max(320px,100svh); padding: 66px var(--gutter) 56px; }
