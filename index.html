@@ -25,7 +25,7 @@
 <link rel="stylesheet" href="assets/css/design/refinements.css">
 <link rel="stylesheet" href="assets/css/exhibition.css">
 <link rel="stylesheet" href="assets/css/portfolio.css">
-<link rel="stylesheet" href="assets/css/flux.css">
+<link rel="stylesheet" href="assets/css/flux.css?v=2">
 </head>
 
 <body>
@@ -48,9 +48,13 @@
 <main id="main">
   <section class="profile" data-flux="plume" aria-labelledby="profile-name">
     <div class="flux-art" aria-hidden="true">
-      <img src="assets/flux/plume.webp" srcset="assets/flux/plume-small.webp 1040w, assets/flux/plume.webp 1920w"
-        sizes="(max-width: 600px) 100vw, (orientation: portrait) 100vh, 100vw"
-        width="1920" height="1200" fetchpriority="high" alt="抽象造形〈羽〉">
+      <picture>
+        <source media="(min-width: 801px)" sizes="max(100vw, 160vh)"
+          srcset="assets/flux/plume-1920.webp 1920w, assets/flux/plume-2880.webp 2880w">
+        <img src="assets/flux/plume.webp" srcset="assets/flux/plume-small.webp 1040w, assets/flux/plume.webp 1920w"
+          sizes="(max-width: 600px) 100vw, (orientation: portrait) 100vh, 100vw"
+          width="1920" height="1200" fetchpriority="high" alt="抽象造形〈羽〉">
+      </picture>
       <video id="film-plume" muted loop playsinline preload="none" disablepictureinpicture></video>
     </div>
     <div class="profile-copy">
@@ -847,7 +851,7 @@
     </footer>
   </div>
 
-  <script defer src="assets/js/flux.js"></script>
+  <script defer src="assets/js/flux.js?v=2"></script>
   <script type="module" src="assets/js/plate.mjs"></script>
   <script defer src="assets/js/exhibition.js"></script>
   <script type="module" src="assets/js/design.js"></script>

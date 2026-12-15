@@ -134,3 +134,14 @@ test('In Flux has local posters, muted inline loops and alternate encodings', ()
     }
   }
 });
+
+test('Plume has both desktop poster sizes and local video alternatives', () => {
+  const player = readFileSync('assets/js/flux.js', 'utf8');
+  for (const width of [1920, 2880]) {
+    const path = 'assets/flux/plume-' + width + '.webp';
+    assert.ok(existsSync(path) && html.includes(path + ' ' + width + 'w'), path);
+  }
+  for (const name of ['plume-1440.webm', 'plume-1920-av1.mp4', 'plume-1920.mp4', 'plume-2880.mp4', 'plume-2880.webm']) {
+    assert.ok(existsSync('assets/flux/' + name) && player.includes(name), name);
+  }
+});

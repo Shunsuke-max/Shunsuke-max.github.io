@@ -54,4 +54,33 @@ export async function verifyFlux(browser) {
       await page.close();
     }
   }
+
+  // Keep the same layout and pixel density. Only change the network estimate.
+  for (const downlink of [10, 2]) {
+    const page = await browser.newPage({
+      viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2, reducedMotion: 'no-preference'
+    });
+    try {
+      await page.addInitScript(downlink => {
+        Object.defineProperty(navigator, 'connection', {
+          value: Object.assign(new EventTarget(), { downlink, effectiveType: '4g', saveData: false })
+        });
+      }, downlink);
+      const films = new Set();
+      page.on('request', request => {
+        const path = new URL(request.url()).pathname;
+        if (/\/flux\/plume.*\.(mp4|webm)$/.test(path)) films.add(path);
+      });
+      await page.route('https://**', route => route.abort());
+      await page.goto(home);
+      await playing(page, 'film-plume');
+      const width = await page.locator('#film-plume').evaluate(video => video.videoWidth);
+      assert.equal(width, downlink === 10 ? 2880 : 1440);
+      assert.equal(films.size, 1, 'Fetch only the selected film');
+      assert.match(await page.locator('.profile img').evaluate(img => img.currentSrc), /plume-2880\.webp$/);
+      console.log('In Flux desktop playback passed', downlink, 'Mbps', width, 'px');
+    } finally {
+      await page.close();
+    }
+  }
 }
