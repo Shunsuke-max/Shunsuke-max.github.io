@@ -24,7 +24,7 @@
 <link rel="stylesheet" href="assets/css/design/graph.css">
 <link rel="stylesheet" href="assets/css/design/refinements.css">
 <link rel="stylesheet" href="assets/css/exhibition.css">
-<link rel="stylesheet" href="assets/css/portfolio.css?v=3">
+<link rel="stylesheet" href="assets/css/portfolio.css?v=4">
 <link rel="stylesheet" href="assets/css/flux.css?v=3">
 <link rel="stylesheet" href="assets/css/opening.css">
 <link rel="stylesheet" href="assets/css/foldlens.css">
@@ -561,13 +561,6 @@
               </div>
             </div>
           </div>
-          <section class="proposal" aria-labelledby="proposal-title">
-            <div>
-              <p class="exhibit-index">研究構想</p>
-              <h4 id="proposal-title" tabindex="-1">実験するなら、どの候補から？</h4>
-            </div>
-            <p>形の予測に過去の実験結果を加えると、実際に結合する候補をもっと多く見つけられるか。公開データで2つの選び方を比べる計画です。</p>
-          </section>
           <a class="back-index" href="#works">一覧へ ↑</a>
         </article>
 
@@ -839,17 +832,25 @@
           <a class="back-index" href="#works">一覧へ ↑</a>
         </article>
         <section id="about" aria-labelledby="about-title">
-          <div>
+          <header class="about-statement" lang="en">
+            <img src="assets/flux/tide.webp" srcset="assets/flux/tide-small.webp 1040w, assets/flux/tide.webp 1920w"
+              sizes="(max-width: 600px) 100vw, (orientation: portrait) 100vh, 100vw"
+              width="1920" height="1200" alt="Tide" aria-hidden="true" loading="lazy" decoding="async">
+            <p>Give shape <span>to curiosity.</span></p>
             <h2 id="about-title">Shunsuke Asai</h2>
-            <p>薬学を学びながら、AIが予測したタンパク質の形を調べています。予測をいくつも重ねたときに見える、小さなずれに興味があります。</p>
-            <p class="art-note">〈羽〉と〈潮〉は、6本の曲線から膜と粒子を描いた抽象作品です。</p>
+          </header>
+          <div class="about-profile">
+            <div>
+              <p>薬学を学びながら、AIが予測したタンパク質の形を調べています。予測をいくつも重ねたときに見える、小さなずれに興味があります。</p>
+              <p class="art-note">〈羽〉と〈潮〉は、6本の曲線から膜と粒子を描いた抽象作品です。</p>
+            </div>
+            <dl>
+              <dt>計算生物学</dt><dd><a href="#work-ensemble">Pythonで複合体の立体衝突を検査</a></dd>
+              <dt>機械学習</dt><dd><a href="#work-world">PyTorchで注意機構を追加学習</a></dd>
+              <dt>開発</dt><dd><a href="#work-foldlens">構造解析とAIエージェントを統合</a></dd>
+              <dt>教育</dt><dd><a href="#work-gci">英語での講座運営と受講生対応</a></dd>
+            </dl>
           </div>
-          <dl>
-            <dt>計算生物学</dt><dd><a href="#work-ensemble">Pythonで複合体の立体衝突を検査</a></dd>
-            <dt>機械学習</dt><dd><a href="#work-world">PyTorchで注意機構を追加学習</a></dd>
-            <dt>開発</dt><dd><a href="#work-foldlens">構造解析とAIエージェントを統合</a></dd>
-            <dt>教育</dt><dd><a href="#work-gci">英語での講座運営と受講生対応</a></dd>
-          </dl>
         </section>
         <div class="exhibit-ending">
           <a href="#main">トップへ戻る ↑</a>
@@ -1021,7 +1022,7 @@
     </main>
     <footer class="footer">
       <span>Morphē / Shunsuke Asai</span>
-      <time datetime="2026-12-15">更新 2026.12.15</time>
+      <time datetime="2026-12-16">更新 2026.12.16</time>
       <a href="https://github.com/Shunsuke-max">GitHub ↗</a>
       <a href="https://github.com/Shunsuke-max/Shunsuke-max.github.io">このサイトのソースコード ↗</a>
     </footer>
@@ -1032,7 +1033,7 @@
   <script type="module" src="assets/js/plate.mjs"></script>
   <script type="module" src="assets/js/chain.mjs"></script>
   <script defer src="assets/js/exhibition.js"></script>
-  <script type="module" src="assets/js/design.js"></script>
+  <script type="module" src="assets/js/design.js?v=2"></script>
 </body>
 
 </html>
