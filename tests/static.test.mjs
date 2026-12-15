@@ -4,11 +4,11 @@ import { readFileSync, existsSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { readdirSync } from 'node:fs';
 const html=readFileSync('index.html','utf8');
-const paths=['assets/css/opening.css','assets/css/foldlens.css','assets/css/selected.css','assets/js/opening/index.mjs','assets/js/flux.js','assets/css/flux.css','assets/fonts/dm-sans.woff','assets/js/plate.mjs','assets/8znl.webp','assets/css/portfolio.css','assets/css/base.css','assets/css/exhibition.css','assets/js/exhibition.js','assets/morphe-favicon.png','assets/js/design.js',...["assets/css/design/stage.css","assets/css/design/atomic.css","assets/css/design/graph.css","assets/css/design/refinements.css"]];
+const paths=['assets/css/explore.css','assets/js/chain.mjs','assets/css/opening.css','assets/css/foldlens.css','assets/css/selected.css','assets/js/opening/index.mjs','assets/js/flux.js','assets/css/flux.css','assets/fonts/dm-sans.woff','assets/js/plate.mjs','assets/8znl.webp','assets/css/portfolio.css','assets/css/base.css','assets/css/exhibition.css','assets/js/exhibition.js','assets/morphe-favicon.png','assets/js/design.js',...["assets/css/design/stage.css","assets/css/design/atomic.css","assets/css/design/graph.css","assets/css/design/refinements.css"]];
 const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);
-test('all local assets exist and are referenced',()=>{for(const p of paths){assert.ok(existsSync(p),p);assert.ok(html.includes(p),p);}assert.ok(existsSync('assets/data/8znl-ab.pdb'));assert.ok(readFileSync('assets/js/design.js','utf8').includes('assets/data/8znl-ab.pdb'));});
+test('all local assets exist and are referenced',()=>{for(const p of paths){assert.ok(existsSync(p),p);assert.ok(html.includes(p),p);}assert.ok(existsSync('assets/data/8znl-ab.pdb'));assert.ok(readFileSync('assets/js/design/reference.mjs','utf8').includes('data/8znl-ab.pdb'));});
 test('IDs are unique and internal anchors resolve',()=>{assert.equal(new Set(ids).size,ids.length);for(const m of html.matchAll(/\bhref="#([^"]+)"/g))assert.ok(ids.includes(m[1]),m[1]);});
-test('JavaScript parses and literal element references resolve',()=>{for(const p of [...paths.filter(p=>p.endsWith('.js')),...readdirSync('assets/js/opening').filter(p=>p.endsWith('.mjs')).map(p=>'assets/js/opening/'+p),...readdirSync('assets/js/design').filter(p=>p.endsWith('.mjs')).map(p=>'assets/js/design/'+p)]){const js=readFileSync(p,'utf8');execFileSync(process.execPath,['--input-type=module','--check'],{input:js});for(const m of js.matchAll(/\b(?:by|get)\('([^']+)'\)/g))assert.ok(ids.includes(m[1]),m[1]);}});
+test('JavaScript parses and literal element references resolve',()=>{for(const p of ['assets/js/chain-drawing.mjs',...paths.filter(p=>/\.m?js$/.test(p)),...readdirSync('assets/js/opening').filter(p=>p.endsWith('.mjs')).map(p=>'assets/js/opening/'+p),...readdirSync('assets/js/design').filter(p=>p.endsWith('.mjs')).map(p=>'assets/js/design/'+p)]){const js=readFileSync(p,'utf8');execFileSync(process.execPath,['--input-type=module','--check'],{input:js});for(const m of js.matchAll(/\b(?:by|get)\('([^']+)'\)/g))assert.ok(ids.includes(m[1]),m[1]);}});
 test('existing exhibits and design controls remain present',()=>{for(const id of ['designJourney','design','designCanvas','designAutoplay','designNext','designReplay','designTimeStep','designEvalSummary','work-foldlens','work-ensemble','work-part5','work-design'])assert.ok(ids.includes(id),id);assert.ok(!ids.includes('experiments'));assert.ok(!ids.includes('scaleJourney'));assert.match(html,/lang="ja"/);});
 
 test('Morphē is the visible brand, with matching descriptive metadata',()=>{
@@ -21,7 +21,9 @@ test('Morphē is the visible brand, with matching descriptive metadata',()=>{
 
 test('scientific copy retains provenance and avoids opaque jargon',()=>{
   const js=readFileSync('assets/js/design.js','utf8');
-  assert.match(html,/AIによる推論は未実施/);
+  assert.match(html, /id="designDisclosure">説明用の模式図/);
+  assert.match(html, /途中の動き[\s\S]*?模式図/);
+  assert.match(js, /available \? evidence : '説明用の模式図'/);
   assert.match(html,/結合や機能の確認には実験が必要/);
   assert.doesNotMatch(html+js,/棄却ゲート|模式偏差ライン|少しずつ誤差を取り除き/);
   assert.match(readFileSync('assets/js/design/copy.mjs','utf8'),/近い残基同士を線で結びます/);
@@ -45,7 +47,7 @@ test('the project index covers the portfolio exactly once, in reading order', ()
   assert.deepEqual(targets, projects);
   assert.equal(targets.length, 9);
   assert.deepEqual(targets, ['foldlens', 'design', 'world', 'ensemble', 'speech', 'part5', 'gci', 'morphe', 'molecules'].map(id => 'work-' + id));
-  assert.match(index, /研究構想・未実施/);
+  assert.match(index, /水への溶けやすさ<\/strong><small>研究構想/);
   assert.match(html, /<meta property="og:image" content="https:\/\/shunsuke-max.github.io\/assets\/8znl.webp">/);
   assert.equal(html.match(/<h1\b/g).length, 1);
   for (const match of html.matchAll(/\baria-labelledby="([^"]+)"/g)) assert.ok(ids.includes(match[1]));
@@ -56,10 +58,11 @@ test('inference, untested research plans and demonstrations remain distinct', ()
   const competition = html.split('id="work-design"')[1].split('</article>')[0];
   const [record, proposal] = competition.split('<section class="proposal"');
   assert.match(record, /RFdiffusion3 → ProteinMPNN → RF3/);
-  assert.match(record, /実験での結合は未確認/);
-  assert.match(proposal, /未実施/);
-  assert.match(proposal, /独立テスト/);
-  assert.match(html, /モデルの学習と性能評価は今後の課題/);
+  assert.match(record, /計算で検討した3つの例/);
+  assert.match(proposal, /研究構想/);
+  assert.match(proposal, /比べる計画です/);
+  assert.match(html.split('id="work-molecules"')[1], /09 \/ 研究構想[\s\S]*?比べる計画です/);
+  assert.doesNotMatch(html, /今後の課題|公式提出・選抜の実績|AIによる推論は未実施|配列の8番目と46番目/);
   assert.doesNotMatch(html, /World-Model-2026|drive\.google\.com|\.ipynb|localhost|file:\/\//i);
 });
 
@@ -69,7 +72,7 @@ test('case studies preserve the measurement context and do not conflate agreemen
   for (const value of ['0.60', '60.33', '11.0']) {
     assert.ok(html.includes(value) && fold.includes(value), value);
   }
-  assert.match(fold, /各5予測/);
+  assert.match(fold, /それぞれ5つずつ/);
   assert.match(fold, /実験構造との比較ではありません/);
   assert.match(fold, /再生例/);
   assert.match(ensemble, /2\.2 Å未満/);
@@ -77,7 +80,7 @@ test('case studies preserve the measurement context and do not conflate agreemen
   assert.match(ensemble, /単独100構造/);
   assert.match(ensemble, /結合の効果とは解釈できません/);
   assert.doesNotMatch(html, /接触位置が一致しました/);
-  for (const name of ['EGFR', 'TfR1', 'KRAS G12D pMHC', 'FG-ARI', 'mBO', '推論時の補正', '研究構想の段階']) assert.ok(html.includes(name));
+  for (const name of ['EGFR', 'TfR1', 'KRAS G12D pMHC', 'FG-ARI', 'mBO', '推論時の補正', '設定の選択と評価には同じ動画']) assert.ok(html.includes(name));
 });
 
 test('all article paths, fragment return links, published images and sitemap entries resolve', () => {
@@ -164,4 +167,14 @@ test('opening camera, display paths and local plates are complete', async () => 
   assert.equal(readFileSync('assets/opening/guide.bin').byteLength, 16 * 3 * 192 * 9 * 2);
   assert.equal(readFileSync('assets/opening/display.bin').byteLength, 5 * 2962 * 7 * 2);
   assert.doesNotMatch(html, /data:(image|video)\/\w+;base64/);
+});
+
+test('the first FoldLens view invites interaction before introducing measurements', () => {
+  const overview = html.split('id="edition"')[1].split('id="show"')[0];
+  for (const action of ['5つの予測を重ねる', 'もっと近づく', 'ひとつずつ見比べる']) {
+    assert.ok(overview.includes(action));
+  }
+  assert.doesNotMatch(overview, /RMSD|PAE| Å/);
+  assert.match(html, /href="#chain"/);
+  assert.match(html, /id="chain-range"[^>]+aria-label="鎖の折りたたみ具合"/);
 });

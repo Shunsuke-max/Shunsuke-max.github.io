@@ -7,6 +7,7 @@ export async function reviewPortfolio(browser) {
     plate: base + '#foldlens',
     closeup: base + '#foldlens-observe',
     comparison: base + '#foldlens-compare',
+    chain: base + '#chain',
     works: base + '#works',
     fold: base + '#work-foldlens',
     study: base + 'studies/foldlens/',
@@ -24,6 +25,11 @@ export async function reviewPortfolio(browser) {
         console.log('Review screenshot', name, width);
         await page.goto(url, {timeout: 30000, waitUntil: 'load'});
         await page.evaluate(() => document.fonts.ready);
+        if (name === 'chain') {
+          await page.locator('#chain[data-state=ready]').waitFor();
+          await page.locator('#chain-toggle').click();
+          await page.waitForFunction(() => document.querySelector('#chain-range').value === '1000');
+        }
         if (name === 'works') await page.locator('#covers img.visible').evaluate(img => img.decode());
         if (name === 'plate') await page.locator('#edition .whole').evaluate(img => img.decode());
         if (name === 'closeup') await page.locator('#plane').waitFor({state: 'visible'});

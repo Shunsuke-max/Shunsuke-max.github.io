@@ -32,3 +32,21 @@ export function parsePDB(pdb) {
     return { binder: chains.A, target: chains.B };
 }
 
+
+// Keep a single download for the folding display, distance plate and 3D exhibit.
+// Parse separately so that a view can transform its coordinates in isolation.
+let source;
+export async function loadReference() {
+    if (!source) {
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 15000);
+        source = fetch(new URL('../../data/8znl-ab.pdb', import.meta.url), { signal: controller.signal })
+            .then(response => {
+                if (!response.ok) throw Error('8ZNL unavailable');
+                return response.text();
+            })
+            .catch(error => { source = null; throw error; })
+            .finally(() => clearTimeout(timeout));
+    }
+    return parsePDB(await source);
+}

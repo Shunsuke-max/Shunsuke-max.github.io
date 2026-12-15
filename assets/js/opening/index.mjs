@@ -85,7 +85,7 @@ function mount(root) {
    const s=Math.max(0,Math.min(2,Math.round(q)-1));
    if(s!==stage){
      stage=s;
-     steps.forEach((p,i)=>{p.classList.toggle('active',i===s);p.setAttribute('aria-hidden',i!==s?'true':'false')});
+     steps.forEach((p,i)=>{p.inert=i!==s;p.classList.toggle('active',i===s);p.setAttribute('aria-hidden',i!==s?'true':'false')});
      chapters.slice(0,3).forEach((b,i)=>b.setAttribute('aria-pressed',i===s?'true':'false'));
      $('.cue').textContent=stage===2?'下へ進むと5件を比較':'スクロールで観察';
    }
@@ -226,7 +226,8 @@ function mount(root) {
  }
  all('[data-go]').forEach(b=>b.addEventListener('click',()=>{
    const n=+b.dataset.go;
-   const dest=b.closest('nav')?null:n===5?$('#fold-notes-title'):n===4?figure:n===0?nav[0]:chapters[n-1];
+   const dest=b.closest('nav')?null:n===5?$('#fold-notes-title'):n===4?figure:n===0?nav[0]:
+     b.classList.contains('explore-next')?steps[n-1].querySelector('button'):chapters[n-1];
    mark(locations[n]);
    go(n,dest);
  }));

@@ -14,6 +14,10 @@ try{
     await page.route('**/assets/data/8znl-ab.pdb',route=>route.abort());
     await page.route('https://raw.githubusercontent.com/**',route=>route.fulfill({status:404,body:''}));
     await page.goto('http://127.0.0.1:4173/',{waitUntil:'domcontentloaded'});
+    await page.locator('#chain').scrollIntoViewIfNeeded();
+    await page.locator('#chain[data-state=unavailable]').waitFor();
+    assert.ok(await page.locator('#chain-status').isVisible());
+    assert.ok(await page.locator('#chain-canvas').isHidden());
     await page.locator('[data-view="distances"]').click();
     await page.waitForFunction(() => document.querySelector('.plate-caption').textContent.includes('座標を取得できなかった'));
     assert.ok(await page.locator('.structure img').isVisible());
@@ -22,7 +26,7 @@ try{
     await page.locator('.structure').click();
     await page.waitForFunction(()=>document.querySelector('#design').dataset.designSource==='schematic');
     assert.match(await page.locator('#designDescription').innerText(),/小型タンパク質（バインダー）/);
-    assert.match(await page.locator('#designDisclosure').innerText(),/AIによる推論は未実施/);
+    assert.match(await page.locator('#designDisclosure').innerText(),/説明用の模式図/);
     assert.equal(await page.locator('#design').getAttribute('data-target-surface-atoms'),'0');
     assert.equal(await page.locator('#designSiteInspect').isDisabled(),true);
     assert.equal(await page.locator('#designFit').isDisabled(),true);
