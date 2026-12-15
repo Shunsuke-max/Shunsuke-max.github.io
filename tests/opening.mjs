@@ -48,7 +48,8 @@ export async function verifyOpening(browser) {
       await page.locator('.fold-nav [data-way=works]').click();
       assert.equal(hash(), '#works');
       await page.locator('.selected-works button').last().press('Enter');
-      assert.equal(await page.locator('#covers img.visible').getAttribute('class'), 'plate-3 visible');
+      await page.locator('#covers .plate-3.visible').waitFor();
+      assert.equal(await page.locator('#covers img.visible').count(), 1);
       await page.locator('.selected-works a[href="#work-world"]').click();
       assert.equal(hash(), '#work-world');
       await page.goBack();

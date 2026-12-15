@@ -90,6 +90,9 @@ export function createScene(whole,plane,dust,thumbs,wake){
  function ribbon(q){
    const {a,z,w,h,portrait}=view, k=Math.min(q,3)*N;
    warm(k);
+   // An instantaneous chapter jump should not magnify the distant overview
+   // while the correct high-resolution frame is still decoding.
+   if (lowMotion.matches && !shots.get(k)?.ready) return Boolean(oldPlate);
    let i=Math.floor(k),j=Math.ceil(k);
    while(i>=0&&!shots.get(i)?.ready)i--;
    while(j<=last&&!shots.get(j)?.ready)j++;

@@ -24,6 +24,7 @@ export async function reviewPortfolio(browser) {
         console.log('Review screenshot', name, width);
         await page.goto(url, {timeout: 30000, waitUntil: 'load'});
         await page.evaluate(() => document.fonts.ready);
+        if (name === 'works') await page.locator('#covers img.visible').evaluate(img => img.decode());
         if (name === 'plate') await page.locator('#edition .whole').evaluate(img => img.decode());
         if (name === 'closeup') await page.locator('#plane').waitFor({state: 'visible'});
         if (name === 'comparison') {
