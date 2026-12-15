@@ -56,11 +56,11 @@ test('the project index covers the portfolio exactly once, in reading order', ()
 
 test('inference, untested research plans and demonstrations remain distinct', () => {
   const competition = html.split('id="work-design"')[1].split('</article>')[0];
-  const [record, proposal] = competition.split('<section class="proposal"');
-  assert.match(record, /RFdiffusion3 → ProteinMPNN → RF3/);
-  assert.match(record, /計算で検討した3つの例/);
-  assert.match(proposal, /研究構想/);
-  assert.match(proposal, /比べる計画です/);
+  assert.match(competition, /RFdiffusion3 → ProteinMPNN → RF3/);
+  assert.match(competition, /計算で検討した3つの例/);
+  assert.doesNotMatch(competition, /研究構想|実験するなら、どの候補から/);
+  const design = readFileSync('assets/js/design.js', 'utf8');
+  assert.doesNotMatch(html + design, /proposal-title|研究計画へ/);
   assert.match(html.split('id="work-molecules"')[1], /09 \/ 研究構想[\s\S]*?比べる計画です/);
   assert.doesNotMatch(html, /今後の課題|公式提出・選抜の実績|AIによる推論は未実施|配列の8番目と46番目/);
   assert.doesNotMatch(html, /World-Model-2026|drive\.google\.com|\.ipynb|localhost|file:\/\//i);

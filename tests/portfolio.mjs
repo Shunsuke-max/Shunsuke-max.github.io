@@ -54,6 +54,19 @@ export async function verifyPortfolio(browser) {
       const profile = page.locator('.profile-actions');
       const buttons = await profile.boundingBox();
       assert.ok(buttons.y + buttons.height <= height, 'Primary links above fold at ' + width);
+      await page.locator('.main-nav a[href="#about"]').click();
+      const statement = page.locator('#about .about-statement');
+      await statement.locator('img').evaluate(img => img.decode());
+      assert.equal(await statement.getAttribute('lang'), 'en');
+      assert.equal(await statement.locator('p').textContent(), 'Give shape to curiosity.');
+      assert.equal(await statement.locator('h2').textContent(), 'Shunsuke Asai');
+      const lines = await statement.locator('p').evaluate(el =>
+        Math.round(el.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight)));
+      assert.equal(lines, 2, 'Keep the slogan on two lines at ' + width);
+      const author = await statement.locator('h2').boundingBox();
+      assert.ok(author.y > 0 && author.y + author.height <= height, 'Signature in view at ' + width);
+      await capture('about');
+      await page.locator('.exhibit-ending a[href="#main"]').click();
       // Restoring the first item must also restore the captions in the initial HTML.
       const captions = ['phaseTitle', 'phaseText', 'partTitle', 'partCaption', 'foldCaption', 'ensembleFrame'];
       const readCaptions = () => page.evaluate(ids => ids.map(id => document.getElementById(id).textContent.trim()), captions);
@@ -84,8 +97,7 @@ export async function verifyPortfolio(browser) {
         await controls.first().click();
       }
       assert.deepEqual(await readCaptions(), initial, 'Captions after returning to the first example');
-      await page.locator('.proposal').evaluate(el => el.scrollIntoView());
-      await capture('plan');
+      assert.equal(await page.locator('#work-design .proposal').count(), 0);
       await page.locator('#work-design .back-index').click();
       const items = await page.locator('.work-list a').all();
       assert.equal(items.length, 9);
@@ -116,7 +128,7 @@ export async function verifyPortfolio(browser) {
         }
         const overflow = await article.evaluate(el => {
           const sections = el.querySelectorAll(
-            '.exhibit-copy, .visual-frame, .study-notes, .proposal, .exhibit-metrics, .pipeline-track, .audio-path'
+            '.exhibit-copy, .visual-frame, .study-notes, .exhibit-metrics, .pipeline-track, .audio-path'
           );
           return [el, ...sections].filter(x => x.scrollWidth > x.clientWidth + 1).map(x => x.className);
         });
@@ -189,9 +201,14 @@ export async function verifyPortfolio(browser) {
       assert.equal(await orbit.getAttribute('aria-valuenow'), '0');
       await page.locator('[data-design-jump="0"]').press('End');
       await scene(4);
+      assert.equal(await page.locator('#designNext').innerText(), '作品一覧へ ↑');
       await page.locator('#designNext').click();
-      assert.equal(await page.evaluate(() => document.activeElement.id), 'proposal-title');
-      assert.equal(new URL(page.url()).hash, '#proposal-title');
+      assert.equal(new URL(page.url()).hash, '#works');
+      assert.equal(await page.evaluate(() => document.activeElement.id), 'works-title');
+      assert.ok(await page.locator('#works').evaluate(el => Math.abs(el.getBoundingClientRect().top) < 2));
+      await page.goBack();
+      await scene(4);
+      assert.equal(new URL(page.url()).hash, '#designCompare');
       assert.equal(resources.filter(url => url.endsWith('8znl-ab.pdb')).length, 1);
       if (width === 390) await verifyLayouts(page);
       assert.deepEqual(errors, []);

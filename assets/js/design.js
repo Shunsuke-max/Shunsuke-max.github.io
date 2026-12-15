@@ -484,7 +484,7 @@ function setStep(n) {
     by('designEvaluate').hidden = n !== 4;
     if(n===4){evalResidue=graphFocus;updateEvalSummary();}
     by('designPrev').disabled = n === 0;
-    by('designNext').textContent = ['原子を見る →', '距離を見る →', '配列を見る →', '形を比較する →', '研究計画へ ↑'][n];
+    by('designNext').textContent = ['原子を見る →', '距離を見る →', '配列を見る →', '形を比較する →', '作品一覧へ ↑'][n];
     buttons.forEach((b, i) => { b.style.setProperty('--step-progress', '0'); if (i === n) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
     measureNav();
 }
@@ -639,10 +639,9 @@ by('designPrev').addEventListener('click', () => { stopAutoplay(); jump(Math.max
 by('designNext').addEventListener('click', () => {
     stopAutoplay();
     if (step < 4) return jump(step + 1);
-    const plan = by('proposal-title');
-    history.pushState(null, '', '#proposal-title');
-    plan.focus({ preventScroll: true });
-    plan.scrollIntoView({ block: 'center', behavior: 'instant' });
+    history.pushState(null, '', '#works');
+    by('works').scrollIntoView({ block: 'start', behavior: 'instant' });
+    by('works-title').focus({ preventScroll: true });
 });
 function handleScrollGesture(event) {
     if (event.target.closest?.('dialog, #designGraphPanel, #designEvaluate, #designSequencePanel, .design-sources')) return;
