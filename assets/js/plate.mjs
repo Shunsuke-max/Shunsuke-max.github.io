@@ -82,7 +82,7 @@ async function select(next) {
   if (next === 'pleat') render();
   if (next !== 'distances') return;
   try {
-    distances ??= loadDistances();
+    if (!distances) distances = loadDistances();
     captions.distances = await distances;
     if (view === next) caption.textContent = captions.distances;
   } catch {

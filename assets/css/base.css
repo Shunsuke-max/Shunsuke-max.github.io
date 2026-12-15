@@ -194,8 +194,8 @@ h3 {
 
 .skip {
   position: absolute;
-  inset-inline-start: 10px;
-  inset-block-start: -100px;
+  left: 10px;
+  top: -100px;
   background: var(--text-strong);
   color: var(--background);
   padding: 10px 14px;
@@ -204,7 +204,7 @@ h3 {
   z-index: 1001;
 }
 
-.skip:focus { inset-block-start: 10px; }
+.skip:focus { top: 10px; }
 
 @media (max-width: 800px) {
   :root { --page-gutter: 20px; }

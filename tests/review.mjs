@@ -3,6 +3,7 @@ export async function reviewPortfolio(browser) {
   const base = 'http://127.0.0.1:4173/';
   const cases = {
     intro: base,
+    research: base + '#research',
     works: base + '#works',
     fold: base + '#work-foldlens',
     study: base + 'studies/foldlens/',
@@ -20,6 +21,16 @@ export async function reviewPortfolio(browser) {
         console.log('Review screenshot', name, width);
         await page.goto(url, {timeout: 30000, waitUntil: 'load'});
         await page.evaluate(() => document.fonts.ready);
+        // A same-document fragment jump can finish before the new poster paints.
+        if (name === 'intro' || name === 'research') {
+          const selector = name === 'intro' ? '.profile img' : '#research img';
+          await page.waitForFunction(selector => {
+            const img = document.querySelector(selector);
+            const { top, bottom } = img.getBoundingClientRect();
+            return top < innerHeight && bottom > 0 && img.complete && img.naturalWidth > 0;
+          }, selector, { timeout: 15000 });
+          await page.locator(selector).evaluate(img => img.decode());
+        }
         await page.waitForFunction(() => {
           for (const img of document.images) {
             const {top, bottom} = img.getBoundingClientRect();

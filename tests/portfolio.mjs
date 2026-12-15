@@ -21,8 +21,13 @@ export async function verifyPortfolio(browser) {
       });
       await capture('intro');
       assert.deepEqual(resources, [], 'No PDB or Three.js needed on entry');
-      const copy = await page.locator('.profile-copy').boundingBox();
-      const plate = await page.locator('.plate').boundingBox();
+      assert.equal(await page.locator('[data-flux] video[src]').count(), 0, 'No films with reduced motion');
+      assert.ok(await page.locator('.signature').isVisible());
+      const header = await page.locator('.top').boundingBox();
+      const title = await page.locator('.profile h1').boundingBox();
+      assert.ok(header.y + header.height <= title.y + 1, 'Navigation clears title at ' + width);
+      const copy = await page.locator('#work-morphe .exhibit-copy').boundingBox();
+      const plate = await page.locator('#work-morphe .plate').boundingBox();
       if (width <= 800) assert.ok(copy.y + copy.height <= plate.y, 'Stack the plate after the question');
       else assert.ok(copy.x + copy.width <= plate.x + 1, 'Separate the two columns');
       assert.ok(await page.locator('#pleat').isVisible());

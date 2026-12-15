@@ -8,7 +8,7 @@
 <title>Morphē | Shunsuke Asai の研究・開発ポートフォリオ</title>
 <link rel="icon" href="assets/morphe-favicon.png" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="assets/morphe-favicon.png">
-<meta name="theme-color" content="#fbfcfa">
+<meta name="theme-color" content="#e4faf0">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Morphē | Shunsuke Asai の研究・開発ポートフォリオ">
 <meta property="og:description" content="Shunsuke Asaiの研究・開発ポートフォリオ。FoldLensによる構造予測の比較、タンパク質設計、動画の物体分離、BioEmu-2の構造検査を紹介します。">
@@ -17,6 +17,7 @@
 <meta property="og:image:alt" content="PD-L1とバインダーの実験構造（PDB 8ZNL）">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://shunsuke-max.github.io/">
+<link rel="preload" as="font" type="font/woff" href="assets/fonts/dm-sans.woff" crossorigin>
 <link rel="stylesheet" href="assets/css/base.css">
 <link rel="stylesheet" href="assets/css/design/stage.css">
 <link rel="stylesheet" href="assets/css/design/atomic.css">
@@ -24,15 +25,20 @@
 <link rel="stylesheet" href="assets/css/design/refinements.css">
 <link rel="stylesheet" href="assets/css/exhibition.css">
 <link rel="stylesheet" href="assets/css/portfolio.css">
+<link rel="stylesheet" href="assets/css/flux.css">
 </head>
 
 <body>
 <a class="skip" href="#main">本文へ移動</a>
 <div class="page">
 <header class="top">
-  <a class="wordmark" href="./">Morphē</a>
+  <div class="identity">
+    <a class="wordmark" href="./">Morphē</a>
+    <span class="signature" lang="en">Shunsuke Asai</span>
+  </div>
   <nav aria-label="メインナビゲーション">
     <a href="#works">作品</a>
+    <a href="#research">研究<span>ノート</span></a>
     <a href="#designJourney">3D展示</a>
     <a href="#about">自己紹介</a>
     <a class="header-github" href="https://github.com/Shunsuke-max">GitHub ↗</a>
@@ -40,32 +46,28 @@
   </nav>
 </header>
 <main id="main">
-  <section class="profile" aria-labelledby="profile-name">
+  <section class="profile" data-flux="plume" aria-labelledby="profile-name">
+    <div class="flux-art" aria-hidden="true">
+      <img src="assets/flux/plume.webp" srcset="assets/flux/plume-small.webp 1040w, assets/flux/plume.webp 1920w"
+        sizes="(max-width: 600px) 100vw, (orientation: portrait) 100vh, 100vw"
+        width="1920" height="1200" fetchpriority="high" alt="抽象造形〈羽〉">
+      <video id="film-plume" muted loop playsinline preload="none" disablepictureinpicture></video>
+    </div>
     <div class="profile-copy">
-      <p class="byline"><span lang="en">Shunsuke Asai</span>研究・開発</p>
-      <h1 id="profile-name">AIの予測を、<br>どう確かめるか。</h1>
-      <p>薬学を学びながら、タンパク質の構造予測を比べるツールを開発しています。動画解析では、物体の分離に使う注意機構を追加学習し、精度を評価しました。</p>
+      <h1 id="profile-name" lang="en">Proteins<br>in motion.</h1>
+      <p>薬学を学びながら、AIが予測した<br>タンパク質の形を比べるツールを開発中です。</p>
       <div class="profile-actions">
         <a href="#works">代表作品を見る <span aria-hidden="true">↓</span></a>
-        <a href="#work-foldlens">FoldLensの解析例 <span aria-hidden="true">↓</span></a>
+        <a href="#work-foldlens">FoldLensの解析例 <span aria-hidden="true">↘</span></a>
       </div>
     </div>
-    <figure class="plate" aria-label="Morphēの造形とタンパク質の構造">
-      <a class="structure" href="#designJourney" aria-label="PD-L1とバインダーの実験構造を使ったMorphēの3D展示へ">
-        <canvas id="pleat" hidden aria-hidden="true"></canvas>
-        <canvas id="distances" hidden width="1100" height="1100" aria-hidden="true"></canvas>
-        <img src="assets/8znl.webp" width="1240" height="900" fetchpriority="high"
-          alt="PDB 8ZNLの実験構造。青がPD-L1、水色がバインダー。両者が接するPD-L1の残基を金色で表示">
-      </a>
-      <figcaption>
-        <div class="plate-views" role="group" aria-label="図を切り替える" hidden>
-          <button type="button" aria-pressed="true" data-view="pleat">抽象図</button>
-          <button type="button" aria-pressed="false" data-view="distances">距離行列</button>
-          <button type="button" aria-pressed="false" data-view="structure">実験構造</button>
-        </div>
-        <span class="plate-caption" aria-live="polite">PDB 8ZNL　PD-L1とバインダーの実験構造</span>
-      </figcaption>
-    </figure>
+    <button class="flux-control" type="button" hidden aria-controls="film-plume" aria-label="Plume 羽（抽象造形）を再生">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path class="flux-play" d="M7 4.5 19 12 7 19.5Z"/>
+        <path class="flux-pause" d="M7 5h3v14H7zm7 0h3v14h-3z"/>
+      </svg>
+      <span lang="en">Plume</span><span class="flux-divider" aria-hidden="true"></span>羽
+    </button>
   </section>
 
       <section id="works" class="exhibition" aria-label="研究・開発と活動">
@@ -485,6 +487,28 @@
           <a class="back-index" href="#works">一覧へ ↑</a>
         </article>
 
+        <section id="research" data-flux="tide" aria-labelledby="research-title">
+          <div class="flux-art" aria-hidden="true">
+            <img src="assets/flux/tide.webp" srcset="assets/flux/tide-small.webp 1040w, assets/flux/tide.webp 1920w"
+              sizes="(max-width: 600px) 100vw, (orientation: portrait) 100vh, 100vw"
+              width="1920" height="1200" fetchpriority="low" alt="抽象造形〈潮〉">
+            <video id="film-tide" muted loop playsinline preload="none" disablepictureinpicture></video>
+          </div>
+          <div class="research-copy">
+            <p class="research-label">研究ノート <span lang="en">Research notes</span></p>
+            <h2 id="research-title">AIの予測を、<br>どう確かめるか。</h2>
+            <a href="studies/foldlens/">予測ごとのばらつきを比べる <span aria-hidden="true">→</span></a>
+            <a href="studies/ensemble/">原子同士の衝突を調べる <span aria-hidden="true">→</span></a>
+          </div>
+          <button class="flux-control" type="button" hidden aria-controls="film-tide" aria-label="Tide 潮（抽象造形）を再生">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path class="flux-play" d="M7 4.5 19 12 7 19.5Z"/>
+              <path class="flux-pause" d="M7 5h3v14H7zm7 0h3v14h-3z"/>
+            </svg>
+            <span lang="en">Tide</span><span class="flux-divider" aria-hidden="true"></span>潮
+          </button>
+        </section>
+
         <article class="exhibit reverse" id="work-speech" aria-labelledby="title-speech">
           <div class="exhibit-copy">
             <div class="exhibit-index">05 / SPEECH AI</div>
@@ -594,6 +618,22 @@
             </div>
             <div class="exhibit-secondary-links"><a class="secondary-link" href="https://github.com/Shunsuke-max/Shunsuke-max.github.io">可視化の実装 ↗</a><a class="secondary-link" href="exhibition/">全5場面のガイド →</a></div>
           </div>
+          <figure class="plate" aria-label="Morphēの造形とタンパク質の構造">
+            <a class="structure" href="#designJourney" aria-label="PD-L1とバインダーの実験構造を使ったMorphēの3D展示へ">
+              <canvas id="pleat" hidden aria-hidden="true"></canvas>
+              <canvas id="distances" hidden width="1100" height="1100" aria-hidden="true"></canvas>
+              <img src="assets/8znl.webp" width="1240" height="900" decoding="async"
+                alt="PDB 8ZNLの実験構造。青がPD-L1、水色がバインダー。両者が接するPD-L1の残基を金色で表示">
+            </a>
+            <figcaption>
+              <div class="plate-views" role="group" aria-label="図を切り替える" hidden>
+                <button type="button" aria-pressed="true" data-view="pleat">抽象図</button>
+                <button type="button" aria-pressed="false" data-view="distances">距離行列</button>
+                <button type="button" aria-pressed="false" data-view="structure">実験構造</button>
+              </div>
+              <span class="plate-caption" aria-live="polite">PDB 8ZNL　PD-L1とバインダーの実験構造</span>
+            </figcaption>
+          </figure>
           <div class="study-notes" role="group" aria-label="3D展示の検証範囲">
             <div><strong>実装と検証</strong><p>Three.jsで描いた立体構造と、Canvasで描いた距離行列を連動させました。座標を公開データ（PDB 8ZNL）と照合し、Cα原子間の距離や残基の並び順を自動テストで確認しています。</p></div>
             <div><strong>実験構造と模式図</strong><p>展示には、コンペとは別の公開データを使っています。構造の生成、配列の設計、構造の再予測は、仕組みを説明するための模式図です。このページではAIモデルを実行しません。</p></div>
@@ -622,6 +662,7 @@
           <div>
             <h2 id="about-title">Shunsuke Asai</h2>
             <p>Morphēは、薬学と機械学習の接点で進めている研究・開発をまとめたポートフォリオです。モデルを使って得た予測を、別の計算や観察と照らし合わせることに関心があります。</p>
+            <p class="art-note">〈羽〉と〈潮〉は、六本の曲線から膜と粒子を描いた抽象作品です。特定の分子の動きや測定値を表すものではありません。</p>
           </div>
           <dl>
             <dt>計算生物学</dt><dd><a href="#work-ensemble">Pythonで複合体の立体衝突を検査</a></dd>
@@ -631,7 +672,7 @@
           </dl>
         </section>
         <div class="exhibit-ending">
-          <a href="#main">プロフィールへ戻る ↑</a>
+          <a href="#main">トップへ戻る ↑</a>
           <a href="https://github.com/Shunsuke-max">GitHubで公開リポジトリを見る ↗</a>
         </div>
       </section>
@@ -800,12 +841,13 @@
     </main>
     <footer class="footer">
       <span>Morphē / Shunsuke Asai</span>
-      <time datetime="2026-12-14">更新 2026.12.14</time>
+      <time datetime="2026-12-15">更新 2026.12.15</time>
       <a href="https://github.com/Shunsuke-max">GitHub ↗</a>
       <a href="https://github.com/Shunsuke-max/Shunsuke-max.github.io">このサイトのソースコード ↗</a>
     </footer>
   </div>
 
+  <script defer src="assets/js/flux.js"></script>
   <script type="module" src="assets/js/plate.mjs"></script>
   <script defer src="assets/js/exhibition.js"></script>
   <script type="module" src="assets/js/design.js"></script>
