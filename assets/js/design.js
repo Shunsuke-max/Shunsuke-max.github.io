@@ -1,6 +1,6 @@
 import { whenApproaching } from './design/loading.mjs';
 import {chapters, legends, formulaNotes, contextNotes, sceneEvidence} from './design/copy.mjs';
-import {fallback, parsePDB, random} from './design/reference.mjs';
+import {fallback, loadReference, random} from './design/reference.mjs';
 import {makeRibbon, makeStudioEnv, makeGlowSprite} from './design/mesh.mjs';
 import {buildSidechainExample, displacedCoordinates} from './design/schematic.mjs';
 
@@ -254,7 +254,7 @@ function updateLegend(n) {
     const evidence = n === 0 && (fitMode || inspectSite) ? '実験構造の表示' : sceneEvidence[n];
     const available = real && (n !== 2 || graphModel);
     by('designDisclosure').textContent =
-        (available ? evidence : '説明用の模式図') + ' · AIによる推論は未実施';
+        available ? evidence : '説明用の模式図';
     e.hidden = n === 4;
     const labels=n===0&&fitMode?['バインダー（実験構造）','PD-L1','結合面（接触残基）']:legends[n];
     e.replaceChildren(...labels.filter((_,i)=>!(n===0 && i>0 && !targetSurfaceAtoms.length)).map((label, i) => {
@@ -1287,11 +1287,9 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) { if 
 motion.addEventListener?.('change', () => { if (motion.matches && autoplay) stopAutoplay(); updateSequence(); schedule(); });
 // Attach controls immediately. Delay the large dependencies, including on small screens.
 whenApproaching(journey, () => sceneFromHash() >= 0, () => {
-    const controller = new AbortController(); const timeout = setTimeout(() => controller.abort(), 15000);
-    Promise.all([fetch('assets/data/8znl-ab.pdb', { signal: controller.signal }).then(r => { if (!r.ok) throw Error('PDB unavailable'); return r.text(); }), import('./design/geometry.mjs').catch(() => null)])
-        .then(([pdb, module]) => {
+    Promise.all([loadReference(), import('./design/geometry.mjs').catch(() => null)])
+        .then(([parsed, module]) => {
             geometryModule = module;
-            const parsed = parsePDB(pdb);
             raw = parsed.binder; targetRaw = parsed.target; real = true;
             stage.dataset.secondaryCount = String(raw.filter(p => p.ss !== 'loop').length);
             stage.dataset.designSource = '8ZNL';
@@ -1303,7 +1301,6 @@ whenApproaching(journey, () => sceneFromHash() >= 0, () => {
             stage.dataset.designSource = 'schematic';
             by('designDataStatus').textContent = '参照構造なし・模式図を表示';
             updateGraphStudy(); schedule();
-        })
-        .finally(() => clearTimeout(timeout));
+        });
     import('https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js').then(T => { try { gl = initGL(T); schedule(); } catch { webgl.replaceChildren(); } }).catch(() => { });
 });

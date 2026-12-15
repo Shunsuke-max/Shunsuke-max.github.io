@@ -1,3 +1,4 @@
+import { loadReference } from './design/reference.mjs';
 import { weave } from './pleat.mjs';
 
 const plate = document.querySelector('.plate');
@@ -16,13 +17,9 @@ const captions = {
 
 // Share the exhibit's parser and geometry. Never substitute simulated coordinates.
 async function loadDistances() {
-  const [response, { parsePDB }, { buildGeometry }] = await Promise.all([
-    fetch(new URL('../data/8znl-ab.pdb', import.meta.url)),
-    import('./design/reference.mjs'),
-    import('./design/geometry.mjs')
+  const [{ binder }, { buildGeometry }] = await Promise.all([
+    loadReference(), import('./design/geometry.mjs')
   ]);
-  if (!response.ok) throw new Error('8ZNL unavailable');
-  const { binder } = parsePDB(await response.text());
   const { distances } = buildGeometry(binder);
   drawDistances(distances);
   return 'PDB 8ZNL　A鎖の8番と46番は ' + distances[7][45].toFixed(2) +

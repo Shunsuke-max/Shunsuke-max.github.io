@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Shunsuke Asai | Research and software · Morphē</title>
-<meta name="description" content="I study pharmacy and build software to examine how well model predictions hold up. My work spans protein structure analysis, computer vision and language learning. These summaries link to the full Japanese portfolio and public code.">
+<meta name="description" content="I study pharmacy and build tools that let you explore protein shapes. Try overlaying five predictions or folding a chain to see where two distant points end up.">
 <link rel="canonical" href="https://shunsuke-max.github.io/en/">
 <meta property="og:title" content="Shunsuke Asai | Research and software · Morphē">
-<meta property="og:description" content="I study pharmacy and build software to examine how well model predictions hold up. My work spans protein structure analysis, computer vision and language learning. These summaries link to the full Japanese portfolio and public code.">
+<meta property="og:description" content="I study pharmacy and build tools that let you explore protein shapes. Try overlaying five predictions or folding a chain to see where two distant points end up.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://shunsuke-max.github.io/en/">
 <meta property="og:image" content="https://shunsuke-max.github.io/assets/8znl.webp">
@@ -20,23 +20,25 @@
 <main>
   <p class="label" lang="en">Morphē / Portfolio</p>
   <h1>Shunsuke Asai</h1>
-  <p class="intro">I study pharmacy and build software to examine how well model predictions hold up. My work spans protein structure analysis, computer vision and language learning. These summaries link to the full Japanese portfolio and public code.</p>
+  <p class="intro">I study pharmacy and build tools that let you explore protein shapes. Try overlaying five predictions or folding a chain to see where two distant points end up.</p>
 <section>
     <h2>Selected work</h2>
-    <h3><a href="../studies/foldlens/">FoldLens</a> · Structural analysis</h3>
-    <p>I built a tool for comparing AlphaFold 3 predictions. In one five-model example, the median global RMSD was 0.60 Å, yet the median interface PAE was 11.0 Å. The first describes agreement across predictions. The second reflects the model’s uncertainty. Neither measures binding affinity.</p>
-    <p><a href="https://github.com/Shunsuke-max/foldlens-core">Analysis code and tests ↗</a> · <a href="https://shunsuke-max.github.io/foldlens-portfolio/">Demo with replayed assistant responses ↗</a></p>
-    <h3><a href="../#work-design">Protein design</a> · Inference</h3>
-    <p>I connected three pretrained models in Python and compared proposed structures with predictions from the designed sequences. Some TfR1 candidates changed orientation or contact sites. Binding has not been verified experimentally.</p>
-    <h3><a href="../#work-world">Object-centric video analysis</a> · Training and evaluation</h3>
-    <p>In a course exercise I trained an additional attention module with a frozen feature extractor and compared it with inference-time mask refinement. I selected the latter using FG-ARI and mean best overlap. The same videos informed selection and evaluation, so generalization remains untested.</p>
-    <h3><a href="../studies/ensemble/">BioEmu-2</a> · Quality control</h3>
-    <p>All eight sampled complexes passed the standard check. My additional check flagged two with interchain heavy-atom distances below 2.2 Å. This small sample illustrates the value of a second check. It cannot establish a population rate.</p>
+    <h3><a href="../#foldlens">FoldLens</a></h3>
+    <p>I built FoldLens to compare the shapes that AI predicts for the same proteins. Zoom in on the edge of the red ribbon to see where the predictions differ.</p>
+    <p><a href="../studies/foldlens/">Read the comparison (Japanese)</a> · <a href="https://github.com/Shunsuke-max/foldlens-core">Code and tests ↗</a> · <a href="https://shunsuke-max.github.io/foldlens-portfolio/">Demo with recorded replies ↗</a></p>
+    <h3><a href="../#chain">A single chain</a></h3>
+    <p>Follow the two red beads as you fold the chain. The final shape comes from an experimental structure. The motion is illustrative.</p>
+    <h3><a href="../#work-design">Protein design</a></h3>
+    <p>I connected three AI models to compare my designs with their predicted shapes. Some candidates faced a different direction in the prediction.</p>
+    <h3><a href="../#work-world">Seeing individual objects in video</a></h3>
+    <p>In a course project, I adjusted how a model draws the boundary between overlapping objects.</p>
+    <h3><a href="../studies/ensemble/">Checking AI-generated shapes</a></h3>
+    <p>All eight shapes passed the standard check. When I measured the gaps between atoms on different chains, I found two shapes where atoms came too close.</p>
   </section>
   <section>
     <h2>Software and teaching</h2>
-    <p>I developed <a href="../#work-speech">browser-based phoneme comparison</a> and published <a href="../#work-part5">an iOS practice app</a>. I also support learners as a <a href="../#work-gci">GCI World teaching assistant</a>.</p>
-    <p><a href="../exhibition/">Explore Morphē in 3D</a> using an experimental reference structure. The visualization runs no AI inference.</p>
+    <p>I built <a href="../#work-speech">a pronunciation tool</a> and published <a href="../#work-part5">an iPhone app for English practice</a>. I also help students around the world as a <a href="../#work-gci">GCI World teaching assistant</a>.</p>
+    <p><a href="../exhibition/">Explore the full 3D exhibition in Japanese →</a></p>
   </section>
 </main>
 <footer class="footer"><a href="../#about" lang="ja">← ポートフォリオに戻る</a><a href="https://github.com/Shunsuke-max">Shunsuke Asai ↗</a></footer>
