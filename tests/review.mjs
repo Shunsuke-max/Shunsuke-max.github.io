@@ -3,6 +3,7 @@ export async function reviewPortfolio(browser) {
   const base = 'http://127.0.0.1:4173/';
   const cases = {
     intro: base,
+    research: base + '#research',
     works: base + '#works',
     fold: base + '#work-foldlens',
     study: base + 'studies/foldlens/',

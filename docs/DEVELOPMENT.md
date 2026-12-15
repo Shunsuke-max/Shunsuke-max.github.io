@@ -18,10 +18,14 @@ assets/
       graph.css               残基グラフ・行列・RBF
       refinements.css         後続の表示調整
     exhibition.css            研究・開発展示
-    portfolio.css             目次・プロフィール・事例
+    portfolio.css             目次・図・事例
+    flux.css                  トップ・研究ノートの書体、構図、再生ボタン
     study.css                 詳細記事・英語要約・展示ガイド
+  flux/                       羽・潮の静止画（WebP）と動画（MP4、WebM）
+  fonts/                      DM Sans と SIL Open Font License
   js/
-    plate.mjs                 導入図の切替・PDBから距離行列を描画
+    flux.js                   映像の読み込み、再生状態、端末設定への対応
+    plate.mjs                 作品08の図の切替・PDBから距離行列を描画
     pleat.mjs                 抽象図専用の周期曲面と投影
     design.js                 状態・操作・描画の統合エントリ
     design/
@@ -71,7 +75,9 @@ CIは静的・数値・フォールバック・実験座標の照合・WebGL・P
 
 ## ポートフォリオと展示
 
-- 入口のプロフィール・目次・事例は `index.html` と `assets/css/portfolio.css`。目次と事例の順序を一致させ、旧ページの `#works`、各事例、`#designJourney` へのリンクを維持する。3D展示はヘッダーとプロフィールから直接開ける。
+- 目次・事例は `index.html` と `assets/css/portfolio.css`。目次と事例の順序を一致させ、旧ページの `#works`、各事例、`#designJourney` へのリンクを維持する。3D展示はヘッダーと作品08から直接開ける。
+- トップと研究ノートの映像は、音声なしの16:10でそろえる。各作品に通常版と軽量版のMP4、VP9のWebM、大小2枚のWebPがある。静止画だけでも文章とリンクが読めることを確認する。
+- `tests/browser.mjs` から `tests/flux.mjs` を実行し、画面外での停止、再生・一時停止の操作、動きを減らす設定、研究ノートのリンクを確認する。
 - `assets/8znl.webp` は同梱PDBの実験座標を重原子の球で描いた静止図。鎖Aを水色、鎖Bを青、鎖Aとの重原子間距離が4 Å以下の鎖Bの17残基を金色で示す。設計コンペで生成した構造と混同しない。
 - 実績の根拠は各事例の公開資料。学習・推論・可視化・検討中の計画を区別する。非公開資料や個別の問い合わせ内容を含めない。
 - `tests/webgl.mjs` から `tests/portfolio.mjs` を実行し、外部リソースを遮断した状態でも5つの画面幅で目次・工程・詳細の開閉を検証する。画面は既存のスクリーンショット成果物にまとめる。

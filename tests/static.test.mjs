@@ -4,7 +4,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { readdirSync } from 'node:fs';
 const html=readFileSync('index.html','utf8');
-const paths=['assets/js/plate.mjs','assets/8znl.webp','assets/css/portfolio.css','assets/css/base.css','assets/css/exhibition.css','assets/js/exhibition.js','assets/morphe-favicon.png','assets/js/design.js',...["assets/css/design/stage.css","assets/css/design/atomic.css","assets/css/design/graph.css","assets/css/design/refinements.css"]];
+const paths=['assets/js/flux.js','assets/css/flux.css','assets/fonts/dm-sans.woff','assets/js/plate.mjs','assets/8znl.webp','assets/css/portfolio.css','assets/css/base.css','assets/css/exhibition.css','assets/js/exhibition.js','assets/morphe-favicon.png','assets/js/design.js',...["assets/css/design/stage.css","assets/css/design/atomic.css","assets/css/design/graph.css","assets/css/design/refinements.css"]];
 const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);
 test('all local assets exist and are referenced',()=>{for(const p of paths){assert.ok(existsSync(p),p);assert.ok(html.includes(p),p);}assert.ok(existsSync('assets/data/8znl-ab.pdb'));assert.ok(readFileSync('assets/js/design.js','utf8').includes('assets/data/8znl-ab.pdb'));});
 test('IDs are unique and internal anchors resolve',()=>{assert.equal(new Set(ids).size,ids.length);for(const m of html.matchAll(/\bhref="#([^"]+)"/g))assert.ok(ids.includes(m[1]),m[1]);});
@@ -112,9 +112,25 @@ test('printed intervals match the four published RMSD summaries', () => {
   }
 });
 
-test('the mark and renderer are local and the home page no longer imports a web font', async () => {
+test('the mark, renderer and display font are self-hosted', async () => {
   assert.ok(existsSync('assets/pleat.svg'));
   const { weave } = await import('../assets/js/pleat.mjs');
   assert.equal(typeof weave, 'function');
   assert.ok(!html.includes('fonts.googleapis.com'));
+});
+
+test('In Flux has local posters, muted inline loops and alternate encodings', () => {
+  assert.ok(existsSync('assets/fonts/OFL-DMSans.txt'));
+  for (const name of ['plume', 'tide']) {
+    assert.ok(html.includes(`data-flux="${name}"`));
+    assert.ok(html.includes(`aria-controls="film-${name}"`));
+    const tag = html.match(new RegExp(`<video id="film-${name}"[^>]*>`))[0];
+    for (const attribute of ['muted', 'loop', 'playsinline', 'preload="none"']) assert.ok(tag.includes(attribute));
+    assert.doesNotMatch(tag, /src=|autoplay/);
+    for (const suffix of ['.webp', '-small.webp', '.mp4', '-small.mp4', '.webm']) {
+      const path = 'assets/flux/' + name + suffix;
+      assert.ok(existsSync(path), path);
+      if (suffix.endsWith('webp')) assert.ok(html.includes(path), path);
+    }
+  }
 });

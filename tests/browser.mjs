@@ -1,3 +1,4 @@
+import { verifyFlux } from './flux.mjs';
 import { editorial, online } from './editorial.mjs';
 import { chromium } from 'playwright';
 import assert from 'node:assert/strict';
@@ -90,6 +91,7 @@ try{
   await canvasPage.waitForFunction(()=>document.querySelector('#design').dataset.siteOnly==='false');
   assert.deepEqual(canvasErrors,[]);
   await canvasPage.close();
+  await verifyFlux(browser);
   await editorial(browser);
   await online(browser);
 }finally{await browser.close();}
