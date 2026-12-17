@@ -11,6 +11,10 @@
 .opening .mast[data-section=intro] .main-nav a { letter-spacing: .004em; }
 .opening .mast[data-section=intro] .main-nav .github { display: inline-flex; }
 .opening .mast .plume-menu { display:none }
+/* Centering a control in the sticky bar must not scroll back into the preceding scene. */
+.opening .mast:not(.menu-open) :is(a, button) {
+  scroll-margin-block-end: calc(100svh - var(--head));
+}
 .opening #home {
   container-type: inline-size;
   --paper-plume: #effaf6;
