@@ -30,6 +30,7 @@
 <link rel="stylesheet" href="assets/css/foldlens.css">
 <link rel="stylesheet" href="assets/css/selected.css">
 <link rel="stylesheet" href="assets/css/explore.css?v=2">
+<link rel="stylesheet" href="assets/world/world.css">
 <link rel="stylesheet" href="assets/plume/cover.css?v=2">
 <script type="module" src="assets/plume/cover.js?v=2"></script>
 </head>
@@ -227,7 +228,7 @@
       <span class="work-label"><b>世界モデルと物体分離</b><span>動画の中で重なった物体を見分ける</span></span>
       <span class="visually">の図を表示</span>
      </button>
-     <a aria-label="世界モデルと物体分離の詳細を読む" title="世界モデルと物体分離の詳細を開く" href="#work-world"><svg class="i" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 22V2M4 10L12 2l8 8" transform="rotate(45 12 12)"/></svg></a>
+     <a aria-label="世界モデルと物体分離のデモを見る" title="世界モデルと物体分離のデモを開く" href="#work-world"><svg class="i" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 22V2M4 10L12 2l8 8" transform="rotate(45 12 12)"/></svg></a>
     </li>
     <li>
      <button type="button" aria-pressed="false" aria-controls="covers">
@@ -566,19 +567,47 @@
             <div class="exhibit-index">03 / OBJECT-CENTRIC LEARNING</div>
             <h3 class="jp" id="title-world">世界モデルと物体分離</h3>
             <p class="case-lead">物が重なったとき、<wbr>どこに境界を引くか。</p>
-            <p>世界モデル講座の演習で、動画に映る物体を一つずつ切り分けるモデルに注意機構を加えました。画像の特徴と各領域の面積を手がかりに、物体が重なる部分の輪郭を補正しました。</p>
+            <p>映像の中で重なる物体を見分けるため、<wbr>モデルに注意機構を加えました。</p>
             <details class="case-note">
-              <summary>モデルと評価方法</summary>
-              <p>STEVEの特徴抽出器は固定し、追加した注意機構だけをPyTorchで学習させました。輪郭の補正は推論時に行いました。</p>
+              <summary>世界モデル講座での実験と評価</summary>
+              <p>STEVEの特徴抽出器は固定し、追加した注意機構だけをPyTorchで学習させました。輪郭の補正は推論時に、画像の特徴と各領域の面積を手がかりに行いました。</p>
               <p>物体ごとのまとまりはFG-ARIで、領域の重なりはmBOで評価しました。設定の選択と評価には同じ動画を使いました。</p>
+              <p>この展示では、3Dの輪と球の形から見えている領域を描いています。STEVEの推論結果ではありません。割合は、球が隠れていないときの投影面積を100%としています。</p>
               <p><a href="https://arxiv.org/abs/2205.14065">STEVEの論文 ↗</a></p>
             </details>
           </div>
-          <div class="study-notes" role="group" aria-label="動画の中の物体を見分ける手順">
-            <div><strong>特徴を拾う</strong><p>動画を1コマずつ見て、色や形の特徴を取り出します。</p></div>
-            <div><strong>物体ごとにまとめる</strong><p>同じ物体の一部と推定した箇所を、ひとつの領域にまとめます。</p></div>
-            <div><strong>輪郭を整える</strong><p>境目の点をどちらの物体に含めるか、見直します。</p></div>
-          </div>
+          <figure class="exhibit-visual world" aria-label="輪と球の物体分離">
+            <div class="world-bar">
+              <div class="world-views" role="group" aria-label="表示を切り替える">
+                <button type="button" data-view="scene" aria-pressed="true">映像</button>
+                <button type="button" data-view="mask" aria-pressed="false">領域</button>
+                <button type="button" data-view="split" aria-pressed="false">見比べる</button>
+              </div>
+              <span class="world-area">球の見える割合 <b></b></span>
+            </div>
+            <div class="world-stage">
+              <img width="1280" height="720" loading="lazy" decoding="async" src="assets/world/overlap.webp" alt="青緑の輪が手前を横切り、奥の赤い球が輪の穴と右側に分かれて見える。">
+              <canvas width="1280" height="720" role="img" hidden></canvas>
+              <canvas width="1280" height="720" aria-hidden="true" hidden></canvas>
+              <label class="world-split" hidden>
+                <input type="range" min="0" max="100" value="45" aria-label="左の映像と右の領域の境目">
+                <span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m9 7-5 5 5 5m6-10 5 5-5 5"/></svg></span>
+              </label>
+            </div>
+            <div class="world-controls">
+              <button class="world-play" type="button" aria-label="再生">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7Z"/><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>
+              </button>
+              <button type="button" data-step="-1" aria-label="1コマ戻る"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14M18 5l-9 7 9 7"/></svg></button>
+              <input class="world-time" type="range" min="1" max="121" value="47" aria-label="映像のコマ">
+              <button type="button" data-step="1" aria-label="1コマ進む"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 5v14M6 5l9 7-9 7"/></svg></button>
+              <span class="world-count" aria-hidden="true"></span>
+            </div>
+            <figcaption>
+              <span>自作の3D映像による模式図</span>
+              <button type="button" class="world-reset"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="12" r="6.5"/><circle cx="15" cy="12" r="6.5"/></svg>重なる瞬間へ</button>
+            </figcaption>
+          </figure>
           <a class="back-index" href="#works">一覧へ ↑</a>
         </article>
 
@@ -1020,7 +1049,7 @@
     </main>
     <footer class="footer">
       <span>Morphē / Shunsuke Asai</span>
-      <time datetime="2026-12-16">更新 2026.12.16</time>
+      <time datetime="2026-12-18">更新 2026.12.18</time>
       <a href="https://github.com/Shunsuke-max">GitHub ↗</a>
       <a href="https://github.com/Shunsuke-max/Shunsuke-max.github.io">このサイトのソースコード ↗</a>
     </footer>
@@ -1029,6 +1058,7 @@
   <script defer src="assets/js/flux.js?v=3"></script>
   <script type="module" src="assets/js/opening/index.mjs?v=curiosity"></script>
   <script type="module" src="assets/js/plate.mjs?v=2"></script>
+  <script type="module" src="assets/world/world.mjs"></script>
   <script type="module" src="assets/js/chain.mjs?v=2"></script>
   <script defer src="assets/js/exhibition.js?v=2"></script>
   <script type="module" src="assets/js/design.js?v=3"></script>

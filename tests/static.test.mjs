@@ -83,6 +83,27 @@ test('case studies preserve the measurement context and do not conflate agreemen
   for (const name of ['EGFR', 'TfR1', 'KRAS G12D pMHC', 'FG-ARI', 'mBO', '輪郭の補正は推論時', '設定の選択と評価には同じ動画']) assert.ok(html.includes(name));
 });
 
+test('the world exhibit uses local illustrations and keeps them distinct from the exercise', async () => {
+  const section = html.split('id="work-world"')[1].split('</article>')[0];
+  assert.match(section, /自作の3D映像による模式図/);
+  assert.match(section, /STEVEの推論結果ではありません/);
+  assert.match(section, /<img [^>]*loading="lazy"[^>]+overlap\.webp/);
+  for (const file of ['world.css', 'world.mjs', 'scene.mjs', 'overlap.webp', 'ball.webp', 'ring.webp']) {
+    assert.ok(existsSync('assets/world/' + file), file);
+  }
+  const { pose } = await import('../assets/world/scene.mjs');
+  assert.ok(pose(0).wheel.x < pose(0).ball.x);
+  assert.ok(pose(1).wheel.x > pose(1).ball.x);
+  for (let i = 0; i <= 120; i++) {
+    const { wheel, ball } = pose(i / 120);
+    assert.ok(Number.isInteger(wheel.tile) && wheel.tile >= 0 && wheel.tile < 8);
+    for (const object of [wheel, ball]) {
+      assert.ok(Math.abs(object.x) + object.size / 2 < 8 / 9);
+      assert.ok(object.y > object.size / 2 && object.y + object.size / 2 < 1);
+    }
+  }
+});
+
 test('all article paths, fragment return links, published images and sitemap entries resolve', () => {
   const routes = ['', 'studies/foldlens/', 'studies/ensemble/', 'en/', 'exhibition/'];
   const origin = 'https://shunsuke-max.github.io/';

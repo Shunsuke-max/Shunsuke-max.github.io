@@ -1,0 +1,136 @@
+#work-world .case-note { margin-bottom: 0; }
+#work-world .exhibit-copy > p { word-break: keep-all; overflow-wrap: anywhere; }
+@media (max-width: 400px) {
+  #work-world { padding-top: 48px; row-gap: 16px; }
+  #work-world .exhibit-copy h3 { margin-block: 12px; }
+}
+.world {
+  margin: 0;
+  min-width: 0;
+  border-block: 1px solid var(--line);
+  color: var(--muted);
+  font-size: .8rem;
+  container-type: inline-size;
+}
+.world :is(button, input) {
+  appearance: none;
+  border: none;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  min-height: 44px;
+}
+.world button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+}
+.world button:hover, .world button:focus-visible { color: var(--accent); }
+.world button[aria-disabled="true"] { opacity: .42; cursor: default; }
+.world svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.world:not(.ready) :is(.world-bar, .world-controls, .world-reset) { visibility: hidden; }
+.world-bar, .world-views, .world-controls, .world figcaption {
+  display: flex;
+  align-items: center;
+}
+.world-bar, .world figcaption { justify-content: space-between; flex-wrap: wrap; }
+.world-bar { min-height: 48px; }
+.world-views { gap: clamp(0px, 3cqw, 24px); }
+.world-views button { color: var(--muted); border-bottom: 2px solid transparent; height: 48px; }
+.world-views button[aria-pressed="true"] { color: var(--accent); border-color: currentColor; font-weight: 600; }
+.world-area { display: inline-flex; align-items: baseline; gap: .65em; font-size: .76rem; }
+.world-area b { color: var(--text-strong); font: 500 1rem/1 var(--font-mono); min-width: 4ch; text-align: right; }
+.world-stage {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: var(--surface);
+  aspect-ratio: 16/9;
+}
+.world-stage :is(img, canvas, label, input) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.world-split input { opacity: 0; cursor: ew-resize; touch-action: pan-y; }
+.world-split span, .world-split::before {
+  position: absolute;
+  pointer-events: none;
+  left: var(--position);
+  top: 50%;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 1px 7px #0b22274d;
+  background: white;
+}
+.world-split::before { content: ""; width: 2px; height: 100%; }
+.world-split span {
+  top: 83%;
+  left: clamp(17px, var(--position), 100% - 17px);
+  display: grid;
+  place-items: center;
+  color: var(--text-strong);
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+}
+.world-split:focus-within span { outline: 3px solid var(--gold); outline-offset: 2px; }
+.world-controls { padding-block: 8px; }
+.world-play { margin-right: 6px; }
+.world-play svg {
+  width: 36px;
+  height: 36px;
+  padding: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: white;
+  fill: currentColor;
+  stroke: none;
+}
+.world-play:hover svg { background: var(--text-strong); }
+.world-play:not(.playing) path + path, .world-play.playing path:first-child { display: none; }
+.world input.world-time {
+  flex: 1;
+  width: 0;
+  min-width: 56px;
+  margin: 0 6px;
+  accent-color: var(--accent);
+  background: linear-gradient(to right, var(--accent) var(--played), var(--line-strong) 0) center / 100% 3px no-repeat;
+}
+.world-time::-webkit-slider-thumb {
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  background: var(--accent);
+  border-radius: 50%;
+}
+.world-time::-moz-range-thumb { background: var(--accent); border: none; border-radius: 50%; }
+.world-count { font: .76rem/1 var(--font-mono); margin-left: .5em; white-space: pre; }
+.world figcaption { border-top: 1px solid var(--line); font-size: .76rem; }
+.world .world-reset { gap: 6px; color: var(--accent); }
+.world-reset:hover { text-decoration: underline; text-underline-offset: .3em; }
+@container (width < 400px) {
+  .world-views { gap: 4px; }
+  .world-views button, .world figcaption, .world-area { font-size: .74rem; }
+  .world-area { gap: .3em; }
+  .world-area b { font-size: .89rem; }
+  .world-play { margin-right: 0; }
+  .world-count { margin: 0; font-size: .7rem; }
+  .world input.world-time { margin: 0; }
+}
+@container (width < 300px) {
+  .world-views { gap: 0; }
+  .world-area { font-size: .7rem; }
+  .world-reset svg { display: none; }
+}
