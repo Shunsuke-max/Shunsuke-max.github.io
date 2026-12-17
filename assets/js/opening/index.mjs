@@ -1,4 +1,4 @@
-import { createScene } from './scene.mjs';
+import { createScene } from './scene.mjs?v=2';
 import { linkArt, envelope } from './field.mjs?v=plume';
 import { clamp01, lerp, smooth } from './projection.mjs';
 import { setupWorks } from './works.mjs';
@@ -87,7 +87,7 @@ function mount(root) {
      stage=s;
      steps.forEach((p,i)=>{p.inert=i!==s;p.classList.toggle('active',i===s);p.setAttribute('aria-hidden',i!==s?'true':'false')});
      chapters.slice(0,3).forEach((b,i)=>b.setAttribute('aria-pressed',i===s?'true':'false'));
-     $('.cue').textContent=stage===2?'下へ進むと5件を比較':'スクロールで観察';
+     $('.cue').textContent=stage===2?'下へ進んで5つの予測を比較':'スクロールして進む';
    }
    deltaY=Math.min(layout.lead,y);
    A.style.transform='translateY('+(-deltaY)+'px)';
@@ -150,10 +150,7 @@ function mount(root) {
    if(action){
      if(!action.start)action.start=time;
      const v=clamp01((time-action.start)/action.duration);
-     // Let the intermediate fold open before the particles meet the scientific plate.
-     const opening=action.from<.05*layout.h&&action.to===layout.start;
-     const eased=opening?v+.052*Math.sin(2*Math.PI*v)-.034*Math.sin(4*Math.PI*v):
-           .45*v+.55*(v*v*(3-2*v));
+     const eased=.45*v+.55*(v*v*(3-2*v));
      window.scrollTo(0,Math.round(lerp(action.from,action.to,eased)));
      if(v>=1)travel=null;else request();
    }
@@ -180,14 +177,18 @@ function mount(root) {
    }
    travel={from:Math.max(0,scrollY),to:end,duration,start:0,focus};request();
  }
- function way(name,skip=false){
-   const home=name==='home',index=name==='works';
-   const y=home?0:index?workTop():layout.start;
-   if (!home && !index) transfer.prime();
-   const dest=home?$('#profile-name'):index?$('#works-title'):$('#a-title');
+ function way(name){
+   const index=name==='works';
+   const y=index?workTop():0;
+   const dest=index?$('#works-title'):$('#profile-name');
    const distance=Math.abs(scrollY-y)/layout.h;
-   const duration=distance>1.5?2520:!home&&!index?2340:home?1840:900;
-   move(y,dest,duration,skip||expanded&&distance>1.6);
+   // The cover shortcut should not play the FoldLens scroll sequence on its way to the index.
+   const direct=index && bar.dataset.section==='intro';
+   move(y,dest,distance>1.5?2520:index?900:1840,direct || (expanded && distance>1.6));
+   if(direct && !reduced.matches){
+     $('.work-content').animate?.([{opacity:.65, transform:'translateY(8px)'}, {opacity:1, transform:'none'}],
+       {duration:320, easing:'ease-out'});
+   }
  }
  function mark(hash) {
    if (location.hash !== hash) history.pushState(null, '', hash);
@@ -205,7 +206,7 @@ function mount(root) {
    $('#model').textContent='Model 0'+(index+1);
    $('#reading').textContent=index?'全体RMSD　'+readings[index-1]:'全体RMSDの基準';
    picks.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)));
-   figure.setAttribute('aria-label','Model 0'+(index+1)+'の点描。ドラッグか矢印キーで回転、Homeキーで元の向きに戻ります。');
+   figure.setAttribute('aria-label','Model 0'+(index+1)+'の点描。ドラッグまたは矢印キーで回転し、Homeキーで元の向きに戻せます。');
    request();
  }
  function settle(){

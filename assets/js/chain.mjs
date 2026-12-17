@@ -22,7 +22,7 @@ whenApproaching(
       chain.dataset.state = 'unavailable';
       const status = chain.querySelector('#chain-status');
       status.textContent =
-        '折りたたむと、離れていた2つの印が近づきます。模型を読み込めなかったので、下の図から立体構造をご覧ください。';
+        '模型を読み込めませんでした。折りたたむと2つの印は近づきます。下の図で立体構造をご覧ください。';
       status.hidden = false;
       canvas.hidden = toggle.hidden = chain.querySelector('.chain-tools').hidden = true;
     }
@@ -36,7 +36,8 @@ function start(ctx, backbone) {
     drag,
     animation,
     frame = 0;
-  const [before, after] = chain.querySelectorAll('#chain-lead span');
+  const lead = chain.querySelector('#chain-lead');
+  const result = chain.querySelector('#chain-result');
   const action = toggle.querySelector('span');
 
   function requestDraw() {
@@ -81,8 +82,9 @@ function start(ctx, backbone) {
       amount === 0 ? '広げた状態' : amount === 1 ? '折りたたんだ状態' : Math.round(amount * 100) + '%'
     );
     if (wasFolded !== folded) {
-      before.hidden = folded;
-      after.hidden = !folded;
+      // Keep the control in place while the visual explanation gives way to the model.
+      lead.style.visibility = folded ? 'hidden' : '';
+      result.textContent = folded ? '折りたたむと、8番目と46番目の赤い印が近づきました。' : '';
       action.textContent = folded ? 'もう一度広げる' : '折りたたむ';
     }
   }

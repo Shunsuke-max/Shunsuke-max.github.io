@@ -169,7 +169,7 @@ export function createScene(whole,plane,dust,thumbs,wake){
      dust.dataset.state = state;
      status.hidden = state === 'ready' || state === 'idle';
      status.textContent = status.hidden ? '' : unavailable
-       ? '点描を読み込めませんでした。下の番号で各予測のずれを比較できます。'
+       ? '点描を読み込めませんでした。下の番号を選ぶと、各予測のずれを数値で確認できます。'
        : '点描を読み込んでいます…';
      target.inert = unavailable;
      reset.hidden = !status.hidden;

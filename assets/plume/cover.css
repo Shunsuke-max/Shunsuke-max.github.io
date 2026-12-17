@@ -1,5 +1,5 @@
-/* Morphē · Plume. Register live type against the dot already in each plate.
-   The same coordinates drive the light on the thread. The images are never distorted. */
+/* Morphē · Plume. The type and artwork scale independently.
+   The thread starts at (--x, --y) in the original artwork. */
 .opening .mast[data-section=intro] {
   --pad: 4.23vw;
   color: #04292e;
@@ -54,15 +54,27 @@
   inset:0; margin:0;
   transform:none; max-width:none;
 }
+/* Fade the printed dot and the beginning of the thread into the paper.
+   Keep the effect local to the artwork, including the moving highlight. */
+.opening #home .flux-art::after {
+  content:"";
+  position:absolute;
+  left:calc(100% * var(--x) / var(--aw));
+  top:calc(100% * var(--y) / var(--ah));
+  width:calc(var(--art) * 212 / var(--aw));
+  aspect-ratio:1;
+  transform:translate(-50%, -50%);
+  background:radial-gradient(closest-side, var(--paper-plume) 28%, transparent);
+}
 .opening #home .profile-copy {
   position: absolute;
-  top: calc(var(--py) - var(--size) * 1.529);
+  top: calc(var(--py) - var(--size) * 1.631);
   left: var(--inset);
   max-width:calc(100% - var(--inset) * 2);
   color:inherit;
 }
 .opening #home h1 {
-  font:400 var(--size)/.842 var(--latin);
+  font:400 var(--size)/.91 var(--latin);
   font-kerning:normal;
   letter-spacing:-.061em;
   margin:0 0 0 -.061em;
@@ -70,18 +82,10 @@
   text-rendering:geometricPrecision;
 }
 .opening #home h1::first-line {letter-spacing:-.052em}
-#home .period {color:transparent}
-#home .phone {display:none}
-.opening #home p {
-  font-size:clamp(.86rem,1.50vw,1.73rem);
-  letter-spacing:.05em;
-  line-height:1.81;
-  margin:clamp(20px,min(2.79vw,4svh),58px) 0 0;
-  text-wrap:wrap;
-}
+#home .period {margin-inline-start:.024em}
 .opening #home .profile-actions {
-  margin-top:clamp(16px,min(3.05vw,4.5svh),66px);
-  font-size:clamp(1.05rem,1.84vw,2.12rem);
+  margin-top:clamp(28px,min(3.6vw,6svh),66px);
+  font-size:clamp(1.05rem,1.62vw,1.95rem);
 }
 .opening #home .profile-actions a {
   line-height:1.4;
@@ -94,13 +98,14 @@
 }
 .opening #home .profile-actions a .plume-arrow {
   flex-shrink:0;
-  width:1.46em; height:1.46em;
+  width:1.22em; height:1.22em;
+  rotate:90deg;
   background:currentColor;
   mask:url("./arrow-right.svg") center/contain no-repeat;
   transition:transform .45s cubic-bezier(.22,.7,.2,1);
 }
 .opening #home .profile-actions a::after {bottom:-1px;height:2px}
-.opening #home .profile-actions a:is(:hover,:focus-visible) .plume-arrow {transform:translateX(.17em)}
+.opening #home .profile-actions a:is(:hover,:focus-visible) .plume-arrow {transform:translateX(.2em)}
 .opening #home .flux-control {
   left:var(--inset);
   /* Keep the scroll-driven opening at rest when a browser centers focused elements. */
@@ -111,16 +116,14 @@
   letter-spacing:-.017em;
   padding:0; background:transparent; gap:0;
 }
-.opening #home .flux-control svg {width:clamp(44px,3.2vw,58px);height:auto;aspect-ratio:1;border:1px solid #2c5154;margin-right:1em;padding:.72em}
-.opening #home .flux-divider {width:2.14em; margin:0 .94em; background:#557478;}
+.opening #home .flux-control svg {width:clamp(44px,3.2vw,58px);height:auto;aspect-ratio:1;border:1px solid #2c5154;margin:0;padding:.72em}
 
 /* Keep a steady optical margin at either side of a laptop-size viewport. */
 @media (min-aspect-ratio: 17/10) {
   .opening #home { --art: min(100vw, 189svh); --px: calc(100vw - .5418 * var(--art)); --py: 46.6svh; }
   .opening #home .profile-copy {left:max(var(--inset),calc(var(--px) - 80svh));}
   .opening #home { --size: min(calc((var(--px) - var(--inset)) / 3.89),20.565svh); }
-  .opening #home p {font-size:clamp(.79rem,min(1.48vw,2.68svh),1.6rem)}
-  .opening #home .profile-actions { font-size:clamp(1rem,min(1.73vw,3.16svh),1.96rem); }
+  .opening #home .profile-actions { font-size:clamp(1rem,min(1.62vw,3.05svh),1.95rem); }
 }
 @media (max-width:1080px) {
   .opening .mast[data-section=intro] .main-nav {gap:1.95vw;font-size:.88rem}
@@ -129,8 +132,6 @@
 }
 @media (min-aspect-ratio:1/1) and (max-aspect-ratio:6/5) {
   .opening #home {--px:49vw}
-  .opening #home .flux-control {font-size:.8rem}
-  .opening #home .flux-divider {width:1.5em; margin-inline:.5em}
 }
 @media (max-width:900px) {
   .opening .mast[data-section=intro] .main-nav {gap:1.6vw;font-size:.83rem}
@@ -183,31 +184,22 @@
     --size:calc((var(--px) - var(--inset)) / 3.89);
     --paper-plume: #f0fbf7;
   }
-  .opening #home p {font-size:clamp(.8125rem,min(3.75vw,2.28svh),1.4rem);line-height:1.76;letter-spacing:.009em;margin-top:clamp(16px,2.5svh,32px)}
-  .opening #home .profile-actions {font-size:clamp(1rem,min(4.25vw,2.55svh),1.58rem);margin-top:clamp(12px,2.29svh,37px)}
+  .opening #home .profile-actions {font-size:clamp(1rem,min(4.25vw,2.55svh),1.58rem);margin-top:clamp(22px,3.7svh,43px)}
   .opening #home .profile-actions a {gap:.86em}
   .opening #home h1 {letter-spacing:-.057em}
   .opening #home .flux-control {padding:0;bottom:max(22px,env(safe-area-inset-bottom));background:var(--paper-plume);border-radius:50%;font-size:0;line-height:0;color:var(--ink-plume)}
-  .opening #home .flux-control span {display:none}
   .opening #home .flux-control svg {border:0;margin:0;padding:11px;width:44px}
-}
-@media (max-aspect-ratio:1/1) and (max-width:600px) {
-  #home .phone {display:inline}
-  #home .wide {display:none}
 }
 @media (max-aspect-ratio:1/1) and (max-height:720px) {
   .opening #home {--py:max(32svh,calc(83px + 28vw))}
-  .opening #home p {margin-top:1.8svh;line-height:1.64}
-  .opening #home .profile-actions {margin-top:1.1svh}
+  .opening #home .profile-actions {margin-top:3.2svh}
 }
 @media (orientation:landscape) and (max-height:545px) {
   .opening {--head:56px}
   .opening #home {--py:49svh;--size:min(calc((var(--px) - var(--inset)) / 3.89),18svh)}
   .opening #home .profile-copy {left:calc(var(--px) - 3.89 * var(--size))}
-  .opening #home p {margin-top:2.5svh;font-size:clamp(.72rem,2.46svh,.875rem);letter-spacing:0;line-height:1.57}
-  .opening #home .profile-actions {margin-top:1svh;font-size:.9rem}
+  .opening #home .profile-actions {margin-top:3svh;font-size:.9rem}
   .opening #home .flux-control {left:auto; right:var(--inset);bottom:4svh;font-size:0;background:var(--paper-plume);border-radius:50%}
-  .opening #home .flux-control span {display:none}
   .opening #home .flux-control svg {margin:0;border:0;padding:11px;width:44px}
   .opening .mast:not([data-section=fold]) .signature {display:none}
 }
@@ -215,10 +207,9 @@
   .opening #home .flux-art {mask-image:linear-gradient(to right, transparent, black 14%)}
 }
 @media print, (forced-colors:active) {
-  .opening #home .period {color:inherit}
+  .opening #home .flux-art,
   .opening #home .flux-control {display:none}
 }
-.opening #home.no-plate .period {color:#c33c33}
 @media (prefers-reduced-motion:reduce) {
   .opening #home .profile-actions a .plume-arrow {transition:none;transform:none}
 }

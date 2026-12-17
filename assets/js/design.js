@@ -1,5 +1,5 @@
 import { whenApproaching } from './design/loading.mjs';
-import {chapters, legends, formulaNotes, contextNotes, sceneEvidence} from './design/copy.mjs';
+import {chapters, legends, formulaNotes, contextNotes, sceneEvidence} from './design/copy.mjs?v=2';
 import {fallback, loadReference, random} from './design/reference.mjs';
 import {makeRibbon, makeStudioEnv, makeGlowSprite} from './design/mesh.mjs';
 import {buildSidechainExample, displacedCoordinates} from './design/schematic.mjs';
@@ -112,7 +112,7 @@ function buildAtomicStudy(center, scaleFactor) {
     stage.dataset.atomicBondCount = String(bonds.length);
     stage.dataset.interfaceContacts = String(polar.length);
     by('designAtomicFocus').textContent = polar.length
-        ? 'PD-L1との間で近接するNとOのペア数 ' + polar.length + ' 対（< 3.5 Å）'
+        ? 'PD-L1とバインダーの間で3.5 Å未満のNとOのペア　' + polar.length + '組'
         : 'PD-L1との結合面の原子';
     updateAtomicMode();
 }
@@ -122,8 +122,8 @@ function updateAtomicMode() {
     stage.dataset.atomicMode = atomicMode;
     stage.dataset.atomicVisibleCount = String(count);
     by('designAtomicCount').textContent = count
-        ? (atomicMode === 'all' ? count + ' / ' + binderAtomTotal + ' 原子（水素を除く）' : '結合面：' + count + ' 原子（水素を除く）')
-        : '参照構造を取得できません';
+        ? (atomicMode === 'all' ? count + ' / ' + binderAtomTotal + ' 原子（水素を除く）' : '結合面の原子' + count + '個（水素を除く）')
+        : '参照構造を読み込めませんでした';
     for (const b of stage.querySelectorAll('[data-atomic-mode]')) {
         b.disabled = !detailAtoms.length;
         b.setAttribute('aria-pressed', String(b.dataset.atomicMode === atomicMode));
@@ -132,7 +132,7 @@ function updateAtomicMode() {
     if(atomicMode !== 'local' || !detailAtoms.length) atomicZoom=false;
     by('designAtomicZoom').disabled=atomicMode!=='local'||!detailAtoms.length;
     by('designAtomicZoom').setAttribute('aria-pressed',String(atomicZoom));
-    by('designAtomicZoom').textContent = atomicZoom ? '元の大きさに戻す' : '接触部を拡大';
+    by('designAtomicZoom').textContent = atomicZoom ? '元の大きさに戻す' : '接触面を拡大';
 }
 for (const b of stage.querySelectorAll('[data-atomic-mode]')) b.addEventListener('click', () => { atomicMode = b.dataset.atomicMode; updateAtomicMode(); schedule(); });
 
@@ -153,7 +153,7 @@ function updateGraphStudy(rebuildGeometry = true) {
     const pair = graphModel ? geometryModule.describePair(graphGeometry, graphModel, graphFocus, graphPair) : null;
     by('designGraphDistance').textContent = pair ? pair.distance.toFixed(2) + ' Å' : '—';
     by('designGraphSeparation').textContent = pair ? String(pair.sequenceSeparation) : '—';
-    by('designGraphStatus').textContent = pair ? '模型の点を選ぶか、下の2つの位置を変えてみましょう。' : '参照構造を取得できないため、近傍グラフを表示できません。';
+    by('designGraphStatus').textContent = pair ? '模型の点を選ぶか、下の選択欄で2点を指定してください。' : '参照構造を読み込めなかったため、近傍グラフを表示できません。';
     by('designGraphNeighbors').textContent = graphModel ? graphModel.neighbors[graphFocus].map(j => raw[j].aa + raw[j].resseq).join(' · ') : '—';
     by('designGraphMetrics').hidden = !pair; by('designGraphControls').hidden = !pair; by('designGraphHit').hidden = step !== 2 || !pair; by('designGraphMatrix').hidden = step !== 2 || !pair;
     if (pair) renderGraphUI(pair);
@@ -241,17 +241,17 @@ let selectedResidue = DEFAULT_FOCUS;
 function describeScene() {
     let description = chapters[step][2];
     if (step === 2 && (!graphModel || graphFocus !== DEFAULT_FOCUS || graphPair !== DEFAULT_PAIR)) {
-        description = 'アミノ酸を点で表し、立体構造の中で近い点同士を線で結びます。';
+        description = 'アミノ酸を点で表し、立体構造の中で近いもの同士を線で結びます。';
     }
-    if (!real && step === 1) description = '実験構造が読み込めないため、原子の配置は表示できません。';
-    if (!real && step === 3) description = 'この場面では、配列の文字と模型上の位置の関係を示します。';
+    if (!real && step === 1) description = '実験構造を読み込めなかったため、原子の配置を表示できません。';
+    if (!real && step === 3) description = '配列の各文字が、模型のどの位置に対応するかを示します。';
     by('designDescription').textContent = description;
     by('designContext').textContent = contextNotes[step];
 }
 function updateLegend(n) {
     if (step >= 0) describeScene();
     const e = by('designLegend');
-    const evidence = n === 0 && (fitMode || inspectSite) ? '実験構造の表示' : sceneEvidence[n];
+    const evidence = n === 0 && (fitMode || inspectSite) ? '実験構造を表示中' : sceneEvidence[n];
     const available = real && (n !== 2 || graphModel);
     by('designDisclosure').textContent =
         available ? evidence : '説明用の模式図';
@@ -271,7 +271,7 @@ function updateEvalSummary() {
     const el = by('designEvalSummary');
     if (!el) return;
     const isDiff = compare === 'different';
-    el.textContent = isDiff ? '赤い線が長いほど、その位置のずれが大きくなります。' : 'ずれが小さく、2つの形はほぼ重なります。';
+    el.textContent = isDiff ? '赤い線が長いほど、その位置のずれが大きいことを示します。' : 'ずれが小さく、2つの形はほぼ重なっています。';
     el.classList.toggle('is-warn', isDiff);
     const panel=by('designDeviationPanel');
     const valid=real&&geometryModule&&points.length;
@@ -415,7 +415,7 @@ function updateSequence(now = performance.now()) {
     if (playing) by('designSequenceCount').textContent = count + ' / ' + raw.length;
     selectedResidue = graphFocus; by('designSequenceSelect').value=String(selectedResidue); stage.dataset.sequenceFocus = String(raw[selectedResidue]?.resseq || selectedResidue + 1);
     by('designSequenceFocus').textContent = real ? '側鎖の例（模式図）' : '側鎖の例';
-    by('designSequenceLabel').textContent = real ? '実験構造の配列・鎖A' : '参照配列を取得できませんでした';
+    by('designSequenceLabel').textContent = real ? '実験構造の配列（鎖A）' : '参照配列を読み込めませんでした';
     [...sequence.children].forEach((letter, i) => {
         const shown = i < count;
         const selected = shown && i === selectedResidue;
@@ -484,7 +484,7 @@ function setStep(n) {
     by('designEvaluate').hidden = n !== 4;
     if(n===4){evalResidue=graphFocus;updateEvalSummary();}
     by('designPrev').disabled = n === 0;
-    by('designNext').textContent = ['原子を見る →', '距離を見る →', '配列を見る →', '形を比較する →', '作品一覧へ ↑'][n];
+    by('designNext').textContent = ['原子を見る →', '距離を測る →', '配列を見る →', '形を比べる →', '作品一覧へ ↑'][n];
     buttons.forEach((b, i) => { b.style.setProperty('--step-progress', '0'); if (i === n) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
     measureNav();
 }
@@ -1109,7 +1109,7 @@ function renderGraphUI(pair) {
     by('designGraphPairTitle').textContent = residueLabel(graphFocus) + ' — ' + residueLabel(graphPair);
     by('designGraphFocusLabel').textContent = residueLabel(graphFocus).toUpperCase();
     by('designGraphPairLabel').textContent = residueLabel(graphPair).toUpperCase();
-    by('designGraphRank').textContent = pair.self ? '同じ残基' : pair.isNeighbor ? '近い順で' + pair.rank + '番目（近傍内）' : '近い順で' + pair.rank + '番目（近傍外）';
+    by('designGraphRank').textContent = pair.self ? '同じ残基' : pair.isNeighbor ? '近い順に' + pair.rank + '番目（近傍内）' : '近い順に' + pair.rank + '番目（近傍外）';
     by('designGraphKValue').textContent = String(graphK); by('designGraphK').value = String(graphK);
     for (const [id, selected] of [['designGraphFocusSelect', graphFocus], ['designGraphPairSelect', graphPair]]) {
         const select = by(id);
@@ -1117,11 +1117,11 @@ function renderGraphUI(pair) {
         select.value = String(selected);
     }
     const track = by('designGraphSequence');
-    if (track.children.length !== raw.length) { track.replaceChildren(...raw.map((r, i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = r.aa; b.dataset.residue = String(i); b.title = residueLabel(i); b.setAttribute('aria-label', residueLabel(i) + ' を注目残基に選択'); b.addEventListener('click', () => selectGraph(i)); return b; })); }
+    if (track.children.length !== raw.length) { track.replaceChildren(...raw.map((r, i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = r.aa; b.dataset.residue = String(i); b.title = residueLabel(i); b.setAttribute('aria-label', '注目する残基を' + residueLabel(i) + 'に変更'); b.addEventListener('click', () => selectGraph(i)); return b; })); }
     [...track.children].forEach((b, i) => { b.tabIndex = i === graphFocus ? 0 : -1; b.classList.toggle('near', graphNeighbors.has(i)); b.classList.toggle('pair', i === graphPair); b.setAttribute('aria-pressed', String(i === graphFocus)); });
-    by('designMatrixReadout').textContent = residueLabel(graphFocus) + ' → ' + residueLabel(graphPair) + ' · ' + pair.distance.toFixed(2) + ' Å · ' + (pair.self ? '同一残基' : pair.isNeighbor ? '近傍内' : '近傍外');
+    by('designMatrixReadout').textContent = residueLabel(graphFocus) + ' → ' + residueLabel(graphPair) + ' · ' + pair.distance.toFixed(2) + ' Å · ' + (pair.self ? '同じ残基' : pair.isNeighbor ? '近傍内' : '近傍外');
     for (const b of stage.querySelectorAll('[data-matrix-mode]')) b.setAttribute('aria-pressed', String(b.dataset.matrixMode === graphMode));
-    by('designMatrixLegend').textContent = graphMode === 'adj' ? '近い残基：1（青緑・金）／ その他：0（暗色）／ 同じ残基：灰色' : 'Cα間距離：明るいほど近い（0〜24 Å以上）';
+    by('designMatrixLegend').textContent = graphMode === 'adj' ? '近傍内は1（青緑・金）、近傍外は0（暗色）、同じ残基は灰色' : 'Cα間距離（0〜24 Å以上）　明るいほど近い';
     drawMatrix(); if (by('designGraphDetail').open) renderAtomDetail();
 }
 function selectGraph(i, j = null) {
@@ -1209,7 +1209,7 @@ function drawMatrix() {
     ctx.strokeStyle = '#fff1cc'; ctx.lineWidth = 1.8; ctx.strokeRect(matrixOrigin + graphPair * cell - .5, matrixOrigin + graphFocus * cell - .5, cell + 1, cell + 1);
     ctx.fillStyle = '#b1c4c9'; ctx.fillText('列 j →', 170, 316); ctx.fillText('i ↓', 12, 12);
     matrixCanvas.dataset.focus = String(raw[graphFocus].resseq); matrixCanvas.dataset.pair = String(raw[graphPair].resseq); matrixCanvas.dataset.mode = graphMode;
-    matrixCanvas.setAttribute('aria-label', '残基間行列 ' + residueLabel(graphFocus) + ' と ' + residueLabel(graphPair) + '。矢印キーでペアを選択');
+    matrixCanvas.setAttribute('aria-label', '残基間の行列。選択中のペアは' + residueLabel(graphFocus) + 'と' + residueLabel(graphPair) + 'です。矢印キーで変更できます。');
 }
 matrixCanvas.addEventListener('click', e => { if (!graphModel) return; const r = matrixCanvas.getBoundingClientRect(), x = (e.clientX - r.left) * 320 / r.width, y = (e.clientY - r.top) * 320 / r.height, j = Math.floor((x - matrixOrigin) * graphModel.size / matrixSpan), i = Math.floor((y - matrixOrigin) * graphModel.size / matrixSpan); if (i >= 0 && j >= 0 && i < graphModel.size && j < graphModel.size) selectGraph(i, j); });
 matrixCanvas.addEventListener('keydown', e => { const delta = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] }[e.key]; if (!delta || !graphModel) return; e.preventDefault(); selectGraph(Math.max(0, Math.min(raw.length - 1, graphFocus + delta[0])), Math.max(0, Math.min(raw.length - 1, graphPair + delta[1]))); centerCell(); });
@@ -1247,16 +1247,16 @@ const atomNames = ['N', 'Cα', 'C', 'O', 'Cβ*'];
 function renderAtomDetail() {
     const host = by('designGraphAtomTable'), values = geometryModule?.pairAtomDistances(raw[graphFocus], raw[graphPair]); host.replaceChildren();
     by('designGraphRbf').replaceChildren(); by('designGraphRbfLabel').textContent = '';
-    if (!values) { host.textContent = '主鎖原子が不足しているため計算できません。'; return; }
+    if (!values) { host.textContent = '主鎖の原子が足りないため、距離を計算できません。'; return; }
     const table = document.createElement('table'), head = table.createTHead().insertRow(); head.append(document.createElement('th'));
     for (const label of atomNames) { const th = document.createElement('th'); th.textContent = label; th.scope = 'col'; head.append(th); }
     const body = table.createTBody();
-    values.forEach((row, i) => { const tr = body.insertRow(), th = document.createElement('th'); th.textContent = atomNames[i]; th.scope = 'row'; tr.append(th); row.forEach((d, j) => { const td = tr.insertCell(), b = document.createElement('button'); b.type = 'button'; b.textContent = d.toFixed(2); b.style.setProperty('--distance-shade', String(Math.max(.06, 1 - d / 24))); b.setAttribute('aria-label', atomNames[i] + ' から ' + atomNames[j] + ' ' + d.toFixed(2) + ' Å'); b.addEventListener('click', () => showRbf(i, j, d)); td.append(b); }); });
+    values.forEach((row, i) => { const tr = body.insertRow(), th = document.createElement('th'); th.textContent = atomNames[i]; th.scope = 'row'; tr.append(th); row.forEach((d, j) => { const td = tr.insertCell(), b = document.createElement('button'); b.type = 'button'; b.textContent = d.toFixed(2); b.style.setProperty('--distance-shade', String(Math.max(.06, 1 - d / 24))); b.setAttribute('aria-label', atomNames[i] + 'から' + atomNames[j] + 'まで' + d.toFixed(2) + ' Å'); b.addEventListener('click', () => showRbf(i, j, d)); td.append(b); }); });
     host.append(table); showRbf(1, 1, values[1][1]);
 }
 function showRbf(i, j, d) {
-    by('designGraphRbfLabel').textContent = residueLabel(graphFocus) + ' ' + atomNames[i] + ' — ' + residueLabel(graphPair) + ' ' + atomNames[j] + ' の距離：' + d.toFixed(2) + ' Å（RBF特徴量）';
-    by('designGraphRbf').replaceChildren(...geometryModule.distanceRbf(d).map(r => { const el = document.createElement('span'); el.style.setProperty('--rbf', String(r.value)); el.title = '中心 ' + r.center.toFixed(2) + ' Å: ' + r.value.toFixed(4); el.setAttribute('aria-label', el.title); return el; }));
+    by('designGraphRbfLabel').textContent = residueLabel(graphFocus) + ' ' + atomNames[i] + ' — ' + residueLabel(graphPair) + ' ' + atomNames[j] + '　距離' + d.toFixed(2) + ' Å（RBF特徴量）';
+    by('designGraphRbf').replaceChildren(...geometryModule.distanceRbf(d).map(r => { const el = document.createElement('span'); el.style.setProperty('--rbf', String(r.value)); el.title = '中心' + r.center.toFixed(2) + ' Å、値' + r.value.toFixed(4); el.setAttribute('aria-label', el.title); return el; }));
 }
 by('designGraphDetailOpen').addEventListener('click', () => { renderAtomDetail(); by('designGraphDetail').showModal(); });
 by('designGraphDetailClose').addEventListener('click', () => by('designGraphDetail').close());
@@ -1298,7 +1298,7 @@ whenApproaching(journey, () => sceneFromHash() >= 0, () => {
         })
         .catch(() => {
             stage.dataset.designSource = 'schematic';
-            by('designDataStatus').textContent = '参照構造なし・模式図を表示';
+            by('designDataStatus').textContent = '参照構造がないため模式図を表示中';
             updateGraphStudy(); schedule();
         });
     import('https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js').then(T => { try { gl = initGL(T); schedule(); } catch { webgl.replaceChildren(); } }).catch(() => { });

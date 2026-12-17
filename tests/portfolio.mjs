@@ -55,7 +55,7 @@ export async function verifyPortfolio(browser) {
       const buttons = await profile.boundingBox();
       assert.ok(buttons.y + buttons.height <= height, 'Primary links above fold at ' + width);
       assert.equal(await profile.locator('a').count(), 1);
-      assert.equal(await profile.locator('a').getAttribute('href'), '#foldlens');
+      assert.equal(await profile.locator('a').getAttribute('href'), '#works');
       if (width <= 760) {
         const menu = page.getByRole('button', { name: 'メニューを開く' });
         await menu.click();
@@ -76,6 +76,8 @@ export async function verifyPortfolio(browser) {
       assert.equal(lines, 2, 'Keep the slogan on two lines at ' + width);
       const author = await statement.locator('h2').boundingBox();
       assert.ok(author.y > 0 && author.y + author.height <= height, 'Signature in view at ' + width);
+      assert.equal(await page.locator('.about-profile dd a').count(), 4);
+      assert.equal(await page.locator('.about-profile p:not(.art-note)').count(), 0);
       await capture('about');
       await page.locator('.exhibit-ending a[href="#main"]').click();
       // Restoring the first item must also restore the captions in the initial HTML.
@@ -155,7 +157,7 @@ export async function verifyPortfolio(browser) {
         await page.locator('#phaseScene').click();
         await scene(n);
         await page.waitForFunction(() => document.querySelector('#design').dataset.designSource === '8ZNL');
-        const source = [/形の変化は模式図/, /原子の位置は実験データ/, /配列は8ZNLを参照/, /説明用の仮想値/][i];
+        const source = [/形が現れる過程は模式図/, /原子の位置は実験データ/, /配列は8ZNLのもの/, /説明用の仮想値/][i];
         assert.match(await page.locator('#designDisclosure').innerText(), source);
         assert.equal(await page.locator('[aria-current="step"]').getAttribute('data-design-jump'), String(n));
         if (n >= 3 && width > 800) {

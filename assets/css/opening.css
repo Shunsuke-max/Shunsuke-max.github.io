@@ -68,7 +68,7 @@
 .opening :focus-visible { outline: 2px solid var(--teal); outline-offset: 4px; }
 .opening button svg { fill: none; stroke: currentColor; stroke-width: 1.5; display: block; }
 .opening [hidden] { display: none!important; }
-.opening .visually { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); white-space: nowrap; overflow: hidden; }
+.visually { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); white-space: nowrap; overflow: hidden; }
 .opening ::selection { color: #00242b; background: #94e5de; }
 .opening .inkline { display: inline-block; text-decoration: none; border-bottom: 1px solid; padding: .32em 0 .21em; line-height: 1.5; }
 .opening .mast { position: sticky; z-index: 8; top: 0; color: var(--ink); background: var(--paper); height: var(--head); }

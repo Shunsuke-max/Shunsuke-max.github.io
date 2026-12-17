@@ -82,7 +82,7 @@ html { scroll-behavior: auto; }
 .about-profile {
   padding: clamp(36px, 4.5vw, 64px) 0 32px;
   display: grid;
-  grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.65fr);
   gap: 36px clamp(36px,6vw,90px);
 }
 .further a {
@@ -180,9 +180,14 @@ html { scroll-behavior: auto; }
   .about-statement { min-height: auto; padding-block: 1em; }
   .about-statement img { display: none; }
 }
-.about-profile p { color: var(--muted); max-width: 34em; line-height: 1.9; }
-#about dl { display: grid; grid-template-columns: max-content 1fr; gap: 14px; font-size: .9rem; margin: 0; }
-#about dd { margin: 0; }
+#about .about-profile h3 { margin: 0; font-size: clamp(1.24rem, 1.85vw, 2rem); font-weight: 450; line-height: 1.6; }
+.about-profile .art-note { color: var(--muted); margin: 24px 0 0; line-height: 1.9; text-wrap: pretty; }
+#about dl { display: grid; grid-template-columns: minmax(6em, 23%) 1fr; font-size: clamp(.87rem, 1.15vw, 1.12rem); margin: 0; line-height: 1.8; border-bottom: 1px solid var(--line); }
+#about dt, #about dd { margin: 0; padding: .88em 0; border-top: 1px solid var(--line); }
+#about dt { color: var(--accent); }
+#about dd a, .about-profile .art-note { word-break: keep-all; overflow-wrap: anywhere; }
+#about dd a { text-underline-offset: .28em; text-decoration-color: var(--line-strong); }
+#about dd a:hover { text-decoration-color: currentColor; }
 .exhibit {
   /* Keep direct links stable even when jumping across several off-screen projects. */
   content-visibility: visible;
@@ -291,7 +296,7 @@ html { scroll-behavior: auto; }
 .ensemble-figure { height: clamp(135px, 27vw, 232px); }
 @media (min-width: 1161px) {
   .about-profile {
-    grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
+    grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
     column-gap: calc(100% / 12);
   }
   .exhibit {
