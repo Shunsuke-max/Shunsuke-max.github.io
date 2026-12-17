@@ -104,6 +104,26 @@ test('the world exhibit uses local illustrations and keeps them distinct from th
   }
 });
 
+test('one observed launch and forecast, two recorded rebound conditions', () => {
+  const replay = JSON.parse(readFileSync('assets/world/runs.json', 'utf8'));
+  const { cutoff, hz, observed, forecast, normal, soft } = replay;
+  assert.equal(observed.length, cutoff + 1);
+  assert.equal(cutoff / hz, .3);
+  assert.equal(forecast.length / hz, .9);
+  for (const path of [normal, soft]) {
+    assert.equal(path.length, forecast.length);
+    assert.ok(path.every(([x, z]) => Number.isFinite(x) && z >= replay.radius));
+  }
+  const contact = normal.findIndex((point, i) => point[1] !== soft[i][1]);
+  assert.ok(contact > 0 && contact < forecast.length);
+  assert.deepEqual(normal.map(p => p[0]), soft.map(p => p[0]));
+  const i = Math.round(.9 * hz) - cutoff - 1;
+  const cm = points => (100 * Math.hypot(...points[i].map((v, j) => v - forecast[i][j]))).toFixed(1);
+  assert.deepEqual([cm(normal), cm(soft)], ['0.2', '45.9']);
+  assert.match(html, /href="assets\/world\/forecast\.mp4"/);
+  assert.equal(readFileSync('assets/world/forecast.mp4').toString('ascii', 4, 8), 'ftyp');
+});
+
 test('all article paths, fragment return links, published images and sitemap entries resolve', () => {
   const routes = ['', 'studies/foldlens/', 'studies/ensemble/', 'en/', 'exhibition/'];
   const origin = 'https://shunsuke-max.github.io/';

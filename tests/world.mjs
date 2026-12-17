@@ -1,7 +1,27 @@
 import assert from 'node:assert/strict';
 
 export async function verifyWorld(page) {
-  const figure = page.locator('#work-world figure');
+  const flight = page.locator('#world-flight');
+  await flight.scrollIntoViewIfNeeded();
+  const flightTime = flight.locator('.world-time');
+  const error = flight.locator('.world-error');
+  await flightTime.waitFor({ state: 'visible' });
+  assert.equal(await flightTime.inputValue(), '54');
+  assert.equal(await error.textContent(), 'ずれ 45.9 cm');
+  await flight.locator('[data-floor=normal]').press('Enter');
+  assert.equal(await flightTime.inputValue(), '54');
+  assert.equal(await error.textContent(), 'ずれ 0.2 cm');
+  await flight.getByRole('button', { name: '最初から再生' }).click();
+  await page.waitForFunction(() => document.querySelector('#world-flight .world-time').valueAsNumber < 40);
+  await flightTime.press('Home');
+  assert.equal(await error.textContent(), '観測中');
+  await flightTime.fill('54');
+  await flight.locator('[data-floor=soft]').click();
+  assert.equal(await error.textContent(), 'ずれ 45.9 cm');
+  assert.equal(await flight.evaluate(el => el.scrollWidth <= el.clientWidth + 1), true);
+
+  await page.locator('[aria-controls="world-separation"]').click();
+  const figure = page.locator('#world-separation');
   await figure.scrollIntoViewIfNeeded();
   const play = figure.locator('.world-play');
   await play.waitFor({ state: 'visible' });
@@ -43,7 +63,7 @@ export async function verifyWorld(page) {
   assert.equal(await percent(), 100);
   await figure.getByRole('button', { name: '最初から再生' }).click();
   await page.waitForFunction(() => {
-    const frame = document.querySelector('.world-time').valueAsNumber;
+    const frame = document.querySelector('#world-separation .world-time').valueAsNumber;
     return frame > 1 && frame < 121;
   });
   await figure.getByRole('button', { name: '一時停止' }).click();
@@ -53,4 +73,8 @@ export async function verifyWorld(page) {
   await view('scene');
   assert.equal(await boundary.isVisible(), false);
   assert.equal(await figure.evaluate(el => el.scrollWidth <= el.clientWidth + 1), true);
+  await page.locator('[aria-controls="world-flight"]').click();
+  assert.equal(await flightTime.inputValue(), '54');
+  assert.equal(await error.textContent(), 'ずれ 45.9 cm');
+  assert.match(await page.locator('#work-world .case-lead').innerText(), /どこに現れるか/);
 }
