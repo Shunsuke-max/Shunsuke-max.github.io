@@ -24,27 +24,18 @@ import { profiles, point } from './paths.mjs';
   addEventListener('scroll',()=>setMenu(false),{passive:true});
 })();
 
-/* Glints travel through a shallow, projected stream above the immobile fine fibres.
-   The film, the typographic baseline and the red thread share two natural-size plates. */
+/* Glints travel along the fibres and the thread in the two natural-size plates. */
 (() => {
   const home = document.getElementById('home');
   const surface = document.getElementById('plume-light');
   const ctx = surface.getContext('2d');
   const button = home.querySelector('.flux-control');
-  const link = home.querySelector('[data-way="fold"]');
+  const link = home.querySelector('.profile-actions a');
   const tall = matchMedia('(max-aspect-ratio: 1/1)');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   const saver = navigator.connection;
   const plate = home.querySelector('picture img');
-  const fail = () => {
-    home.classList.add('no-plate');
-    button.hidden = true;
-  };
-  if (!ctx) {
-    plate.addEventListener('error', fail);
-    if (plate.complete && !plate.naturalWidth) fail();
-    return;
-  }
+  if (!ctx) return;
 
   const sprites = {};
   // A tiny optical point spread function, re-used at different projected depths.
@@ -105,11 +96,10 @@ import { profiles, point } from './paths.mjs';
       glint(far||m.depth>.48?pearl:ice,x,y,m.radius*lens*1.44,energy);
       if(m.radius>4)glint(pearl,x,y,18*lens,energy*.3);
     }
-    // One short highlight travels from the punctuation into the artwork.
+    // Keep the type still. A highlight follows the thread into the artwork.
     const elapsed=t-spark<2.8?t-spark:(t+.52)%7.8;
     const a=elapsed/(t-spark<2.8?1.5:2.7);
     const path=s.thread;
-    glint(coral,path[0][0],path[0][1],30+10*mouse,.19+.06*cos(2*t)+mouse*.32);
     if(a>=0 && a<=1){
       const u=a*a*(3-2*a), intensity=sin(a*Math.PI)**.5;
       const x=point(path,u,0),y=point(path,u,1);
@@ -139,22 +129,23 @@ import { profiles, point } from './paths.mjs';
     if(!active&&id){cancelAnimationFrame(id);id=0}
     surface.dataset.state = active ? 'playing' : on ? 'held' : 'paused';
     button.classList.toggle('playing', on);
-    button.setAttribute('aria-label',on?'Plume 羽の光を一時停止':'Plume 羽の光を再生');
+    button.setAttribute('aria-label',on?'〈羽〉の光の動きを一時停止':'〈羽〉の光の動きを再生');
     button.hidden=!loaded;
   }
-  function reveal(){
-    if (!plate.naturalWidth) { fail(); return; }
-    home.classList.remove('no-plate');
-    loaded=true;fit();sync();
+  function updatePlate(){
+    loaded=plate.naturalWidth>0;
+    if(loaded) fit();
+    else ctx.clearRect(0,0,shape?.w||0,shape?.h||0);
+    sync();
   }
   for(const e of ['pointerenter','focus'])link.addEventListener(e,()=>{interest=1;if(clock-spark>1.8)spark=clock});
   for(const e of ['pointerleave','blur'])link.addEventListener(e,()=>interest=0);
   home.addEventListener('fluxhold',e=>{held=!!e.detail;sync()});
   document.addEventListener('visibilitychange',sync);
   button.addEventListener('click',()=>{on=!on;sync()});
-  plate.addEventListener('load',reveal);
-  plate.addEventListener('error',()=>{loaded=false;fail();sync()});
-  if(plate.complete)reveal();
+  plate.addEventListener('load',updatePlate);
+  plate.addEventListener('error',updatePlate);
+  if(plate.complete)updatePlate();
   const prefer=()=>{if(reduce.matches||saver?.saveData){on=false;sync();ctx.clearRect(0,0,shape?.w||0,shape?.h||0)}};
   reduce.addEventListener('change',prefer);
   saver?.addEventListener?.('change',prefer);

@@ -12,8 +12,8 @@ test('JavaScript parses and literal element references resolve',()=>{for(const p
 test('existing exhibits and design controls remain present',()=>{for(const id of ['designJourney','design','designCanvas','designAutoplay','designNext','designReplay','designTimeStep','designEvalSummary','work-foldlens','work-ensemble','work-part5','work-design'])assert.ok(ids.includes(id),id);assert.ok(!ids.includes('experiments'));assert.ok(!ids.includes('scaleJourney'));assert.match(html,/lang="ja"/);});
 
 test('Morphē is the visible brand, with matching descriptive metadata',()=>{
-  assert.match(html,/<title>Morphē \| Shunsuke Asai の研究・開発ポートフォリオ<\/title>/);
-  assert.match(html,/<meta property="og:title" content="Morphē \| Shunsuke Asai の研究・開発ポートフォリオ">/);
+  assert.match(html,/<title>Morphē \| Shunsuke Asaiのポートフォリオ<\/title>/);
+  assert.match(html,/<meta property="og:title" content="Morphē \| Shunsuke Asaiのポートフォリオ">/);
   assert.match(html,/<a class="wordmark" href="\.\/">Morphē<\/a>/);
   assert.doesNotMatch(html,/Curiosity Lab/i);
   assert.match(html,/<div class="design-top"><a href="#works">/);
@@ -22,11 +22,11 @@ test('Morphē is the visible brand, with matching descriptive metadata',()=>{
 test('scientific copy retains provenance and avoids opaque jargon',()=>{
   const js=readFileSync('assets/js/design.js','utf8');
   assert.match(html, /id="designDisclosure">説明用の模式図/);
-  assert.match(html, /途中の動き[\s\S]*?模式図/);
+  assert.match(html, /途中の動きは[^。]*演出です/);
   assert.match(js, /available \? evidence : '説明用の模式図'/);
-  assert.match(html,/結合や機能の確認には実験が必要/);
+  assert.match(html,/実際に結合するか[^。]*実験で確かめる必要があります/);
   assert.doesNotMatch(html+js,/棄却ゲート|模式偏差ライン|少しずつ誤差を取り除き/);
-  assert.match(readFileSync('assets/js/design/copy.mjs','utf8'),/近い残基同士を線で結びます/);
+  assert.match(readFileSync('assets/js/design/copy.mjs','utf8'),/空間的に近いもの同士を線で結びます/);
   assert.match(html,/<link rel="icon"[^>]*morphe-favicon\.png/);
 });
 test('formula is in the source disclosure, not the main copy',()=>{
@@ -72,15 +72,15 @@ test('case studies preserve the measurement context and do not conflate agreemen
   for (const value of ['0.60', '60.33', '11.0']) {
     assert.ok(html.includes(value) && fold.includes(value), value);
   }
-  assert.match(fold, /それぞれ5つずつ/);
-  assert.match(fold, /実験構造との比較ではありません/);
-  assert.match(fold, /再生例/);
+  assert.match(fold, /どちらもAlphaFold 3による5つの予測/);
+  assert.match(fold, /実験構造との比較は行っていません/);
+  assert.match(fold, /AIとのやり取りは、あらかじめ収録/);
   assert.match(ensemble, /2\.2 Å未満/);
   assert.match(ensemble, /2\.02 Å[\s\S]+1\.62 Å/);
-  assert.match(ensemble, /単独100構造/);
-  assert.match(ensemble, /結合の効果とは解釈できません/);
+  assert.match(ensemble, /単独の構造100件/);
+  assert.match(ensemble, /この差が結合によるものとは言えません/);
   assert.doesNotMatch(html, /接触位置が一致しました/);
-  for (const name of ['EGFR', 'TfR1', 'KRAS G12D pMHC', 'FG-ARI', 'mBO', '推論時の補正', '設定の選択と評価には同じ動画']) assert.ok(html.includes(name));
+  for (const name of ['EGFR', 'TfR1', 'KRAS G12D pMHC', 'FG-ARI', 'mBO', '輪郭の補正は推論時', '設定の選択と評価には同じ動画']) assert.ok(html.includes(name));
 });
 
 test('all article paths, fragment return links, published images and sitemap entries resolve', () => {
@@ -138,10 +138,14 @@ test('Tide retains local posters, muted inline playback and alternate encodings'
   }
 });
 
-test('Plume has a single FoldLens action and an independent route to the works', () => {
+test('Plume gives the whole portfolio one entry point and keeps FoldLens reachable', () => {
   const cover = html.split('id="home"')[1].split('</section>')[0];
   assert.equal(cover.match(/<a /g)?.length, 1);
-  assert.match(cover, /href="#foldlens" data-way="fold">FoldLensを体験する/);
+  assert.match(cover, /Curiosity<br>in motion<span class="period">\./);
+  assert.doesNotMatch(cover, /<p[ >]/);
+  assert.doesNotMatch(html, /薬学を学びながら/);
+  assert.match(cover, /href="#works" data-way="works">作品を見る/);
+  assert.match(html, /href="#foldlens">5つの予測を見比べる/);
   assert.match(html, /<nav id="site-nav"[^>]*>\s*<a href="#works" data-way="works">作品/);
   assert.match(html, /aria-controls="site-nav"[^>]*aria-expanded="false"/);
   assert.match(cover, /<canvas id="plume-light"/);
@@ -191,7 +195,7 @@ test('opening camera, display paths and local plates are complete', async () => 
 
 test('the first FoldLens view invites interaction before introducing measurements', () => {
   const overview = html.split('id="edition"')[1].split('id="show"')[0];
-  for (const action of ['5つの予測を重ねる', 'もっと近づく', 'ひとつずつ見比べる']) {
+  for (const action of ['5つの予測を重ねる', 'もっと近づく', '1つずつ見る']) {
     assert.ok(overview.includes(action));
   }
   assert.doesNotMatch(overview, /RMSD|PAE| Å/);

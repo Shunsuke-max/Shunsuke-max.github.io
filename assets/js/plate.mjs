@@ -10,9 +10,9 @@ const controls = plate.querySelector('.plate-views');
 const caption = plate.querySelector('.plate-caption');
 const motion = matchMedia('(prefers-reduced-motion: no-preference) and (min-width: 801px)');
 const captions = {
-  structure: 'PDB 8ZNL　PD-L1（青）とバインダー（水色）。\n金色はPD-L1の接触残基。',
+  structure: 'PDB 8ZNL　青がPD-L1、水色がバインダーです。\n金色は、バインダーに接するPD-L1の残基です。',
   pleat: '一本の曲線から、ねじれた面へ。',
-  distances: 'PDB 8ZNLの座標を読み込んでいます。'
+  distances: 'PDB 8ZNLの座標を読み込んでいます…'
 };
 
 // Share the exhibit's parser and geometry. Never substitute simulated coordinates.
@@ -22,8 +22,8 @@ async function loadDistances() {
   ]);
   const { distances } = buildGeometry(binder);
   drawDistances(distances);
-  return 'PDB 8ZNL　A鎖の8番と46番は ' + distances[7][45].toFixed(2) +
-    ' Å。\n点が濃いほどCα間の距離が短い。';
+  return 'PDB 8ZNL　鎖Aの8番目と46番目の距離は' + distances[7][45].toFixed(2) +
+    ' Å。\n点が濃いほど、Cα原子同士の距離が短くなります。';
 }
 
 function drawDistances(rows) {
@@ -68,7 +68,7 @@ async function select(next) {
   link.toggleAttribute('data-graph-example', graph);
   link.setAttribute('aria-label', graph
     ? '8番目と46番目の距離を3Dで見る'
-    : 'PD-L1とバインダーの実験構造を使ったMorphēの3D展示へ');
+    : 'PD-L1とバインダーの実験構造を使った3D展示へ');
   for (const button of controls.querySelectorAll('button')) {
     button.setAttribute('aria-pressed', String(button.dataset.view === view));
   }
@@ -86,7 +86,7 @@ async function select(next) {
     distances = null;
     if (view !== next) return;
     select('structure');
-    caption.textContent = '座標を取得できなかったため、PDB 8ZNLの実験構造を表示しています。';
+    caption.textContent = '座標を読み込めなかったため、PDB 8ZNLの実験構造を画像で表示しています。';
   }
 }
 

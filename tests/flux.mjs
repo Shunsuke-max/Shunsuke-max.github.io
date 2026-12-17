@@ -19,6 +19,13 @@ export async function verifyFlux(browser) {
       const control = page.locator('.profile .flux-control');
       const cover = page.locator('.profile picture img');
       assert.ok((await cover.evaluate(img => img.currentSrc)).endsWith(reduced ? 'plume-tall.webp' : 'plume-wide.webp'));
+      const period = page.locator('#profile-name .period');
+      assert.equal(await period.textContent(), '.');
+      assert.ok(await period.evaluate(el => {
+        const mark = getComputedStyle(el), heading = getComputedStyle(el.parentElement);
+        return mark.color === heading.color && mark.fontSize === heading.fontSize &&
+          mark.fontFamily === heading.fontFamily && mark.visibility === 'visible';
+      }), 'The period is set in the same ink and type as the heading');
       if (reduced) {
         await state(page, 'paused');
         assert.match(await control.getAttribute('aria-label'), /再生/);
@@ -59,6 +66,12 @@ export async function verifyFlux(browser) {
       await page.evaluate(() => scrollTo(0, 0));
       await page.waitForFunction(() => document.getElementById('film-tide').paused);
       await state(page, reduced ? 'paused' : 'playing');
+      const shortcut = page.locator('.profile-actions a');
+      await shortcut.click();
+      assert.equal(new URL(page.url()).hash, '#works');
+      assert.ok(await page.evaluate(() => document.activeElement.id === 'works-title' &&
+        Math.abs(document.getElementById('works').getBoundingClientRect().top) < 2),
+      'The cover opens the index directly, including with full motion');
       assert.deepEqual(errors, []);
       console.log('Plume light, Tide playback and navigation passed, reduced motion', reduced);
     } finally {

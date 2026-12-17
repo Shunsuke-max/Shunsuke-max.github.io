@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>形が似ていても、どこまで確か？ | Shunsuke Asai · Morphē</title>
-<meta name="description" content="タンパク質の組み合わせを2種類選び、AlphaFold 3が予測した形をそれぞれ5つずつ、FoldLensで重ねました。">
+<title>予測がそろえば、正しいと言えるか。 | Shunsuke Asai · Morphē</title>
+<meta name="description" content="AlphaFold 3の予測をFoldLensで重ね、2本の鎖からなる複合体と3本の鎖からなる複合体で、5つの予測がどれだけ一致するかを調べました。">
 <link rel="canonical" href="https://shunsuke-max.github.io/studies/foldlens/">
-<meta property="og:title" content="形が似ていても、どこまで確か？ | Morphē">
-<meta property="og:description" content="タンパク質の組み合わせを2種類選び、AlphaFold 3が予測した形をそれぞれ5つずつ、FoldLensで重ねました。">
+<meta property="og:title" content="予測がそろえば、正しいと言えるか。 | Morphē">
+<meta property="og:description" content="AlphaFold 3の予測をFoldLensで重ね、2本の鎖からなる複合体と3本の鎖からなる複合体で、5つの予測がどれだけ一致するかを調べました。">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://shunsuke-max.github.io/studies/foldlens/">
 <meta property="og:image" content="https://shunsuke-max.github.io/assets/8znl.webp">
@@ -16,14 +16,14 @@
 <link rel="stylesheet" href="../../assets/css/study.css">
 </head>
 <body>
-<header class="reading-head"><a class="wordmark" href="../../">Morphē</a><a href="../../#works" lang="ja">← 一覧へ</a></header>
+<header class="reading-head"><a class="wordmark" href="../../">Morphē</a><a href="../../#works" lang="ja">← 作品一覧へ</a></header>
 <main>
   <p class="label" lang="en">01 / FoldLens</p>
-  <h1><span>形が似ていても、</span><span>どこまで確か？</span></h1>
-  <p class="intro">タンパク質の組み合わせを2種類選び、AlphaFold 3が予測した形をそれぞれ5つずつ、FoldLensで重ねました。</p>
+  <h1><span>予測がそろえば、</span><span>正しいと言えるか。</span></h1>
+  <p class="intro">2本の鎖からなる複合体と、3本の鎖からなる複合体を取り上げました。どちらもAlphaFold 3による5つの予測をFoldLensで重ね、構造のばらつきを調べました。</p>
 <table class="rmsd">
-    <caption>表1　複合体ごとの予測のばらつき<span class="scale-note">点は中央値、線は最小値から最大値の範囲です。横軸の尺度は列ごとに異なります。</span></caption>
-    <thead><tr><th scope="col">指標</th><th scope="col">植物・2鎖<small>0–1 Å</small></th><th scope="col">ヒト・3鎖<small>0–70 Å</small></th></tr></thead>
+    <caption>表1　複合体ごとの予測のばらつき<span class="scale-note">点は中央値、線は最小値から最大値までの範囲です。横軸の目盛りは列ごとに異なります。</span></caption>
+    <thead><tr><th scope="col">指標</th><th scope="col">植物由来・鎖2本<small>0–1 Å</small></th><th scope="col">ヒト由来・鎖3本<small>0–70 Å</small></th></tr></thead>
     <tbody>
       <tr><th scope="row">全体RMSD</th><td>0.60 Å<span class="interval" aria-hidden="true" style="--lo:41%;--hi:90%;--median:60%"></span></td><td>60.33 Å<span class="interval" aria-hidden="true" style="--lo:84.06%;--hi:89.24%;--median:86.19%"></span></td></tr>
       <tr><th scope="row">範囲（Å）</th><td>0.41–0.90</td><td>58.84–62.47</td></tr>
@@ -31,30 +31,30 @@
       <tr><th scope="row">範囲（Å）</th><td>0.33–0.69</td><td>23.50–26.85</td></tr>
     </tbody>
   </table>
-  <p class="note">RMSDは形を重ねたときのずれの大きさです。最初の予測に残り4つを重ね、中央値と範囲を示しました。実験構造との比較ではありません。</p>
+  <p class="note">RMSDは、構造を重ねたときのずれを表します。最初の予測に残り4つを重ね、中央値と範囲を求めました。ここでは予測同士を比較し、実験構造との比較は行っていません。</p>
   <section>
-    <h2>鎖が2本のとき、3本のとき</h2>
+    <h2>2本の鎖と3本の鎖で、何が違ったか</h2>
     <h3>01　PICALM1a・VAMP721</h3>
-    <p>2本の鎖は、どの予測でも似た場所で接していました。接触する原子の組み合わせは85〜91%が共通です。</p>
-    <p>接触面でAIが見積もった位置の誤差（PAE）は、中央値で11.0 Å。形がよく重なっても、接触する位置には不確かさが残ります。 <a href="https://shunsuke-max.github.io/foldlens-portfolio/?case=vamp721">2鎖の例を開く ↗</a></p>
+    <p>5つの予測で、2本の鎖はほぼ同じ場所で接していました。接触する原子の組み合わせの一致率は85〜91%でした。</p>
+    <p>接触面の位置についてAIが見積もった誤差（界面PAE）の中央値は11.0 Åでした。予測同士がよく重なっても、接触位置には不確かさが残ります。 <a href="https://shunsuke-max.github.io/foldlens-portfolio/?case=vamp721">2本の鎖の例を開く ↗</a></p>
     <h3>02　PICALM・HRB・VAMP7</h3>
-    <p>3本の鎖の並び方は、5つの予測でそれぞれ違いました。接触する原子の組み合わせの一致率は中央値で40%、最も低い例では13%でした。 <a href="https://shunsuke-max.github.io/foldlens-portfolio/?case=human">3鎖の例を開く ↗</a></p>
+    <p>3本の鎖の配置は、5つの予測でそれぞれ異なりました。接触する原子の組み合わせの一致率は、中央値が40%、最小値が13%でした。 <a href="https://shunsuke-max.github.io/foldlens-portfolio/?case=human">3本の鎖の例を開く ↗</a></p>
   </section>
   <section>
     <h2>FoldLensの仕組み</h2>
-    <p>ブラウザで形を比較し、AIが計算結果を参照しながら質問に答える仕組みを作りました。</p>
+    <p>構造をブラウザで比較し、その計算結果をもとにAIが質問に答える仕組みをつくりました。</p>
     <ol class="flow">
-      <li><b>形を重ねる</b>入力した座標の重複を調べて、全体のずれと接触の一致率を計算します。</li>
-      <li><b>結果をまとめる</b>端末内に座標や配列を残し、要約した数値を送ります。</li>
-      <li><b>根拠を探す</b>AIが6つの読み取り専用ツールから、質問に関係する数値や場所を調べます。</li>
-      <li><b>答えを表示する</b>サーバーで回答の数値と参照先を照合します。</li>
+      <li><b>形を重ねる</b>入力した座標に重複がないかを調べ、構造全体のずれと接触ペアの一致率を計算します。</li>
+      <li><b>結果をまとめる</b>座標と配列は端末に残し、計算結果を要約した数値を送ります。</li>
+      <li><b>根拠を探す</b>AIが6つの読み取り専用ツールを使い、質問に関係する数値や構造上の位置を調べます。</li>
+      <li><b>数値を照合して回答を表示する</b>サーバー側で、回答に含まれる数値を参照先のデータと照らし合わせます。</li>
     </ol>
   </section>
   <section>
     <h2>公開デモとコード</h2>
-    <p>デモでは構造を自由に動かせます。AIの回答は事前に用意した再生例です。</p>
-    <p>FoldLens Coreでは、座標の重複を検出する処理や、回答の根拠を照合する処理をテストできます。</p>
-    <p><a href="https://github.com/Shunsuke-max/foldlens-portfolio">表1の出典と解析例 ↗</a>　<a href="https://github.com/Shunsuke-max/foldlens-core/blob/main/src/lib/ensembleAnalysis.ts">比較計算 ↗</a>　<a href="https://github.com/Shunsuke-max/foldlens-core/blob/main/server/analysisTools.ts">6つのツール ↗</a>　<a href="https://github.com/Shunsuke-max/foldlens-core">テスト手順 ↗</a></p>
+    <p>公開デモでは構造を自由に動かせます。AIとのやり取りは、あらかじめ収録したものです。</p>
+    <p>FoldLens Coreでは、座標の重複を検出する処理や回答の根拠を照合する処理をテストできます。</p>
+    <p><a href="https://github.com/Shunsuke-max/foldlens-portfolio">表1の出典と解析例 ↗</a>　<a href="https://github.com/Shunsuke-max/foldlens-core/blob/main/src/lib/ensembleAnalysis.ts">比較計算のコード ↗</a>　<a href="https://github.com/Shunsuke-max/foldlens-core/blob/main/server/analysisTools.ts">6つのツールの実装 ↗</a>　<a href="https://github.com/Shunsuke-max/foldlens-core">テスト手順 ↗</a></p>
   </section>
 </main>
 <footer class="footer"><a href="../../#work-foldlens" lang="ja">← ポートフォリオに戻る</a><a href="https://github.com/Shunsuke-max">Shunsuke Asai ↗</a></footer>

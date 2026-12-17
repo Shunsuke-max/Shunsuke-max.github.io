@@ -4,14 +4,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Shunsuke Asaiの研究・開発ポートフォリオ。タンパク質の形を重ねて比べるFoldLensや、鎖を折りたためる3D展示を体験できます。">
-<title>Morphē | Shunsuke Asai の研究・開発ポートフォリオ</title>
+<meta name="description" content="Shunsuke Asaiのポートフォリオ。タンパク質の構造を比べるFoldLens、3D展示、動画の物体分離、英語学習アプリ、データサイエンス講座の運営を紹介します。">
+<title>Morphē | Shunsuke Asaiのポートフォリオ</title>
 <link rel="icon" href="assets/morphe-favicon.png" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="assets/morphe-favicon.png">
 <meta name="theme-color" content="#f0fbf7">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Morphē | Shunsuke Asai の研究・開発ポートフォリオ">
-<meta property="og:description" content="Shunsuke Asaiの研究・開発ポートフォリオ。タンパク質の形を重ねて比べるFoldLensや、鎖を折りたためる3D展示を体験できます。">
+<meta property="og:title" content="Morphē | Shunsuke Asaiのポートフォリオ">
+<meta property="og:description" content="Shunsuke Asaiのポートフォリオ。タンパク質の構造を比べるFoldLens、3D展示、動画の物体分離、英語学習アプリ、データサイエンス講座の運営を紹介します。">
 <meta property="og:url" content="https://shunsuke-max.github.io/">
 <meta property="og:image" content="https://shunsuke-max.github.io/assets/8znl.webp">
 <meta property="og:image:alt" content="PD-L1とバインダーの実験構造（PDB 8ZNL）">
@@ -24,18 +24,18 @@
 <link rel="stylesheet" href="assets/css/design/graph.css">
 <link rel="stylesheet" href="assets/css/design/refinements.css">
 <link rel="stylesheet" href="assets/css/exhibition.css">
-<link rel="stylesheet" href="assets/css/portfolio.css?v=4">
+<link rel="stylesheet" href="assets/css/portfolio.css?v=5">
 <link rel="stylesheet" href="assets/css/flux.css?v=3">
-<link rel="stylesheet" href="assets/css/opening.css">
+<link rel="stylesheet" href="assets/css/opening.css?v=2">
 <link rel="stylesheet" href="assets/css/foldlens.css">
 <link rel="stylesheet" href="assets/css/selected.css">
-<link rel="stylesheet" href="assets/css/explore.css">
-<link rel="stylesheet" href="assets/plume/cover.css">
-<script type="module" src="assets/plume/cover.js"></script>
+<link rel="stylesheet" href="assets/css/explore.css?v=2">
+<link rel="stylesheet" href="assets/plume/cover.css?v=2">
+<script type="module" src="assets/plume/cover.js?v=2"></script>
 </head>
 
 <body>
-<a class="skip" href="#works">代表作品へ移動</a>
+<a class="skip" href="#works">代表作品へ</a>
 <div class="page">
 <main id="main">
 <div class="opening">
@@ -54,7 +54,7 @@
     <a href="en/" lang="en" hreflang="en" aria-label="English summary">EN</a>
   </nav>
   <button type="button" class="plume-menu" aria-controls="site-nav" aria-label="メニューを開く" aria-expanded="false" hidden></button>
-  <nav class="fold-nav" aria-label="FoldLensの各章">
+  <nav class="fold-nav" aria-label="FoldLensの目次">
    <button data-go="0" aria-current="location" aria-controls="edition">概要</button>
    <button data-go="1" aria-controls="story">観察</button>
    <button data-go="4" aria-controls="show">比較</button>
@@ -72,23 +72,21 @@
  <div class="flux-art" aria-hidden="true">
   <picture>
    <source media="(max-aspect-ratio: 1/1)" srcset="assets/plume/plume-tall.webp" width="971" height="1619">
-   <img src="assets/plume/plume-wide.webp" width="1487" height="1058" fetchpriority="high" alt="珊瑚色の線が青緑色の羽につながる抽象造形〈Plume〉">
+   <img src="assets/plume/plume-wide.webp" width="1487" height="1058" fetchpriority="high" alt="珊瑚色の線が青緑の羽へと続く抽象作品〈羽〉">
   </picture>
   <canvas id="plume-light" aria-hidden="true"></canvas>
  </div>
  <div class="profile-copy">
-  <h1 id="profile-name" tabindex="-1" lang="en">Proteins<br>in motion<span class="period">.</span></h1>
-  <p>薬学を学びながら、<br class="phone">タンパク質の形を<br class="wide">触って楽しめる<br class="phone">展示やツールを作っています。</p>
+  <h1 id="profile-name" tabindex="-1" lang="en">Curiosity<br>in motion<span class="period">.</span></h1>
   <div class="profile-actions">
-   <a href="#foldlens" data-way="fold">FoldLensを体験する<span class="plume-arrow" aria-hidden="true"></span></a>
+   <a href="#works" data-way="works">作品を見る<span class="plume-arrow" aria-hidden="true"></span></a>
   </div>
  </div>
- <button class="flux-control" type="button" hidden aria-controls="plume-light" aria-label="Plume 羽の光を再生">
+ <button class="flux-control" type="button" hidden aria-controls="plume-light" aria-label="〈羽〉の光の動きを再生">
   <svg aria-hidden="true" viewBox="0 0 24 24">
    <path class="flux-play" d="M7 4.5 19 12 7 19.5Z"/>
    <path class="flux-pause" d="M7 4.5h3.35v15H7zm6.65 0H17v15h-3.35z"/>
   </svg>
-  <span lang="en">Plume</span><span class="flux-divider" aria-hidden="true"></span>羽
  </button>
 </section>
 <canvas id="transfer" aria-hidden="true"></canvas>
@@ -99,7 +97,7 @@
  <div class="spread">
   <div class="a-title">
    <h2 class="fold-title" lang="en" id="a-title" tabindex="-1">FoldLens</h2>
-   <h3>AIが予測したタンパク質の形を、<br>重ねて比べるツールです。</h3>
+   <h3>AIが予測した<br>タンパク質の立体構造。</h3>
   </div>
   <div class="a-dek">
    <button class="inkline explore-next" type="button" data-go="1">5つの予測を重ねる <span aria-hidden="true">→</span></button>
@@ -107,7 +105,7 @@
   </div>
   <figure class="engraving" id="fold-plate" data-zoom="out">
    <div class="print">
-    <img class="whole" width="2400" height="2400" src="assets/opening/frames/v00.webp" fetchpriority="low" decoding="async" alt="1件目の構造予測。青緑のPICALM1aに、珊瑚色のVAMP721が斜めに沿う。">
+    <img class="whole" width="2400" height="2400" src="assets/opening/frames/v00.webp" fetchpriority="low" decoding="async" alt="1つ目の予測。青緑のPICALM1aに沿って、珊瑚色のVAMP721が斜めに伸びています。">
     <svg class="leader" viewBox="0 0 1000 750" fill="none" aria-hidden="true">
      <path d="M464.2 359.6 653 534H738" stroke="#fff" stroke-width="3.4"/>
      <path d="M464.2 359.6 653 534H738" stroke="currentColor" stroke-width="1.35"/>
@@ -124,18 +122,18 @@
 </section>
 <section id="story" inert aria-labelledby="b-title">
  <div class="story-screen">
-  <div id="sequence" role="img" aria-label="5件の予測を重ね、カメラを2本の鎖が接する部分へ近づけます。中央のリボンは最初の予測、淡い輪郭はほかの4件です。"></div>
+  <div id="sequence" role="img" aria-label="同じ2本の鎖について、5つの予測を重ねています。2本が接する部分に近づくと、最初の予測を示すリボンの周りに、残り4つの予測が細い線で見えます。"></div>
   <div class="b-body">
     <h2 class="fold-title" id="b-title">FoldLens</h2>
     <div class="copy-stack" aria-live="polite" aria-atomic="true">
-     <div class="stop active"><h3>同じ2本の鎖で、5つの予測。<br>違いが見えますか？</h3><button type="button" class="inkline explore-next" data-go="2">もっと近づく <span aria-hidden="true">→</span></button></div>
-     <div class="stop" aria-hidden="true" inert><h3>赤いリボンのふちに、<br>細い線が見えます。</h3><button type="button" class="inkline explore-next" data-go="3">さらに拡大する <span aria-hidden="true">→</span></button></div>
-     <div class="stop" aria-hidden="true" inert><h3>細い線は、ほかの4つの予測。<br>少しずつ、ずれています。</h3><button type="button" class="inkline explore-next" data-go="4">ひとつずつ見比べる <span aria-hidden="true">→</span></button></div>
+     <div class="stop active"><h3>5つの予測が、<br>ひとつに見えますか？</h3><button type="button" class="inkline explore-next" data-go="2">もっと近づく <span aria-hidden="true">→</span></button></div>
+     <div class="stop" aria-hidden="true" inert><h3>赤いリボンの縁に注目。</h3><button type="button" class="inkline explore-next" data-go="3">さらに拡大する <span aria-hidden="true">→</span></button></div>
+     <div class="stop" aria-hidden="true" inert><h3>細い線は、<br>残り4つの予測です。</h3><button type="button" class="inkline explore-next" data-go="4">1つずつ見る <span aria-hidden="true">→</span></button></div>
     </div>
   </div>
   <div class="chapters">
-    <p class="cue">スクロールで観察</p>
-    <div role="group" aria-label="観察する場面">
+    <p class="cue">スクロールして進む</p>
+    <div role="group" aria-label="観察する場面を選ぶ">
      <button data-go="1" aria-pressed="true">重ねる</button>
      <button data-go="2" aria-pressed="false">近づく</button>
      <button data-go="3" aria-pressed="false">拡大する</button>
@@ -147,17 +145,17 @@
 <section id="show" inert aria-labelledby="c-title">
  <div class="hall">
   <h2 class="fold-title" id="c-title">FoldLens</h2>
-  <a class="chain-next inkline" href="#chain">鎖をたたむ展示へ <span aria-hidden="true">→</span></a>
-  <div class="canvas-wrap" id="dots" tabindex="0" role="img" aria-label="予測構造の点描。ドラッグまたは矢印キーで回転。Homeキーで向きを戻せます。"></div>
+  <a class="chain-next inkline" href="#chain">「ひとつの鎖」へ <span aria-hidden="true">→</span></a>
+  <div class="canvas-wrap" id="dots" tabindex="0" role="img" aria-label="予測構造の点描。ドラッグまたは矢印キーで回転し、Homeキーで元の向きに戻せます。"></div>
   <p class="model-status" role="status" hidden></p>
   <div class="caption">
-   <p>番号を選んで、同じ角度で比較</p>
+   <p>番号を選ぶと、同じ角度で比べられます。</p>
    <h3 id="model" aria-live="polite" aria-atomic="true">Model 01</h3>
    <p class="hint">ドラッグで回転</p><p id="reading" class="visually">全体RMSDの基準</p>
   </div>
   <button id="reset"><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M4 10a9.5 9.5 0 1 1 .2 7.2M4 4v6.4h6.4"/></svg>向きを戻す</button>
  </div>
- <div class="specimens" role="group" aria-label="同じ角度で表示する予測を選択">
+ <div class="specimens" role="group" aria-label="同じ角度で見比べる予測を選ぶ">
   <button type="button" aria-pressed="true" aria-label="Model 01"><span>01</span><canvas width="480" height="295" aria-hidden="true"></canvas></button><button type="button" aria-pressed="false" aria-label="Model 02"><span>02</span><canvas width="480" height="295" aria-hidden="true"></canvas></button><button type="button" aria-pressed="false" aria-label="Model 03"><span>03</span><canvas width="480" height="295" aria-hidden="true"></canvas></button><button type="button" aria-pressed="false" aria-label="Model 04"><span>04</span><canvas width="480" height="295" aria-hidden="true"></canvas></button><button type="button" aria-pressed="false" aria-label="Model 05"><span>05</span><canvas width="480" height="295" aria-hidden="true"></canvas></button>
  </div>
 </section>
@@ -170,29 +168,29 @@
  </div>
  <div class="notes-body">
   <div class="essay">
-   <h2 id="fold-notes-title" tabindex="-1">形が似ていても、<br>どこまで確か？</h2>
-   <p>5つの予測で、2本の鎖が触れ合う場所はよく似ています。接触する原子の組み合わせは、<span class="value">85〜91%</span>が共通でした。</p>
-   <p>形を重ねたときの全体のずれは、中央値で<strong>0.60 Å</strong>。一方、AIが見積もった接触面の位置の誤差は、中央値で<strong>11.0 Å</strong>でした。</p>
+   <h2 id="fold-notes-title" tabindex="-1">予測がそろえば、<br>正しいと言えるか。</h2>
+   <p>5つの予測すべてで、2本の鎖はほぼ同じ場所で接していました。接触する原子の組み合わせの一致率は<span class="value">85〜91%</span>でした。</p>
+   <p>予測同士のずれ（全体RMSD）の中央値は<strong>0.60 Å</strong>。一方、接触面の位置についてAIが見積もった誤差（界面PAE）の中央値は<strong>11.0 Å</strong>でした。</p>
   </div>
   <div class="chart">
    <h3>予測ごとのずれ</h3>
    <p>Model 01を基準にした全体RMSD</p>
    <div class="scale"><span>0 Å</span><span>0.5</span><span>1 Å</span></div>
-   <div class="rows"><button type="button" aria-label="Model 02、0.90 オングストローム。比較で開く"><span>Model 02</span><i style="--value:90.40%" aria-hidden="true"></i><span>0.90 Å</span></button><button type="button" aria-label="Model 03、0.41 オングストローム。比較で開く"><span>Model 03</span><i style="--value:40.61%" aria-hidden="true"></i><span>0.41 Å</span></button><button type="button" aria-label="Model 04、0.48 オングストローム。比較で開く"><span>Model 04</span><i style="--value:47.60%" aria-hidden="true"></i><span>0.48 Å</span></button><button type="button" aria-label="Model 05、0.73 オングストローム。比較で開く"><span>Model 05</span><i style="--value:73.20%" aria-hidden="true"></i><span>0.73 Å</span></button></div>
-   <p class="footnote">行を選ぶと、同じ角度から見比べられます。</p>
+   <div class="rows"><button type="button" aria-label="Model 02、0.90 オングストローム。比較画面で開く"><span>Model 02</span><i style="--value:90.40%" aria-hidden="true"></i><span>0.90 Å</span></button><button type="button" aria-label="Model 03、0.41 オングストローム。比較画面で開く"><span>Model 03</span><i style="--value:40.61%" aria-hidden="true"></i><span>0.41 Å</span></button><button type="button" aria-label="Model 04、0.48 オングストローム。比較画面で開く"><span>Model 04</span><i style="--value:47.60%" aria-hidden="true"></i><span>0.48 Å</span></button><button type="button" aria-label="Model 05、0.73 オングストローム。比較画面で開く"><span>Model 05</span><i style="--value:73.20%" aria-hidden="true"></i><span>0.73 Å</span></button></div>
+   <p class="footnote">行を選ぶと、その予測を比較画面で開けます。</p>
   </div>
  </div>
  <div class="method">
   <h2>FoldLensの仕組み</h2>
-  <div><p>構造をブラウザで重ね、AIが回答に使った数値と出典をサーバーで照合します。公開デモでは、構造を動かしながら収録済みの回答例を読めます。</p>
-  <div class="links"><a class="inkline" href="studies/foldlens/" target="_blank" rel="noopener">2鎖と3鎖の比較を読む</a><a class="inkline" href="https://github.com/Shunsuke-max/foldlens-core" target="_blank" rel="noopener">コードとテスト</a><a class="inkline" href="https://shunsuke-max.github.io/foldlens-portfolio/?case=vamp721" target="_blank" rel="noopener">公開デモ</a></div></div>
+  <div><p>ブラウザ上で構造を重ね、サーバー側でAIの回答に含まれる数値を出典と照合します。公開デモでは、構造を動かしながら、あらかじめ収録した回答例を読めます。</p>
+  <div class="links"><a class="inkline" href="studies/foldlens/" target="_blank" rel="noopener">2本の鎖と3本の鎖の比較を読む</a><a class="inkline" href="https://github.com/Shunsuke-max/foldlens-core" target="_blank" rel="noopener">コードとテスト</a><a class="inkline" href="https://shunsuke-max.github.io/foldlens-portfolio/?case=vamp721" target="_blank" rel="noopener">公開デモを開く</a></div></div>
  </div>
 </section>
 <footer class="fold-references" hidden>
  <div class="fine">
-  <p id="render-note">太いリボンは最初の予測、細い線は残り4つの予測です。</p>
-  <p><a href="https://github.com/Shunsuke-max/foldlens-portfolio/tree/gh-pages/samples" target="_blank" rel="noopener">FoldLensの公開例</a>をもとに、主鎖を重ねて滑らかなリボンと点で表示しています。色は鎖の違いを表します。図と数値には <a href="https://alphafoldserver.com/output-terms" target="_blank" rel="noopener" lang="en">AlphaFold Server Output Terms of Use</a> が適用されます。</p>
-  <details><summary>出典と利用条件</summary><p>全体RMSDの図は、公開例の5件に含まれるCα座標を用いて再集計しました。界面PAEと接触ペアの一致率は公開記事によります。線の幅や点の密度、奥行きの表現は描画上の演出です。予測の信頼度を表すものではありません。</p><p lang="en">This information is subject to AlphaFold Server Output Terms of Use found at <a href="https://alphafoldserver.com/output-terms" target="_blank" rel="noopener">alphafoldserver.com/output-terms</a>. Display modifications include alignment, smoothing, projection, coloring, and custom sampling of the published predictions.</p><p><a href="assets/opening/terms.md">配布元の利用条件（英語）</a></p></details>
+  <p id="render-note">太いリボンが最初の予測、細い線が残り4つの予測です。</p>
+  <p><a href="https://github.com/Shunsuke-max/foldlens-portfolio/tree/gh-pages/samples" target="_blank" rel="noopener">FoldLensの公開例</a>をもとに、主鎖を重ねてリボンと点で描きました。色は鎖の違いを表します。図と数値には <a href="https://alphafoldserver.com/output-terms" target="_blank" rel="noopener" lang="en">AlphaFold Server Output Terms of Use</a> が適用されます。</p>
+  <details><summary>出典と利用条件</summary><p>全体RMSDは、公開例にある5つの予測のCα座標から再計算しました。界面PAEと接触ペアの一致率は公開記事の値です。線の太さや点の密度、奥行きは見やすさのために調整しており、予測の信頼度とは関係ありません。</p><p lang="en">This information is subject to AlphaFold Server Output Terms of Use found at <a href="https://alphafoldserver.com/output-terms" target="_blank" rel="noopener">alphafoldserver.com/output-terms</a>. Display modifications include alignment, smoothing, projection, coloring, and custom sampling of the published predictions.</p><p><a href="assets/opening/terms.md">配布元の利用条件（英語）</a></p></details>
  </div>
  <button data-go="0" class="fold-home inkline">FoldLensの先頭へ</button>
 </footer>
@@ -205,12 +203,12 @@
      <img width="1640" height="1640" alt="奥へ連なる四角い曲線" class="plate-2" loading="lazy" src="assets/opening/portal.webp" decoding="async" fetchpriority="low">
      <img width="1640" height="1640" alt="波打つ帯が交差する造形" class="plate-3" loading="lazy" src="assets/opening/tide.webp" decoding="async" fetchpriority="low">
    </div>
-   <nav class="work-list" aria-label="代表作品の詳細">
+   <nav class="work-list" aria-label="代表作品の一覧">
     <ol class="selected-works">
     <li>
      <button type="button" aria-pressed="false" aria-controls="covers">
       <span class="no">01</span>
-      <span class="work-label"><b lang="en">FoldLens</b><span>AIが予測した形を重ねて比べる</span></span>
+      <span class="work-label"><b lang="en">FoldLens</b><span>タンパク質の構造予測を重ねて比べる</span></span>
       <span class="visually">の図を表示</span>
      </button>
      <a aria-label="FoldLensの詳細を読む" title="FoldLensの詳細を開く" href="#work-foldlens"><svg class="i" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 22V2M4 10L12 2l8 8" transform="rotate(45 12 12)"/></svg></a>
@@ -218,7 +216,7 @@
     <li class="chosen">
      <button type="button" aria-pressed="true" aria-controls="covers">
       <span class="no">02</span>
-      <span class="work-label"><b>タンパク質設計</b><span>ねらった形になるか、AIで確かめる</span></span>
+      <span class="work-label"><b>タンパク質設計</b><span>設計した向きと再予測した向きを比べる</span></span>
       <span class="visually">の図を表示</span>
      </button>
      <a aria-label="タンパク質設計の詳細を読む" title="タンパク質設計の詳細を開く" href="#work-design"><svg class="i" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 22V2M4 10L12 2l8 8" transform="rotate(45 12 12)"/></svg></a>
@@ -226,7 +224,7 @@
     <li>
      <button type="button" aria-pressed="false" aria-controls="covers">
       <span class="no">03</span>
-      <span class="work-label"><b>世界モデルと物体分離</b><span>動画の中で重なり合う物体を見分ける</span></span>
+      <span class="work-label"><b>世界モデルと物体分離</b><span>動画の中で重なった物体を見分ける</span></span>
       <span class="visually">の図を表示</span>
      </button>
      <a aria-label="世界モデルと物体分離の詳細を読む" title="世界モデルと物体分離の詳細を開く" href="#work-world"><svg class="i" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 22V2M4 10L12 2l8 8" transform="rotate(45 12 12)"/></svg></a>
@@ -234,7 +232,7 @@
     <li>
      <button type="button" aria-pressed="false" aria-controls="covers">
       <span class="no">04</span>
-      <span class="work-label"><b lang="en">BioEmu-2</b><span>近づきすぎた原子を探す</span></span>
+      <span class="work-label"><b lang="en">BioEmu-2</b><span>原子が近づきすぎた箇所を探す</span></span>
       <span class="visually">の図を表示</span>
      </button>
      <a aria-label="BioEmu-2の詳細を読む" title="BioEmu-2の詳細を開く" href="#work-ensemble"><svg class="i" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 22V2M4 10L12 2l8 8" transform="rotate(45 12 12)"/></svg></a>
@@ -243,9 +241,9 @@
    </nav>
  </div>
  <div class="work-foot">
-  <a href="#more-projects">ほかの作品と活動 <svg class="i" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 22V2M4 10L12 2l8 8" transform="rotate(45 12 12)"/></svg></a>
+  <a href="#more-projects">そのほかの作品と活動 <svg class="i" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 22V2M4 10L12 2l8 8" transform="rotate(45 12 12)"/></svg></a>
   <a href="#chain">ひとつの鎖 <span aria-hidden="true">→</span></a>
-  <a href="#main" data-way="home">先頭へ <svg class="i" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 22V2M4 10L12 2l8 8" transform="rotate(0 12 12)"/></svg></a>
+  <a href="#main" data-way="home">トップへ <svg class="i" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 22V2M4 10L12 2l8 8" transform="rotate(0 12 12)"/></svg></a>
  </div>
 </section>
 
@@ -253,29 +251,29 @@
  <form method="dialog"><button aria-label="閉じる" autofocus><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M6 6L26 26M26 6L6 26"/></svg></button></form>
  <p lang="en" class="folio">Morphē <span>FoldLens</span></p>
  <h2 id="memo-title">図の見方</h2>
- <p>青緑と赤は、2種類のタンパク質を表しています。</p>
+ <p>青緑と赤で、2種類のタンパク質を区別しています。</p>
  <div class="guide">
   <button data-go="0"><span>概要</span></button>
-  <p>青緑はPICALM1a、赤はVAMP721です。「重ねる」で5つの予測を重ねます。</p>
+  <p>青緑がPICALM1a、赤がVAMP721です。「重ねる」を選ぶと、5つの予測が重なります。</p>
   <button data-go="1"><span>観察</span></button>
-  <p>太い帯は最初の予測、細い線はほかの4つです。下の見出しで場面を選べます。</p>
+  <p>太いリボンが最初の予測、細い線が残り4つの予測です。画面下のボタンで場面を選べます。</p>
   <button data-go="4"><span>比較</span></button>
-  <p>番号で予測を切り替え、ドラッグか矢印キーで回せます。Homeキーで元の向きに戻ります。</p>
+  <p>番号で予測を切り替えます。ドラッグまたは矢印キーで回転し、Homeキーで元の向きに戻せます。</p>
  </div>
- <p class="help-note">予測構造の重ね合わせと色分けは表示のための加工です。粒子の動きは分子運動を示しません。図と数値には <a href="https://alphafoldserver.com/output-terms" target="_blank" rel="noopener" lang="en">AlphaFold Server Output Terms of Use</a> が適用されます。</p>
+ <p class="help-note">構造の重ね合わせと色分けは、予測を比べやすくするための処理です。粒子の動きは分子運動を表していません。図と数値には <a href="https://alphafoldserver.com/output-terms" target="_blank" rel="noopener" lang="en">AlphaFold Server Output Terms of Use</a> が適用されます。</p>
  <button class="inkline read" type="button" data-go="5">図と数値の読み方</button>
 </dialog>
 </div>
-      <section class="exhibition" aria-label="研究・開発と活動">
+      <section class="exhibition" aria-label="研究・開発・教育">
         <header class="exhibition-intro" id="more-projects">
-          <nav class="work-list" aria-label="その他のプロジェクト一覧">
+          <nav class="work-list" aria-label="そのほかの作品と活動の一覧">
             <div class="further">
-              <h2>開発・活動と研究構想</h2>
+              <h2>開発・教育・研究構想</h2>
               <div class="further-list">
-              <a href="#work-speech"><span>05</span><strong>English Expressions</strong><small>録音した英語を一音ずつ確かめる</small></a>
-              <a href="#work-part5"><span>06</span><strong>Part5 Pro</strong><small>TOEICの短い問題を解く</small></a>
-              <a href="#work-gci"><span>07</span><strong>GCI World</strong><small>世界各地の受講生をサポートする</small></a>
-              <a href="#work-morphe"><span>08</span><strong>ひとつの鎖</strong><small>鎖を折りたたんで、赤い印を追う</small></a>
+              <a href="#work-speech"><span>05</span><strong>English Expressions</strong><small>英語の発音を一音ずつ見直す</small></a>
+              <a href="#work-part5"><span>06</span><strong>Part5 Pro</strong><small>TOEIC Part 5を解いて復習する</small></a>
+              <a href="#work-gci"><span>07</span><strong>GCI World</strong><small>世界各地の受講生に英語で対応する</small></a>
+              <a href="#work-morphe"><span>08</span><strong>ひとつの鎖</strong><small>鎖を折りたたみ、2つの印の距離を見る</small></a>
               <a href="#work-molecules"><span>09</span><strong>水への溶けやすさ</strong><small>研究構想</small></a>
               </div>
             </div>
@@ -286,33 +284,33 @@
           <div class="exhibit-copy">
             <div class="exhibit-index">01 / STRUCTURAL AI</div>
             <h3 class="jp" id="title-foldlens">FoldLens</h3>
-            <p class="case-lead">同じタンパク質でも、<wbr>AIの予測はどこまで重なる？</p>
-            <p>AlphaFold 3が予測した形を重ねて、よく似たところと、ずれたところを探せるツールを作りました。</p>
+            <p class="case-lead">5つの予測を、<wbr>同じ角度から。</p>
+            <p>AlphaFold 3が予測した構造を重ねて比べるツールです。2本の鎖が接するところを拡大してみてください。</p>
             <div class="exhibit-actions"><a class="exhibit-link" href="#foldlens">5つの予測を見比べる ↑</a></div>
             <details class="case-note">
-              <summary>2つの例を数値で比べる</summary>
-              <p>最初の予測に残り4つを重ね、全体のずれ（RMSD）を測りました。</p>
+              <summary>2つの複合体で予測のばらつきを比べる</summary>
+              <p>それぞれの例で、最初の予測に残り4つを重ね、構造全体のずれ（RMSD）を測りました。</p>
               <table class="comparison">
-                <caption>予測間の全体RMSDの中央値 · 各系5予測</caption>
+                <caption>全体RMSDの中央値（各例につき5つの予測）</caption>
                 <tbody>
                   <tr><th scope="row">PICALM1a・VAMP721<small>植物由来の2鎖</small></th><td>0.60 <small>Å</small></td></tr>
                   <tr><th scope="row">PICALM・HRB・VAMP7<small>ヒト由来の3鎖</small></th><td>60.33 <small>Å</small></td></tr>
                 </tbody>
               </table>
-              <p>2鎖の例で、AIが見積もった接触面の位置の誤差（PAE）は中央値で11.0 Åです。デモのAI回答は収録例です。</p>
+              <p>2本の鎖の例では、接触面の位置についてAIが見積もった誤差（PAE）の中央値は11.0 Åでした。公開デモのAI回答は収録済みの例です。</p>
             </details>
             <div class="exhibit-actions"><a class="exhibit-link" href="studies/foldlens/">研究ノートを読む →</a>
-              <a href="https://shunsuke-max.github.io/foldlens-portfolio/">デモを開く ↗</a></div>
+              <a href="https://shunsuke-max.github.io/foldlens-portfolio/">公開デモを開く ↗</a></div>
             <div class="exhibit-secondary-links"><a class="secondary-link" href="https://github.com/Shunsuke-max/foldlens-core">解析コードとテスト ↗</a>
               <a class="secondary-link" href="https://github.com/Shunsuke-max/foldlens-portfolio">公開データの解析例 ↗</a></div>
           </div>
           <div class="exhibit-visual">
             <div class="visual-frame">
               <div class="visual-toolbar"><span>FoldLens / 公開デモ</span><span>AlphaFold 3</span></div>
-              <div class="exhibit-tabs" role="group" aria-label="FoldLensの画面を切り替える">
+              <div class="exhibit-tabs" role="group" aria-label="FoldLensの画像を切り替える">
                 <button type="button" data-gallery="fold" data-index="0" aria-pressed="true">3D解析</button>
                 <button type="button" data-gallery="fold" data-index="1" aria-pressed="false">予測の比較</button>
-                <button type="button" data-gallery="fold" data-index="2" aria-pressed="false">配置の不一致</button>
+                <button type="button" data-gallery="fold" data-index="2" aria-pressed="false">3本の鎖の配置</button>
                 <button type="button" data-gallery="fold" data-index="3" aria-pressed="false">AIの回答例</button>
               </div>
               <div class="image-area">
@@ -320,12 +318,12 @@
                   href="https://raw.githubusercontent.com/Shunsuke-max/foldlens-portfolio/13cf73812526f6d3e13dcbf8647dbbb9ecdb18a4/assets/real-af3-case1-workspace.png">
                   <img id="foldImage" class="exhibit-image"
                     src="https://raw.githubusercontent.com/Shunsuke-max/foldlens-portfolio/13cf73812526f6d3e13dcbf8647dbbb9ecdb18a4/assets/real-af3-case1-workspace.png"
-                    alt="FoldLensで3D構造と予測誤差の分布を並べた画面" loading="lazy" decoding="async">
+                    alt="FoldLensで3D模型の下に予測誤差の分布を表示した画面" loading="lazy" decoding="async">
                 </a>
-                <p class="image-unavailable" hidden>画像を読み込めませんでした。公開デモをご覧ください。</p>
+                <p class="image-unavailable" hidden>画像を読み込めませんでした。「公開デモを開く」からご覧ください。</p>
               </div>
               <p class="visual-caption" id="foldCaption" aria-live="polite">
-                立体模型と、AIが見積もった誤差を並べて表示します。</p>
+                立体構造と、AIが見積もった位置の誤差をひとつの画面で確認できます。</p>
             </div>
           </div>
           <a class="back-index" href="#works">一覧へ ↑</a>
@@ -335,20 +333,20 @@
           <div class="exhibit-copy">
             <div class="exhibit-index">02 / PROTEIN DESIGN</div>
             <h3 class="jp" id="title-design">タンパク質設計コンペ</h3>
-            <p class="case-lead">ねらった場所に、<wbr>ぴったり合う形を探す。</p>
-            <p>Anthropic × Adaptyv 2026のOpen Trackに向けて、小さなタンパク質を設計しました。AIで形を予測し直すと、設計とは向きが違う候補もありました。</p>
+            <p class="case-lead">狙った場所に、<wbr>狙った向きで収まるか。</p>
+            <p>Anthropic × Adaptyv 2026のOpen Trackに向けて、小さなタンパク質を設計しました。AIで構造を再予測し、標的に対する向きを設計時と比べました。</p>
             <div class="exhibit-actions design-entry">
-              <a class="exhibit-link" href="#designJourney">3Dで設計の流れを体験する ↓</a>
+              <a class="exhibit-link" href="#designJourney">設計の流れを3Dで見る ↓</a>
               <a href="https://github.com/Shunsuke-max/protein-design-portfolio">実装と検証の記録 ↗</a>
             </div>
-            <p class="design-entry-note">3D展示では、別の公開構造を使って設計の流れをたどれます。</p>
+            <p class="design-entry-note">3D展示では、コンペとは別の公開構造を使っています。</p>
             <details class="case-note">
               <summary>計算で検討した3つの例</summary>
-              <p>Pythonで形の生成、配列の設計、構造の再予測をつなぎました。</p>
+              <p>構造の生成から配列の設計、構造の再予測までをPythonでつなぎました。</p>
               <p class="method-line">RFdiffusion3 → ProteinMPNN → RF3</p>
-              <p><strong>EGFR</strong>　条件によって結合の強さが変わる候補を設計し、形を再予測しました。</p>
-              <p><strong>TfR1</strong>　設計と再予測で向きや接触する位置が変わった例を調べました。</p>
-              <p><strong>KRAS G12D pMHC</strong>　変異を見分けられるかを調べるための比較条件を検討しました。</p>
+              <p><strong>EGFR</strong>　条件によって結合の強さが変わることを狙い、候補を設計して構造を再予測しました。</p>
+              <p><strong>TfR1</strong>　設計時と再予測時で、向きや接触位置が異なる例を調べました。</p>
+              <p><strong>KRAS G12D pMHC</strong>　変異を見分けられるかを調べるために、比較の条件を検討しました。</p>
             </details>
           </div>
           <div class="exhibit-visual">
@@ -367,7 +365,7 @@
                     aria-pressed="false">再予測・検証</button>
                 </div>
                 <svg class="pipeline-graphic" viewBox="0 0 560 250" role="img"
-                  aria-label="タンパク質設計の流れを示す模式図。各工程を選ぶと図の下に説明が表示されます。">
+                  aria-label="タンパク質の設計から再予測までを示す模式図。4つの工程から1つ選ぶと、図の下に説明が表示されます。">
                   <defs>
                     <pattern id="designGrid" width="24" height="24" patternUnits="userSpaceOnUse">
                       <path d="M24 0H0V24" stroke="#006860" stroke-opacity=".07" fill="none" />
@@ -545,18 +543,18 @@
                       stroke-opacity=".6" />
                     <text x="388" y="49" fill="#854512" font-family="monospace" font-size="9.5" font-weight="600">REFOLD
                       &amp; QC GATE</text>
-                    <text x="388" y="62" fill="#1f4852" font-size="9">設計と再予測の結果を比較</text>
+                    <text x="388" y="62" fill="#1f4852" font-size="9">設計と再予測を比較</text>
                     <text x="388" y="73" fill="#445e64" font-size="8.2">結合の確認には実験が必要</text>
                   </g>
                 </svg>
                 <div class="pipeline-detail" aria-live="polite">
                   <strong id="phaseTitle">設計条件を決める</strong>
-                  <span id="phaseText">文献と公開されている立体構造を調べ、標的のどこにバインダーを結合させたいかを決めました。</span>
+                  <span id="phaseText">文献や公開されている立体構造を調べ、小さなタンパク質（バインダー）を標的のどこに結合させたいかを決めました。</span>
                 </div>
               </div>
               <div class="visual-caption phase-links">
                 <a id="phaseScene" href="#designJourney">3Dで形の変化を見る ↓</a>
-                <span><a href="#chain">鎖を折りたたんでみる ↓</a></span>
+                <span><a href="#chain">鎖を折りたたむ ↓</a></span>
               </div>
             </div>
           </div>
@@ -567,19 +565,19 @@
           <div class="exhibit-copy">
             <div class="exhibit-index">03 / OBJECT-CENTRIC LEARNING</div>
             <h3 class="jp" id="title-world">世界モデルと物体分離</h3>
-            <p class="case-lead">重なり合う物を、<wbr>ひとつずつ見分ける。</p>
-            <p>世界モデル講座の演習で、動画に映る物の輪郭をAIで捉えました。物と物が重なる場面で、どこに境目を引くかを工夫しました。</p>
+            <p class="case-lead">物が重なったとき、<wbr>どこに境界を引くか。</p>
+            <p>世界モデル講座の演習で、動画に映る物体を一つずつ切り分けるモデルに注意機構を加えました。画像の特徴と各領域の面積を手がかりに、物体が重なる部分の輪郭を補正しました。</p>
             <details class="case-note">
-              <summary>使ったモデルと評価方法</summary>
-              <p>STEVEの特徴抽出器を固定し、追加した注意機構だけをPyTorchで学習させました。推論時の補正には、画像の特徴と各領域の面積を使いました。</p>
-              <p>物体ごとのまとまりをFG-ARI、輪郭の重なりをmBOで確認しました。設定の選択と評価には同じ動画を使いました。</p>
+              <summary>モデルと評価方法</summary>
+              <p>STEVEの特徴抽出器は固定し、追加した注意機構だけをPyTorchで学習させました。輪郭の補正は推論時に行いました。</p>
+              <p>物体ごとのまとまりはFG-ARIで、領域の重なりはmBOで評価しました。設定の選択と評価には同じ動画を使いました。</p>
               <p><a href="https://arxiv.org/abs/2205.14065">STEVEの論文 ↗</a></p>
             </details>
           </div>
-          <div class="study-notes" role="group" aria-label="動画を見分ける流れ">
-            <div><strong>一コマずつ</strong><p>画像の中から、色や形の手がかりを拾います。</p></div>
-            <div><strong>物ごとに</strong><p>同じ物に属しそうな部分を集めて、一つの領域にまとめます。</p></div>
-            <div><strong>輪郭を調整</strong><p>物と物の境目にある点を、どちらに含めるか見直します。</p></div>
+          <div class="study-notes" role="group" aria-label="動画の中の物体を見分ける手順">
+            <div><strong>特徴を拾う</strong><p>動画を1コマずつ見て、色や形の特徴を取り出します。</p></div>
+            <div><strong>物体ごとにまとめる</strong><p>同じ物体の一部と推定した箇所を、ひとつの領域にまとめます。</p></div>
+            <div><strong>輪郭を整える</strong><p>境目の点をどちらの物体に含めるか、見直します。</p></div>
           </div>
           <a class="back-index" href="#works">一覧へ ↑</a>
         </article>
@@ -588,12 +586,12 @@
           <div class="exhibit-copy">
             <div class="exhibit-index">04 / STRUCTURE QUALITY</div>
             <h3 class="jp" id="title-ensemble">BioEmu-2の構造検査</h3>
-            <p class="case-lead">近づきすぎた原子は、<wbr>どこにある？</p>
-            <p>AIが作った8つの形を調べると、2つで原子同士が近づきすぎていました。棒を選んで、どの形か探してみてください。</p>
+            <p class="case-lead">標準検査を通った8件を、<wbr>もう一度。</p>
+            <p>グラフの棒を選んで、接触の多さと原子の衝突の有無を比べてみてください。</p>
             <details class="case-note">
-              <summary>接触と衝突の見分け方</summary>
-              <p>グラフの接触数は、別々の鎖にあるCα原子の距離が8 Å未満のペアの数です。</p>
-              <p>標準検査を通った8件をSciPyで調べ直し、鎖をまたぐ重原子間の距離が2.2 Å未満なら衝突としました。該当した2件の最短距離は2.02 Åと1.62 Åでした。</p>
+              <summary>接触と衝突の判定基準</summary>
+              <p>グラフの棒は接触数を表します。異なる鎖にあるCα原子のうち、距離が8 Å未満のペアを数えました。</p>
+              <p>標準検査を通った8件の構造をSciPyで調べ直しました。異なる鎖の重原子間の距離が2.2 Å未満なら衝突と判定しました。該当した2件の最短距離は2.02 Åと1.62 Åでした。</p>
             </details>
             <div class="exhibit-actions"><a class="exhibit-link" href="studies/ensemble/">検査条件と結果を読む →</a>
               <a href="https://github.com/Shunsuke-max/vamp721-structural-ensemble/blob/main/src/ensemble_metrics.py">検査コード ↗</a></div>
@@ -603,31 +601,31 @@
             <div class="visual-frame">
               <div class="visual-toolbar"><span>VAMP721–PICALM1a</span><span>BioEmu-2</span></div>
               <div class="data-chart">
-                <div class="chart-title"><span>2本の鎖が触れ合う箇所の数</span></div>
-                <div class="frame-bars" role="group" aria-label="構造候補ごとの接触ペア数。各棒を選択できます。">
+                <div class="chart-title"><span>2本の鎖の間で接触する残基のペア数</span></div>
+                <div class="frame-bars" role="group" aria-label="構造ごとの接触ペア数。棒を選ぶと、原子の衝突の有無と最短距離の情報を確認できます。">
                   <button type="button" class="frame-bar" data-frame="0" aria-pressed="true"
-                    aria-label="構造 1、接触数 84"><span>84</span><span class="bar"
+                    aria-label="構造 1、接触84ペア"><span>84</span><span class="bar"
                       style="--contacts:84"></span><span>1</span></button>
                   <button type="button" class="frame-bar" data-frame="1" aria-pressed="false"
-                    aria-label="構造 2、接触数 104"><span>104</span><span class="bar"
+                    aria-label="構造 2、接触104ペア"><span>104</span><span class="bar"
                       style="--contacts:104"></span><span>2</span></button>
                   <button type="button" class="frame-bar" data-frame="2" aria-pressed="false"
-                    aria-label="構造 3、接触数 103"><span>103</span><span class="bar"
+                    aria-label="構造 3、接触103ペア"><span>103</span><span class="bar"
                       style="--contacts:103"></span><span>3</span></button>
                   <button type="button" class="frame-bar" data-frame="3" aria-pressed="false"
-                    aria-label="構造 4、接触数 92"><span>92</span><span class="bar"
+                    aria-label="構造 4、接触92ペア"><span>92</span><span class="bar"
                       style="--contacts:92"></span><span>4</span></button>
                   <button type="button" class="frame-bar" data-frame="4" aria-pressed="false"
-                    aria-label="構造 5、接触数 81"><span>81</span><span class="bar"
+                    aria-label="構造 5、接触81ペア"><span>81</span><span class="bar"
                       style="--contacts:81"></span><span>5</span></button>
                   <button type="button" class="frame-bar" data-frame="5" aria-pressed="false"
-                    aria-label="構造 6、接触数 110"><span>110</span><span class="bar"
+                    aria-label="構造 6、接触110ペア"><span>110</span><span class="bar"
                       style="--contacts:110"></span><span>6</span></button>
                   <button type="button" class="frame-bar" data-frame="6" aria-pressed="false"
-                    aria-label="構造 7、接触数 81"><span>81</span><span class="bar"
+                    aria-label="構造 7、接触81ペア"><span>81</span><span class="bar"
                       style="--contacts:81"></span><span>7</span></button>
                   <button type="button" class="frame-bar" data-frame="7" aria-pressed="false"
-                    aria-label="構造 8、接触数 80"><span>80</span><span class="bar"
+                    aria-label="構造 8、接触80ペア"><span>80</span><span class="bar"
                       style="--contacts:80"></span><span>8</span></button>
                 </div>
                 <div class="ensemble-selection" aria-live="polite"><span id="ensembleFrame">構造 1 / 8（衝突あり、最短距離 2.02 Å）</span><strong id="ensembleContacts">84 ペア</strong></div>
@@ -637,14 +635,14 @@
                   href="https://raw.githubusercontent.com/Shunsuke-max/vamp721-structural-ensemble/7d3eaae4d82397447d7932f619d0e02bfa501f93/assets/interface_contact_map.png">
                   <img class="exhibit-image ensemble-figure"
                     src="https://raw.githubusercontent.com/Shunsuke-max/vamp721-structural-ensemble/7d3eaae4d82397447d7932f619d0e02bfa501f93/assets/interface_contact_map.png"
-                    alt="2本の鎖の各残基が8件の構造のうち何件で接触したかを示す図" loading="lazy" decoding="async">
+                    alt="2本の鎖の残基を縦軸と横軸に並べ、各ペアが8件のうち何件で接触したかを色で示した図" loading="lazy" decoding="async">
                 </a>
-                <p class="image-unavailable" hidden>接触頻度マップは解析リポジトリでも確認できます。</p>
+                <p class="image-unavailable" hidden>解析リポジトリにも接触頻度の図があります。</p>
                 <div class="figure-card-label"><span>FIG. 2D INTERCHAIN CONTACT MAP</span><span>VAMP721 × PICALM1a (N =
                     8)</span></div>
               </div>
               <p class="visual-caption">
-                色の濃いところほど、8つの形で繰り返し接触しています。</p>
+                縦軸と横軸にそれぞれの鎖の残基を並べ、8件のうち何件で接触したかを色で示しています。</p>
             </div>
           </div>
           <a class="back-index" href="#works">一覧へ ↑</a>
@@ -654,16 +652,16 @@
           <div class="flux-art" aria-hidden="true">
             <img src="assets/flux/tide.webp" srcset="assets/flux/tide-small.webp 1040w, assets/flux/tide.webp 1920w"
               sizes="(max-width: 600px) 100vw, (orientation: portrait) 100vh, 100vw"
-              width="1920" height="1200" fetchpriority="low" alt="抽象造形〈潮〉">
+              width="1920" height="1200" fetchpriority="low" alt="抽象作品〈潮〉">
             <video id="film-tide" muted loop playsinline preload="none" disablepictureinpicture></video>
           </div>
           <div class="research-copy">
             <p class="research-label">研究ノート <span lang="en">Research notes</span></p>
             <h2 id="research-title">AIの予測を、<br>どう確かめるか。</h2>
-            <a href="studies/foldlens/">予測ごとのばらつきを比べる <span aria-hidden="true">→</span></a>
-            <a href="studies/ensemble/">原子同士の衝突を調べる <span aria-hidden="true">→</span></a>
+            <a href="studies/foldlens/">5つの予測はどこまで重なるか <span aria-hidden="true">→</span></a>
+            <a href="studies/ensemble/">標準検査の後に見つかった衝突 <span aria-hidden="true">→</span></a>
           </div>
-          <button class="flux-control" type="button" hidden aria-controls="film-tide" aria-label="Tide 潮（抽象造形）を再生">
+          <button class="flux-control" type="button" hidden aria-controls="film-tide" aria-label="〈潮〉の映像を再生">
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path class="flux-play" d="M7 4.5 19 12 7 19.5Z"/>
               <path class="flux-pause" d="M7 5h3v14H7zm7 0h3v14h-3z"/>
@@ -676,12 +674,12 @@
           <div class="exhibit-copy">
             <div class="exhibit-index">05 / SPEECH AI</div>
             <h3 class="jp" id="title-speech">English Expressions</h3>
-            <p class="case-lead">英語を声に出して、<wbr>抜けた音を見つける。</p>
-            <p>お手本を聞いたら、自分の声を録音。発音辞書と一音ずつ比べて、違ったところを見直せる英語学習アプリです。</p>
+            <p class="case-lead">言えたつもりの一文を、<wbr>一音ずつ見直す。</p>
+            <p>英文を音読して録音すると、声から推定した音の並びを発音辞書と照らし合わせます。抜けた音や、別の音として認識された箇所を確認できます。</p>
             <details class="case-note">
-              <summary>音声を比べる仕組み</summary>
-              <p>Kokoroでお手本の音声を作り、録音した声からHuBERTで音の並びを推定します。録音の処理は端末内で完結します。</p>
-              <p>辞書に発音が複数あるときは、録音に最も近い組み合わせを選びます。一致度が表すのは、推定した音と辞書の音の近さです。</p>
+              <summary>発音を比べる仕組み</summary>
+              <p>お手本の音声はKokoroで生成し、録音した声からはHuBERTで音の並びを推定します。録音の処理はすべて端末内で行います。</p>
+              <p>辞書に複数の発音がある場合は、録音に最も近い組み合わせを選びます。一致度は、録音から推定した音が辞書の発音にどれだけ近いかを示します。</p>
             </details>
             <div class="exhibit-actions"><a class="exhibit-link" href="https://shunsuke-max.github.io/eiken-grade1-speaking/">英語教材を試す ↗</a></div>
             <div class="exhibit-secondary-links"><a class="secondary-link" href="https://github.com/Shunsuke-max/eiken-grade1-speaking">音声処理の実装 ↗</a></div>
@@ -690,11 +688,11 @@
             <div class="visual-frame">
               <div class="visual-toolbar"><span>発音の練習</span><span>English Expressions</span></div>
               <div class="audio-path">
-                <h4>一文ずつ練習する</h4>
+                <h4>一文ずつ練習</h4>
                 <ol>
-                  <li><b>聞く</b>お手本で、言葉のつながりを聞く。</li>
-                  <li><b>話す</b>同じ英文を読んで、自分の声を録音する。</li>
-                  <li><b>比べる</b>抜けた音や、別の音に聞こえたところを確認する。</li>
+                  <li><b>聞く</b>お手本を聞いて、単語と単語のつながりに注目します。</li>
+                  <li><b>話す</b>同じ英文を声に出して読み、録音します。</li>
+                  <li><b>比べる</b>抜けた音や別の音として認識された箇所を確認します。</li>
                 </ol>
               </div>
             </div>
@@ -707,10 +705,10 @@
             <div class="exhibit-index">06 / iOS APPLICATION</div>
             <h3 class="jp" id="title-part5">Part5 Pro</h3>
             <p class="case-lead">間違えた一問を、<wbr>次の復習に。</p>
-            <p>TOEICの短文穴埋めを練習できるiPhoneアプリを作りました。開発版では、間違えた問題が自動で復習リストに入ります。</p>
+            <p>TOEIC Part 5の短文穴埋め問題を練習するiPhoneアプリです。開発版では、間違えた問題を自動で復習リストに追加します。</p>
             <details class="case-note">
-              <summary>教材をチェックする仕組み</summary>
-              <p>開発版の3,966問を自動で検査し、問題IDの重複や正解番号の範囲外エラーがないことを確認しました。</p>
+              <summary>教材の自動チェック</summary>
+              <p>開発版の3,966問を自動で検査しました。問題IDの重複はなく、正解番号はすべて選択肢の範囲内でした。</p>
             </details>
             <div class="exhibit-actions"><a class="exhibit-link" href="https://apps.apple.com/jp/app/part5-pro/id6748593708">App Storeで見る ↗</a></div>
             <div class="exhibit-secondary-links"><a class="secondary-link" href="https://github.com/Shunsuke-max/part5-pro-portfolio">開発と教材検査の記録 ↗</a></div>
@@ -730,16 +728,16 @@
                   <div class="image-area">
                     <img id="partImage" class="exhibit-image"
                       src="https://raw.githubusercontent.com/Shunsuke-max/part5-pro-portfolio/eb615a38262dd8bb2e2ebf188849895f87cc43eb/assets/home.jpg"
-                      alt="Part5 Proのホーム画面" loading="lazy" decoding="async">
-                    <p class="image-unavailable" hidden>画像を読み込めませんでした。</p>
+                      alt="Part5 Proのホーム。実力診断、今日の10問、ミス復習を選べます。" loading="lazy" decoding="async">
+                    <p class="image-unavailable" hidden>画像を読み込めませんでした。別の画面を選んでください。</p>
                   </div>
                 </div>
                 <div class="phone-copy" aria-live="polite">
                   <strong id="partTitle">実力診断と演習</strong>
-                  <p id="partCaption">ホーム画面から、実力診断や短時間の演習を始められます。</p>
+                  <p id="partCaption">ホームから実力診断や短い演習を始められます。</p>
                 </div>
               </div>
-              <p class="visual-caption">ホームと演習は開発版、模試と解説は紹介用の画面です。</p>
+              <p class="visual-caption">「ホーム」と「演習」は開発版の画面です。「模試」と「解説」は紹介用に用意しました。</p>
             </div>
           </div>
           <a class="back-index" href="#works">一覧へ ↑</a>
@@ -749,13 +747,13 @@
           <div class="exhibit-copy">
             <div class="exhibit-index">07 / TEACHING &amp; OPERATIONS</div>
             <h3 class="jp" id="title-gci">GCI World</h3>
-            <p class="case-lead">世界各地の受講生に、<wbr>わかりやすい案内を。</p>
-            <p>東京大学の松尾・岩澤研究室が英語で開くデータサイエンス講座で、TAとして質問対応や受講ガイドの編集、ライブクイズの運営を担当しています。</p>
-            <div class="exhibit-actions"><a class="exhibit-link" href="https://weblab.t.u-tokyo.ac.jp/news/2026_07-27-02/">講座の公式紹介 ↗</a></div>
+            <p class="case-lead">自分の街では、<wbr>何時が締め切り？</p>
+            <p>東京大学の松尾・岩澤研究室が英語で開講するデータサイエンス講座で、TAを務めています。世界各地の受講生からの質問に答え、受講ガイドの編集やライブクイズの運営も担当しています。</p>
+            <div class="exhibit-actions"><a class="exhibit-link" href="https://weblab.t.u-tokyo.ac.jp/news/2026_07-27-02/">研究室による講座紹介 ↗</a></div>
           </div>
-          <div class="study-notes" role="group" aria-label="運営と振り返り">
-            <div><strong>締切は何時？</strong><p>現地の時刻に換算できるように、締切にタイムゾーンを添え、提出方法と一緒に案内しました。</p></div>
-            <div><strong>事前に知りたかったことは？</strong><p>現地講義への感想を受けて、次のアンケートに、どんな情報が足りなかったかを尋ねる設問を加えました。</p></div>
+          <div class="study-notes" role="group" aria-label="受講案内とアンケートの改善">
+            <div><strong>時差を踏まえた案内</strong><p>受講生が現地の時刻に換算できるよう、締め切りにはタイムゾーンを添え、提出方法と一緒に案内しました。</p></div>
+            <div><strong>アンケートの見直し</strong><p>現地講義の感想をもとに、次のアンケートでは、参加前にどんな情報が欲しかったかを尋ねる項目を加えました。</p></div>
           </div>
           <a class="back-index" href="#works">一覧へ ↑</a>
         </article>
@@ -765,44 +763,45 @@
             <div class="chain-copy">
               <div class="exhibit-index" lang="en">08 / MORPHĒ</div>
               <h3 id="title-morphe">ひとつの鎖</h3>
-              <p id="chain-lead" aria-live="polite" aria-atomic="true"><span>タンパク質の鎖に、<br>赤い目印を2つ付けました。</span><span hidden>遠く離れていた2つの印が、<br>折りたたむと、すぐ近くに。</span></p>
-              <button type="button" id="chain-toggle" aria-controls="chain-canvas" disabled><span>折りたたむ</span> <span aria-hidden="true">→</span></button>
+              <p id="chain-lead">8番目と46番目に、<br>赤い印をつけました。</p>
+              <span class="visually" id="chain-result" role="status"></span>
+              <button type="button" id="chain-toggle" aria-controls="chain-canvas chain-lead" disabled><span>折りたたむ</span> <span aria-hidden="true">→</span></button>
             </div>
             <div class="chain-stage">
-              <canvas id="chain-canvas" role="img" tabindex="0" aria-label="赤い目印が2つ付いた鎖。ドラッグまたは矢印キーで回転、Homeキーで向きを戻せます。"></canvas>
+              <canvas id="chain-canvas" role="img" tabindex="0" aria-label="赤い印が2つある鎖。ドラッグまたは矢印キーで回転し、Homeキーで元の向きに戻せます。"></canvas>
               <div class="chain-tools">
                 <div class="chain-scale"><span>広げる</span><input type="range" id="chain-range" min="0" max="1000" value="0" aria-label="鎖の折りたたみ具合" aria-valuetext="広げた状態" disabled><span>たたむ</span></div>
                 <div class="chain-orbit"><span>ドラッグで回転</span><button type="button" id="chain-reset" disabled>向きを戻す</button></div>
               </div>
               <p role="status" id="chain-status" hidden></p>
-              <noscript>折りたたむと、離れていた2つの印が近づきます。下の図から実験で得られた形を見られます。</noscript>
+              <noscript>鎖を折りたたむと、離れていた2つの印が近づきます。下の図で、実験から得られた立体構造を確認できます。</noscript>
             </div>
             <div class="chain-foot">
               <details class="case-note">
                 <summary>仕組みと出典</summary>
-                <p>一つの玉が一つのアミノ酸です。右端までたたんだ形には、<a href="https://www.rcsb.org/structure/8ZNL">PDB 8ZNL</a>の鎖Aにある58個のCα原子の座標を使いました。赤い印は8番目と46番目です。</p>
-                <p>途中の動きは、並び順と立体的な距離の違いを表す模式図です。</p>
+                <p>玉1つがアミノ酸1つに対応します。最後まで折りたたんだ形は、<a href="https://www.rcsb.org/structure/8ZNL">PDB 8ZNL</a>の鎖Aにある58個のCα原子の座標をもとに描きました。赤い印は8番目と46番目です。</p>
+                <p>途中の動きは、鎖の中での並び順と空間上の距離の違いを説明するための演出です。</p>
               </details>
               <a href="#designGeometry" data-graph-example>2つの印の距離を測る →</a>
             </div>
           </section>
           <div class="exhibit-copy">
             <div class="exhibit-index">MORPHĒ / 3D</div>
-            <h4 class="chain-more">別の角度から</h4>
-            <p class="case-lead">同じ鎖を、<wbr>今度は立体模型で。</p>
-            <p>好きな場所を2つ選ぶと、その間の距離が分かります。</p>
+            <h4 class="chain-more">立体模型</h4>
+            <p class="case-lead">今度は、<wbr>どの2点を選ぶ？</p>
+            <p>鎖の上で2点を選ぶと、並び順の差と空間上の距離が分かります。</p>
             <div class="exhibit-actions">
-              <a class="exhibit-link" id="graphExample" data-graph-example href="#designGeometry">2点を選んで比べる ↓</a>
+              <a class="exhibit-link" id="graphExample" data-graph-example href="#designGeometry">2点の距離を測る ↓</a>
               <a class="secondary-link" href="#designJourney">設計の流れをたどる ↓</a>
             </div>
             <div class="exhibit-secondary-links"><a class="secondary-link" href="https://github.com/Shunsuke-max/Shunsuke-max.github.io">可視化の実装 ↗</a><a class="secondary-link" href="exhibition/">全5場面のガイド →</a></div>
           </div>
           <figure class="plate" aria-label="Morphēの造形とタンパク質の構造">
-            <a class="structure" href="#designJourney" aria-label="PD-L1とバインダーの実験構造を使ったMorphēの3D展示へ">
+            <a class="structure" href="#designJourney" aria-label="PD-L1とバインダーの実験構造を使った3D展示へ">
               <canvas id="pleat" hidden aria-hidden="true"></canvas>
               <canvas id="distances" hidden width="1100" height="1100" aria-hidden="true"></canvas>
               <img src="assets/8znl.webp" width="1240" height="900" decoding="async"
-                alt="PDB 8ZNLの実験構造。青がPD-L1、水色がバインダー。両者が接するPD-L1の残基を金色で表示">
+                alt="PDB 8ZNLの実験構造。青がPD-L1、水色がバインダー。バインダーに接するPD-L1の残基は金色です。">
             </a>
             <figcaption>
               <div class="plate-views" role="group" aria-label="図を切り替える" hidden>
@@ -820,13 +819,13 @@
           <div class="exhibit-copy">
             <div class="exhibit-index">09 / 研究構想</div>
             <h3 class="jp" id="title-molecules">水への溶けやすさ</h3>
-            <p class="case-lead">初めて見る分子は、<wbr>どれくらい水に溶ける？</p>
-            <p>分子の特徴を人が選ぶ方法と、AIが見つける方法。見慣れない形の分子でも、水に溶ける量を正確に予測できるか比べる計画です。</p>
+            <p class="case-lead">学習データにない分子は、<wbr>水にどれだけ溶ける？</p>
+            <p>学習に使った分子とは形が大きく異なる分子を対象に、2つの方法で溶解度を予測し、精度を比べる計画です。</p>
 
           </div>
-          <div class="study-notes" role="group" aria-label="比較の計画">
-            <div><strong>人が特徴を選ぶ</strong><p>分子の性質や特定の形の有無を数値にして、AIに渡します（XGBoost）。</p></div>
-            <div><strong>AIが特徴を探す</strong><p>原子を点、結合を線としてつなぎ、形の特徴を学ばせます（グラフニューラルネットワーク）。</p></div>
+          <div class="study-notes" role="group" aria-label="比較する2つの方法">
+            <div><strong>人が特徴を選ぶ</strong><p>分子の性質や特定の構造の有無を数値にし、XGBoostで予測します。</p></div>
+            <div><strong>AIが特徴を学ぶ</strong><p>原子を点、結合を線で表し、グラフニューラルネットワークに分子の特徴を学習させます。</p></div>
           </div>
           <a class="back-index" href="#works">一覧へ ↑</a>
         </article>
@@ -839,21 +838,21 @@
             <h2 id="about-title">Shunsuke Asai</h2>
           </header>
           <div class="about-profile">
+            <h3>活動分野</h3>
             <div>
-              <p>薬学を学びながら、AIが予測したタンパク質の形を調べています。予測をいくつも重ねたときに見える、小さなずれに興味があります。</p>
-              <p class="art-note">〈羽〉と〈潮〉は、6本の曲線から膜と粒子を描いた抽象作品です。</p>
+              <dl>
+                <dt>計算生物学</dt><dd><a href="#work-ensemble">Pythonで<wbr>原子同士の衝突を検査</a></dd>
+                <dt>機械学習</dt><dd><a href="#work-world">物体分離モデルに<wbr>注意機構を追加</a></dd>
+                <dt>開発</dt><dd><a href="#work-foldlens">FoldLensに<wbr>構造比較とAI対話を実装</a></dd>
+                <dt>教育</dt><dd><a href="#work-gci">英語での講座運営と<wbr>受講生支援</a></dd>
+              </dl>
+              <p class="art-note">〈羽〉と〈潮〉では、6本の曲線をもとに<wbr>膜と粒子を描きました。</p>
             </div>
-            <dl>
-              <dt>計算生物学</dt><dd><a href="#work-ensemble">Pythonで複合体の立体衝突を検査</a></dd>
-              <dt>機械学習</dt><dd><a href="#work-world">PyTorchで注意機構を追加学習</a></dd>
-              <dt>開発</dt><dd><a href="#work-foldlens">構造解析とAIエージェントを統合</a></dd>
-              <dt>教育</dt><dd><a href="#work-gci">英語での講座運営と受講生対応</a></dd>
-            </dl>
           </div>
         </section>
         <div class="exhibit-ending">
           <a href="#main">トップへ戻る ↑</a>
-          <a href="https://github.com/Shunsuke-max">GitHubで公開リポジトリを見る ↗</a>
+          <a href="https://github.com/Shunsuke-max">GitHubで公開プロジェクトを見る ↗</a>
         </div>
       </section>
 <div id="designJourney" class="design-journey">
@@ -862,20 +861,20 @@
   <span class="design-stop" id="designGeometry" style="--at: .50" aria-hidden="true"></span>
   <span class="design-stop" id="designSequenceScene" style="--at: .70" aria-hidden="true"></span>
   <span class="design-stop" id="designCompare" style="--at: .90" aria-hidden="true"></span>
-  <section id="design" class="design-stage" data-design-step="0" data-aa-choice="A" data-compare="close" data-autoplay="false" aria-label="タンパク質設計を3Dでたどる5つの場面">
+  <section id="design" class="design-stage" data-design-step="0" data-aa-choice="A" data-compare="close" data-autoplay="false" aria-label="タンパク質設計をたどる3D展示。全5場面">
     <div class="design-visual" aria-hidden="true"><canvas id="designCanvas"></canvas><div id="designWebGL"></div></div>
     <div class="design-shade" aria-hidden="true"></div>
-    <div class="design-top"><a href="#works">一覧へ ↑</a><a href="#work-design">コンペの解説へ ↑</a>
+    <div class="design-top"><a href="#works">一覧へ ↑</a><a href="#work-design">設計コンペの紹介へ ↑</a>
       <div class="design-orbit-note" id="designOrbitNote">
         <span>↔ ドラッグで回転</span>
         <button type="button" id="designOrbitReset" hidden>↺ 向きを戻す</button>
       </div>
     </div>
-    <div id="designOrbit" role="slider" tabindex="0" aria-label="模型を左右に回転" aria-valuenow="0" aria-valuemin="-180" aria-valuemax="180" aria-valuetext="自動表示"></div>
+    <div id="designOrbit" role="slider" tabindex="0" aria-label="模型を左右に回す" aria-valuenow="0" aria-valuemin="-180" aria-valuemax="180" aria-valuetext="自動表示"></div>
     <div class="design-copy">
       <div class="design-kicker" id="designKicker">01 / 05 — DIFFUSION</div>
-      <h2 id="designTitle" aria-live="polite" aria-atomic="true">点の集まりが、<br>どんな形に変わる？</h2>
-      <p id="designDescription">スライダーを動かすと、小型タンパク質（バインダー）の形が浮かび上がります。</p>
+      <h2 id="designTitle" aria-live="polite" aria-atomic="true">散らばった点が、<br>どんな形になる？</h2>
+      <p id="designDescription">スライダーを右に動かすと、小さなタンパク質（バインダー）の形が浮かび上がります。</p>
       <div class="design-formula-row">
         <label class="design-scrubber">
           <span>ノイズ</span>
@@ -884,14 +883,14 @@
           <span id="designPercent" aria-hidden="true">0%</span>
         </label>
         <button id="designReplay" class="design-replay" type="button">↺ この場面を再生</button>
-        <button id="designSiteInspect" class="design-replay" type="button" aria-pressed="false" disabled>接触部を見る</button>
+        <button id="designSiteInspect" class="design-replay" type="button" aria-pressed="false" disabled>接触面を見る</button>
         <button id="designFit" class="design-replay" type="button" aria-pressed="false" disabled>全体を見る</button>
       </div>
-      <div id="designDataStatus" class="design-data" role="status">実験構造を読み込み中</div>
+      <div id="designDataStatus" class="design-data" role="status">実験構造を読み込んでいます…</div>
       <span id="designDisclosure">説明用の模式図</span>
       <div id="designLegend" class="design-legend" aria-hidden="true"><span><i class="design-dot"></i> バインダー（模式図）</span><span><i class="design-dot target"></i> PD-L1</span><span hidden><i class="design-dot amber"></i> 結合面（接触残基）</span></div>
     </div>
-    <div id="designAtomicPanel" class="design-atomic-panel" hidden><div class="design-atomic-heading"><span id="designAtomicCount" role="status">参照構造を読み込み中</span></div><div class="design-atomic-controls" role="group" aria-label="表示する原子の範囲"><button type="button" data-atomic-mode="local" aria-pressed="true" disabled>結合面</button><button type="button" data-atomic-mode="all" aria-pressed="false" disabled>バインダー全体</button><button id="designAtomicZoom" type="button" aria-pressed="false" disabled>接触部を拡大</button></div><p id="designAtomicFocus"></p><div class="design-elements" aria-label="元素の色分け"><span><i style="--element:#d2c5ac"></i>C</span><span><i style="--element:#82a9e2"></i>N</span><span><i style="--element:#e18a7b"></i>O</span><span><i style="--element:#e5c47f"></i>S</span></div><p>水素を除く原子を実験座標に表示します。線は原子間の距離をもとに描いています。</p></div>
+    <div id="designAtomicPanel" class="design-atomic-panel" hidden><div class="design-atomic-heading"><span id="designAtomicCount" role="status">参照構造を読み込んでいます…</span></div><div class="design-atomic-controls" role="group" aria-label="表示する原子の範囲"><button type="button" data-atomic-mode="local" aria-pressed="true" disabled>結合面</button><button type="button" data-atomic-mode="all" aria-pressed="false" disabled>バインダー全体</button><button id="designAtomicZoom" type="button" aria-pressed="false" disabled>接触面を拡大</button></div><p id="designAtomicFocus"></p><div class="design-elements" aria-label="元素の色分け"><span><i style="--element:#d2c5ac"></i>C</span><span><i style="--element:#82a9e2"></i>N</span><span><i style="--element:#e18a7b"></i>O</span><span><i style="--element:#e5c47f"></i>S</span></div><p>水素を除く原子を、実験で得られた座標に表示します。原子を結ぶ線は、原子間の距離をもとに描いています。</p></div>
     <div id="designGraphLabels" class="design-graph-labels" aria-hidden="true" hidden><i id="designGraphFocusRing" class="design-graph-ring"></i><i id="designGraphFocusLeader" class="design-graph-leader"></i><i id="designGraphPairLeader" class="design-graph-leader"></i><span id="designGraphFocusLabel">ARG 08</span><span id="designGraphPairLabel">VAL 46</span></div>
     <aside id="designGraphPanel" class="design-graph-panel" aria-label="立体構造の中で近い残基" hidden>
       <div class="design-graph-eyebrow"><span>選んだ2点の比較</span></div>
@@ -899,23 +898,23 @@
         <div class="design-graph-pair" id="designGraphPairTitle">Arg8 — Val46</div>
         <div class="design-graph-metrics"><div><small>Cα間距離</small><strong id="designGraphDistance">—</strong></div><div><small>配列番号の差</small><strong id="designGraphSeparation">—</strong></div></div>
       </div>
-      <p id="designGraphStatus" role="status">参照構造を読み込み中</p>
+      <p id="designGraphStatus" role="status">参照構造を読み込んでいます…</p>
       <div id="designGraphControls" class="design-graph-controls" hidden>
-        <label>注目する位置<select id="designGraphFocusSelect" aria-label="注目残基"></select></label>
-        <label>比較する位置<select id="designGraphPairSelect" aria-label="比較残基"></select></label>
+        <label>注目する位置<select id="designGraphFocusSelect" aria-label="注目する残基"></select></label>
+        <label>比較する位置<select id="designGraphPairSelect" aria-label="比較する残基"></select></label>
         <div class="design-graph-actions">
           <button id="designGraphMatrixOpen" type="button" aria-controls="designGraphMatrix" aria-expanded="false">行列を見る</button>
           <button id="designGraphReset" type="button">最初の例に戻す</button>
         </div>
         <details id="designGraphExplore">
-          <summary>詳しく見る　近くの残基とグラフ</summary>
-          <label class="design-k-control">近い残基の数 k <output id="designGraphKValue">8</output><input id="designGraphK" type="range" min="1" max="57" value="8" aria-label="近傍数 k"></label>
-          <div class="design-graph-neighbors"><small id="designGraphRank">近い残基（距離順）</small><span id="designGraphNeighbors">—</span></div>
+          <summary>近くの残基とグラフの詳細</summary>
+          <label class="design-k-control">近い順に表示する残基の数 k <output id="designGraphKValue">8</output><input id="designGraphK" type="range" min="1" max="57" value="8" aria-label="近傍に含める残基の数 k"></label>
+          <div class="design-graph-neighbors"><small id="designGraphRank">残基の一覧（近い順）</small><span id="designGraphNeighbors">—</span></div>
           <div class="design-graph-actions">
             <button id="designGraphDetailOpen" type="button">原子間距離・RBF</button>
             <button id="designGraphMessage" type="button" aria-pressed="false">情報の流れを見る</button>
           </div>
-          <p id="designGraphMessageNote" hidden>近くの残基から選んだ残基へ、情報が集まる様子を模式的に示しています。</p>
+          <p id="designGraphMessageNote" hidden>周りの残基から、選んだ残基へ情報が集まる様子を模式図で示します。</p>
         </details>
       </div>
     </aside>
@@ -925,31 +924,31 @@
         <button id="designMatrixZoom" type="button" aria-pressed="false">行列を拡大</button>
         <button id="designGraphMatrixClose" type="button" aria-label="行列パネルを閉じる">閉じる ×</button>
       </div>
-      <div class="design-matrix-switch" role="group" aria-label="行列の表示切替"><button type="button" data-matrix-mode="adj" aria-pressed="true">近接行列</button><button type="button" data-matrix-mode="dist" aria-pressed="false">距離行列</button></div>
-      <div id="designMatrixViewport"><canvas id="designMatrixCanvas" aria-describedby="designMatrixLegend designMatrixReadout" width="320" height="320" tabindex="0" aria-label="残基間行列。矢印キーで残基ペアを選択"></canvas></div>
-      <p id="designMatrixLegend">近い残基：1（青緑・金）／ その他：0（暗色）／ 同じ残基：灰色</p>
+      <div class="design-matrix-switch" role="group" aria-label="行列の種類を切り替える"><button type="button" data-matrix-mode="adj" aria-pressed="true">近接行列</button><button type="button" data-matrix-mode="dist" aria-pressed="false">距離行列</button></div>
+      <div id="designMatrixViewport"><canvas id="designMatrixCanvas" aria-describedby="designMatrixLegend designMatrixReadout" width="320" height="320" tabindex="0" aria-label="残基間の行列。矢印キーで残基のペアを選べます。"></canvas></div>
+      <p id="designMatrixLegend">近傍内は1（青緑・金）、近傍外は0（暗色）、同じ残基は灰色</p>
       <div id="designMatrixReadout" role="status" aria-atomic="true"></div>
       <div class="design-graph-eyebrow"><span>バインダーの配列（鎖A）</span><span>1–58</span></div>
-      <div id="designGraphSequence" class="design-graph-sequence" role="group" aria-label="バインダー配列から注目残基を選択"></div>
-      <p class="design-matrix-help">行列のマスを選ぶか、矢印キーで移動すると模型も変わります。金色は近くの残基、白枠は比較中のペアです。</p>
+      <div id="designGraphSequence" class="design-graph-sequence" role="group" aria-label="バインダーの配列から注目する残基を選ぶ"></div>
+      <p class="design-matrix-help">マスを選ぶか矢印キーで移動すると、模型の表示も変わります。金色は近くの残基、白い枠は比較中のペアです。</p>
     </dialog>
     <dialog id="designGraphDetail" class="design-graph-detail" aria-labelledby="designGraphDetailTitle">
       <div class="design-graph-eyebrow"><button id="designGraphDetailClose" type="button">閉じる ×</button></div>
-      <h2 id="designGraphDetailTitle">2つの残基の原子間距離とRBF特徴量</h2><p>Cα原子間の距離だけでは、2つの残基の向きは分かりません。そこで、各残基の主鎖の4原子（N・Cα・C・O）に仮想のCβ*を加え、5 × 5の組み合わせで距離を計算します。表の値を選ぶとグラフが切り替わります。</p>
-      <div id="designGraphAtomTable"></div><p id="designGraphRbfLabel"></p><div id="designGraphRbf" class="design-rbf-bars"></div><p>選んだ距離を、中心の異なる16個の放射基底関数（RBF）で数値に変換します。棒が高いほど、その関数の中心に近い距離です。各値は数式から計算しています（中心は2〜22 Å、幅は1.25 Å）。</p>
+      <h2 id="designGraphDetailTitle">2つの残基の原子間距離とRBF特徴量</h2><p>Cα原子同士の距離だけでは、2つの残基がどちらを向いているか分かりません。そこで、各残基の主鎖にある4原子（N・Cα・C・O）に仮想のCβ*を加え、5 × 5通りの距離を計算します。表の値を選ぶと、グラフが切り替わります。</p>
+      <div id="designGraphAtomTable"></div><p id="designGraphRbfLabel"></p><div id="designGraphRbf" class="design-rbf-bars"></div><p>選んだ距離を、中心が異なる16個の放射基底関数（RBF）に当てはめます。棒が高いほど、その距離が関数の中心に近いことを示します。中心は2〜22 Åの範囲にあり、幅は1.25 Åです。</p>
     </dialog>
     <div id="designSequencePanel" class="design-sequence" hidden>
       <div class="design-seq-head"><span id="designSequenceLabel">参照配列</span><span id="designSequenceCount">0 / 58</span></div>
-      <div id="designSequence" class="design-residues" role="group" aria-label="配列上で残基を選択"></div>
-      <p id="designSequenceHint">左右にスクロールして、見たい位置を選べます。</p>
+      <div id="designSequence" class="design-residues" role="group" aria-label="配列から残基を選ぶ"></div>
+      <p id="designSequenceHint">左右にスクロールして、見たい位置を選んでください。</p>
       <div class="design-choice">
-        <label class="design-residue-picker">残基 <select id="designSequenceSelect" aria-label="配列上で選ぶ位置" disabled></select></label><span id="designSequenceFocus">側鎖の例（模式図）</span>
-        <div class="design-choice-options" role="group" aria-label="アミノ酸の選択例">
+        <label class="design-residue-picker">残基 <select id="designSequenceSelect" aria-label="配列上の位置を選ぶ" disabled></select></label><span id="designSequenceFocus">側鎖の例（模式図）</span>
+        <div class="design-choice-options" role="group" aria-label="側鎖の例に使うアミノ酸">
           <button type="button" data-aa-choice="A" aria-pressed="true">A</button>
           <button type="button" data-aa-choice="V" aria-pressed="false">V</button>
           <button type="button" data-aa-choice="S" aria-pressed="false">S</button>
         </div>
-        <svg class="design-sidechain" viewBox="0 0 88 46" width="88" height="46" role="img" aria-label="選択したアミノ酸による側鎖構造の違いを表す模式図">
+        <svg class="design-sidechain" viewBox="0 0 88 46" width="88" height="46" role="img" aria-label="選んだアミノ酸によって側鎖の形がどう変わるかを示す模式図">
           <path d="M8 23H30" stroke="#7fd4d1" stroke-width="2.5"/>
           <circle cx="8" cy="23" r="4" fill="#7fd4d1"/>
           <circle cx="30" cy="23" r="5" fill="#e4be84"/>
@@ -963,29 +962,29 @@
     <div id="designEvaluate" class="design-evaluate" hidden>
       <div class="design-eval-key" role="group" aria-label="色の意味">
         <span><i class="design-dot"></i> 元の形</span>
-        <span><i class="design-dot amber"></i> 比較例</span>
+        <span><i class="design-dot amber"></i> 比較する形</span>
         <span><i class="design-dot target"></i> PD-L1</span>
         <span><i class="design-dot coral design-deviation-dot"></i> ずれ</span>
       </div>
-      <div class="design-eval-summary" id="designEvalSummary" aria-live="polite">ずれが小さい例です。2つの形はほぼ重なります。</div>
-      <div class="design-compare-options" role="group" aria-label="模式的な構造比較の切替">
+      <div class="design-eval-summary" id="designEvalSummary" aria-live="polite">ずれが小さく、2つの形はほぼ重なっています。</div>
+      <div class="design-compare-options" role="group" aria-label="ずれの大きさが異なる例を切り替える">
         <button type="button" data-compare="close" aria-pressed="true">ずれが小さい例</button>
         <button type="button" data-compare="different" aria-pressed="false">ずれが大きい例</button>
       </div>
       <div id="designDeviationPanel" class="design-deviation" hidden>
         <div class="design-deviation-head"><div>全体のずれ（Cα RMSD）<strong id="designRmsd">—</strong></div><div>選んだ位置のずれ<strong id="designDeviationReadout">—</strong></div></div>
         <div class="design-deviation-chart"><span id="designDeviationScale" class="design-deviation-scale">—</span><div id="designDeviationBars" class="design-deviation-bars" aria-hidden="true"></div></div>
-        <label class="design-deviation-control">残基 <input id="designDeviationSelect" type="range" min="1" max="58" value="8" aria-label="位置のずれを確認する残基"></label>
+        <label class="design-deviation-control">残基 <input id="designDeviationSelect" type="range" min="1" max="58" value="8" aria-label="位置のずれを調べる残基"></label>
       </div>
-      <p class="design-takeaway"><strong>形が似ていれば、実際に結合する？</strong>結合や機能の確認には実験が必要です。</p>
-      <a href="https://shunsuke-max.github.io/foldlens-portfolio/">FoldLensで実際の予測構造を比較する ↗</a>
+      <p class="design-takeaway">実際に結合するか、どんな働きをするかは、<strong>実験で確かめる必要があります。</strong></p>
+      <a href="https://shunsuke-max.github.io/foldlens-portfolio/">FoldLensで予測構造を比べる ↗</a>
     </div>
     <div class="design-bottom">
       <div class="design-step-nav" role="group" aria-label="3D展示の5場面">
         <button type="button" data-design-jump="0" aria-current="step" aria-label="01 形の変化をたどる"><span>01 / DIFFUSION</span><strong>形の変化をたどる</strong><b aria-hidden="true">生成</b></button>
-        <button type="button" data-design-jump="1" aria-label="02 接する部分を観察する"><span>02 / RFD3</span><strong>接する部分を観察する</strong><b aria-hidden="true">原子</b></button>
+        <button type="button" data-design-jump="1" aria-label="02 接触面を観察する"><span>02 / RFD3</span><strong>接触面を観察する</strong><b aria-hidden="true">原子</b></button>
         <button type="button" data-design-jump="2" aria-label="03 2点の距離を測る"><span>03 / GEOMETRY</span><strong>2点の距離を測る</strong><b aria-hidden="true">距離</b></button>
-        <button type="button" data-design-jump="3" aria-label="04 配列と形を見比べる"><span>04 / PROTEINMPNN</span><strong>配列と形を見比べる</strong><b aria-hidden="true">配列</b></button>
+        <button type="button" data-design-jump="3" aria-label="04 配列と構造を見比べる"><span>04 / PROTEINMPNN</span><strong>配列と構造を見比べる</strong><b aria-hidden="true">配列</b></button>
         <button type="button" data-design-jump="4" aria-label="05 形のずれを調べる"><span>05 / VALIDATION</span><strong>形のずれを調べる</strong><b aria-hidden="true">比較</b></button>
       </div>
       <div class="design-bottom-line">
@@ -1003,16 +1002,16 @@
       <p id="designContext"></p>
       <span id="designTimeStep" class="design-timestep">t = 1.00</span>
       <p id="designFormula" class="design-source-formula">X<sub>t</sub> → X<sub>0</sub></p>
-      <p id="designFormulaNote">ノイズを含む状態から目標の構造へと変わる様子を示しています。tはアニメーションの進み具合を表します。</p>
+      <p id="designFormulaNote">ノイズから形が現れるまでを模式図で示しています。tはアニメーションの進み具合を表します。</p>
       <a href="https://www.rcsb.org/structure/8ZNL">RCSB PDB 8ZNL（ヒトPD-L1と小型バインダーの共結晶構造、分解能1.77 Å）</a>
       <a href="https://rosettacommons.github.io/foundry/models/rfd3/input.html">RFdiffusion3 公式資料</a>
       <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9997061/">ProteinMPNN 原著</a>
-      <p><strong>参照した構造</strong>　PDB 8ZNLには、バインダー（鎖A、58残基）とヒトPD-L1（鎖B、114残基）が含まれます。リボンは実験で得られた座標をもとに描いています。この展示ではAIモデルを実行していません。</p>
-      <p><strong>01　構造の生成</strong>　ノイズから構造ができる様子は模式図です。PD-L1の表面は、水素を除く各原子のファンデルワールス球で近似しました。バインダーとの最短重原子間距離が4 Å以下の17残基を金色で示しています。</p>
-      <p>金色は実験構造での接触を示します。結合エネルギーへの寄与は評価しておらず、モデルの入力条件にも使っていません。「全体を見る」では両方の鎖を球で表示します。形のかみ合いを数値で評価する機能はありません。</p>
-      <p><strong>02　原子の配置</strong>　実験で得られた重原子の座標を表示します。窒素と酸素の原子間距離が3.5 Å未満のペアを金色の点線で結びます。</p>
-      <p><strong>03　グラフ表現</strong>　Cα原子間の距離を求め、選んだ残基を除いて近い順にk個の残基を表示します。各ペアについて25通りの原子間距離とRBF特徴量を計算します。残基間で情報が伝わる様子は模式図です。</p>
-      <p><strong>04　配列の設計</strong>　ProteinMPNNは構造を条件にアミノ酸の種類を予測します。ここで表示する配列はPDBに記録された参照配列です。配列が順に現れる演出と側鎖の候補は説明用です。側鎖の向きは、N・Cα・Cの座標から求めた仮想のCβをもとに描いています。</p>
+      <p><strong>参照した構造</strong>　PDB 8ZNLには、バインダー（鎖A、58残基）とヒトPD-L1（鎖B、114残基）が含まれます。リボンは実験で得られた座標から描きました。展示中にAIモデルは実行していません。</p>
+      <p><strong>01　構造の生成</strong>　ノイズから形が現れる過程は模式図です。PD-L1の表面は、水素を除く各原子のファンデルワールス球で近似しました。バインダーとの最短重原子間距離が4 Å以下の17残基を金色で示しています。</p>
+      <p>金色は、実験構造でバインダーに接する残基を示します。結合エネルギーへの寄与は評価しておらず、モデルの入力条件にも使っていません。「全体を見る」では、両方の鎖を球で表示します。形のかみ合いを数値で評価する機能はありません。</p>
+      <p><strong>02　原子の配置</strong>　実験で得られた重原子の座標を表示します。窒素原子と酸素原子の距離が3.5 Å未満のとき、2つの原子を金色の点線で結びます。</p>
+      <p><strong>03　グラフ表現</strong>　Cα原子間の距離をもとに、選んだ残基を除いて近い順にk個の残基を表示します。各ペアについて25通りの原子間距離とRBF特徴量を計算します。残基の間で情報が伝わる様子は模式図です。</p>
+      <p><strong>04　配列の設計</strong>　ProteinMPNNは、構造をもとにアミノ酸の種類を予測します。展示の配列はPDBに記録された参照配列です。文字が順に現れる演出と側鎖の候補は、説明のために用意しました。側鎖の向きは、N・Cα・Cの座標から求めた仮想のCβをもとに描いています。</p>
       <p><strong>05　構造の比較</strong>　標的の位置を固定し、バインダーの座標を人工的にずらした例を表示します。元の構造とずらした構造を重ね直さずに、対応するCα原子の位置のずれ（RMSD）をÅ単位で計算します。</p>
     </details>
   </section>
@@ -1028,11 +1027,11 @@
   </div>
 
   <script defer src="assets/js/flux.js?v=3"></script>
-  <script type="module" src="assets/js/opening/index.mjs?v=plume"></script>
-  <script type="module" src="assets/js/plate.mjs"></script>
-  <script type="module" src="assets/js/chain.mjs"></script>
-  <script defer src="assets/js/exhibition.js"></script>
-  <script type="module" src="assets/js/design.js?v=2"></script>
+  <script type="module" src="assets/js/opening/index.mjs?v=curiosity"></script>
+  <script type="module" src="assets/js/plate.mjs?v=2"></script>
+  <script type="module" src="assets/js/chain.mjs?v=2"></script>
+  <script defer src="assets/js/exhibition.js?v=2"></script>
+  <script type="module" src="assets/js/design.js?v=3"></script>
 </body>
 
 </html>

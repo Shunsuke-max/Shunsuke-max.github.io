@@ -16,7 +16,12 @@ export async function verifyOpening(browser) {
       await page.route('https://**', route => route.abort());
       await page.goto(home);
       await page.locator('.opening.ready').waitFor();
-      await page.locator('.profile-actions [href="#foldlens"]').click();
+      await page.getByRole('link', {name: '作品を見る', exact: true}).click();
+      assert.equal(hash(), '#works');
+      assert.equal(await page.evaluate(() => document.activeElement.id), 'works-title');
+      await page.locator('.selected-works a[href="#work-foldlens"]').click();
+      assert.equal(hash(), '#work-foldlens');
+      await page.locator('#work-foldlens a[href="#foldlens"]').click();
       assert.equal(hash(), '#foldlens');
       assert.deepEqual([...frames], ['v00.webp'], 'Load only the overview on entry');
       const delta = await page.locator('.fold-nav [data-go="4"]').evaluate(button => {
@@ -59,10 +64,18 @@ export async function verifyOpening(browser) {
       const range = page.locator('#chain-range');
       const fold = page.locator('#chain-toggle');
       const image = () => chain.evaluate(c => c.toDataURL());
+      const lead = page.locator('#chain-lead');
+      const result = page.locator('#chain-result');
+      assert.match(await lead.innerText(), /8番目と46番目/);
+      assert.equal(await result.textContent(), '');
+      const toggleY = (await fold.boundingBox()).y;
       const open = await image();
       await fold.click();
       await page.waitForFunction(() => document.querySelector('#chain-range').value === '1000');
-      assert.match(await page.locator('#chain-lead').innerText(), /すぐ近く/);
+      assert.ok(await lead.isHidden());
+      assert.match(await result.textContent(), /8番目と46番目/);
+      assert.match(await fold.innerText(), /もう一度広げる/);
+      assert.ok(Math.abs((await fold.boundingBox()).y - toggleY) < 1, 'Folding does not shift the button');
       const closed = await image();
       assert.ok(open !== closed);
       await chain.press('ArrowLeft');
@@ -74,6 +87,8 @@ export async function verifyOpening(browser) {
       await fold.click();
       await page.waitForFunction(() => document.querySelector('#chain-range').value === '0');
       assert.equal(await range.getAttribute('aria-valuetext'), '広げた状態');
+      assert.ok(await lead.isVisible());
+      assert.equal(await result.textContent(), '');
       await range.fill('500');
       assert.equal(await range.getAttribute('aria-valuetext'), '50%');
       await range.press('End');

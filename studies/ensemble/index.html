@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>標準検査のあとに残った原子の衝突 | Shunsuke Asai · Morphē</title>
-<meta name="description" content="AIが作った8つの形は、すべて標準検査を通りました。もう一度、鎖をまたいで原子の距離を測ると、2つの形で原子が近づきすぎていました。">
+<title>標準検査の後に見つかった原子の衝突 | Shunsuke Asai · Morphē</title>
+<meta name="description" content="BioEmu-2の標準検査を通った8件の構造を、原子間の距離に着目して調べ直しました。2件で見つかった衝突と、接触数との関係を紹介します。">
 <link rel="canonical" href="https://shunsuke-max.github.io/studies/ensemble/">
-<meta property="og:title" content="標準検査のあとに残った原子の衝突 | Morphē">
-<meta property="og:description" content="AIが作った8つの形は、すべて標準検査を通りました。もう一度、鎖をまたいで原子の距離を測ると、2つの形で原子が近づきすぎていました。">
+<meta property="og:title" content="標準検査の後に見つかった原子の衝突 | Morphē">
+<meta property="og:description" content="BioEmu-2の標準検査を通った8件の構造を、原子間の距離に着目して調べ直しました。2件で見つかった衝突と、接触数との関係を紹介します。">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://shunsuke-max.github.io/studies/ensemble/">
 <meta property="og:image" content="https://shunsuke-max.github.io/assets/8znl.webp">
@@ -16,33 +16,33 @@
 <link rel="stylesheet" href="../../assets/css/study.css">
 </head>
 <body>
-<header class="reading-head"><a class="wordmark" href="../../">Morphē</a><a href="../../#works" lang="ja">← 一覧へ</a></header>
+<header class="reading-head"><a class="wordmark" href="../../">Morphē</a><a href="../../#works" lang="ja">← 作品一覧へ</a></header>
 <main>
   <p class="label" lang="en">04 / BioEmu-2</p>
-  <h1><span>標準検査のあとに</span><span>残った原子の衝突</span></h1>
-  <p class="intro">AIが作った8つの形は、すべて標準検査を通りました。もう一度、鎖をまたいで原子の距離を測ると、2つの形で原子が近づきすぎていました。</p>
+  <h1><span>標準検査の後に</span><span>見つかった原子の衝突</span></h1>
+  <p class="intro">BioEmu-2が生成した8件の構造は、すべて標準検査を通りました。異なる鎖の原子同士の距離を調べ直すと、2件で衝突が見つかりました。</p>
 <figure>
-    <figcaption>図1　同じ8構造を異なる基準で調べた結果</figcaption>
+    <figcaption>図1　同じ8件の構造を2つの基準で検査した結果</figcaption>
     <div class="strip"><strong>標準検査を通過　8 / 8</strong><div aria-hidden="true"><i>✓</i><i>✓</i><i>✓</i><i>✓</i><i>✓</i><i>✓</i><i>✓</i><i>✓</i></div></div>
-    <div class="strip"><strong>追加検査で衝突を検出　2 / 8</strong><div aria-hidden="true"><i class="hit">1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i class="hit">8</i></div></div>
-    <p class="note">構造1と8が該当。番号は左から1始まりで、公開記録のFrame 0〜7に対応します。標準検査はBioEmu-2の<code>check_physicality</code>、追加検査は鎖をまたぐ重原子間距離を使った独自の判定です。</p>
+    <div class="strip"><strong>追加検査で衝突あり　2 / 8</strong><div aria-hidden="true"><i class="hit">1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i class="hit">8</i></div></div>
+    <p class="note">衝突が見つかったのは構造1と8です。左から順に付けた番号1〜8は、公開記録のFrame 0〜7に対応します。標準検査にはBioEmu-2の<code>check_physicality</code>を使い、追加検査では異なる鎖の重原子間の距離に独自の基準を設けました。</p>
   </figure>
   <table>
-    <caption>表1　追加検査で検出した鎖間の最短距離</caption>
+    <caption>表1　衝突が見つかった2件の最短原子間距離</caption>
     <thead><tr><th scope="col">構造</th><th scope="col">原子対（鎖A / 鎖B）</th><th scope="col">距離</th></tr></thead>
     <tbody><tr><th scope="row">1</th><td>179.O / 282.OE1</td><td>2.02 Å</td></tr><tr><th scope="row">8</th><td>176.CE1 / 48.CE</td><td>1.62 Å</td></tr></tbody>
   </table>
   <section>
-    <h2>近接と衝突を別々に数える</h2>
-    <p>BioEmu-2でVAMP721とPICALM1aの組み合わせを8通り生成し、2本の鎖がどこで近づくかを調べました。</p>
-    <p>鎖をまたぐCα原子の距離が8 Å未満のペアを接触として数えました。最も多かったのは構造6の110ペアです。</p>
-    <p>次に、水素以外の原子をすべて調べ、距離が2.2 Å未満のときに衝突としました。衝突が見つかったのは、接触数が84ペアの構造1と80ペアの構造8でした。</p>
+    <h2>接触の多さと、衝突の有無</h2>
+    <p>BioEmu-2でVAMP721とPICALM1aの複合体を8通り生成し、2本の鎖がどこで近づくかを調べました。</p>
+    <p>異なる鎖のCα原子同士が8 Å未満の距離にあるとき、そのペアを接触として数えました。接触が最も多かったのは構造6の110ペアです。</p>
+    <p>次に、異なる鎖にある水素以外の原子をすべて調べ、距離が2.2 Å未満のペアを衝突と判定しました。衝突が見つかったのは、接触数が84ペアの構造1と80ペアの構造8でした。</p>
   </section>
   <section>
-    <h2>表面積と二次構造の読み方</h2>
-    <p>2本の鎖が組み合わさると、水に触れる面が減ります。隠れる面積を計算すると、片側あたり平均2,411.3 Å²でした。</p>
-    <p>VAMP721の136–185残基で、DSSPがαヘリックス（H）と判定した割合は、複合体8構造で平均70.2%、別に計算した単独100構造で平均9.1%でした。標本数と計算条件が異なり、この差を結合の効果とは解釈できません。</p>
-    <p><a href="https://github.com/Shunsuke-max/vamp721-structural-ensemble">図表の出典と計算条件 ↗</a>　<a href="https://github.com/Shunsuke-max/vamp721-structural-ensemble/blob/main/src/ensemble_metrics.py">解析モジュール ↗</a></p>
+    <h2>水に触れる面積とαヘリックスの割合</h2>
+    <p>2本の鎖が組み合わさると、水に触れる表面積が減ります。隠れた面積は、片側あたり平均2,411.3 Å²でした。</p>
+    <p>VAMP721の136〜185番目の残基のうち、DSSPがαヘリックス（H）と判定した割合を調べました。複合体8件では平均70.2%、別に計算した単独の構造100件では平均9.1%でした。標本数も計算条件も異なるため、この差が結合によるものとは言えません。</p>
+    <p><a href="https://github.com/Shunsuke-max/vamp721-structural-ensemble">図表の出典と計算条件 ↗</a>　<a href="https://github.com/Shunsuke-max/vamp721-structural-ensemble/blob/main/src/ensemble_metrics.py">解析コード ↗</a></p>
   </section>
 </main>
 <footer class="footer"><a href="../../#work-ensemble" lang="ja">← ポートフォリオに戻る</a><a href="https://github.com/Shunsuke-max">Shunsuke Asai ↗</a></footer>
