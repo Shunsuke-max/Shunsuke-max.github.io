@@ -1,0 +1,220 @@
+/* Morphē · Plume. Register live type against the dot already in each plate.
+   The same coordinates drive the light on the thread. The images are never distorted. */
+.opening .mast[data-section=intro] {
+  --pad: 4.23vw;
+  color: #04292e;
+}
+.opening .mast[data-section=intro] .mast-wrap::before, .opening #home::before { content: none }
+.opening .mast[data-section=intro] .brand { letter-spacing: -.06em; }
+.opening .mast[data-section=intro] .signature { font-size: clamp(.85rem,1.22vw,1.38rem); }
+.opening .mast[data-section=intro] .main-nav { gap: clamp(20px,2.73vw,50px); font-size: clamp(.9rem,1.22vw,1.38rem); }
+.opening .mast[data-section=intro] .main-nav a { letter-spacing: .004em; }
+.opening .mast[data-section=intro] .main-nav .github { display: inline-flex; }
+.opening .mast .plume-menu { display:none }
+.opening #home {
+  container-type: inline-size;
+  --paper-plume: #effaf6;
+  --ink-plume: #03272e;
+  --inset: 4.23vw;
+  --px: 45.82vw;
+  --py: 45.96svh;
+  --art: max(100vw,140.56svh);
+  --aw: 1487;
+  --ah: 1058;
+  --x: 681.4;
+  --y: 486.3;
+  --size: calc((var(--px) - var(--inset)) / 3.89);
+  display: block;
+  padding: 0;
+  isolation: isolate;
+  overflow: hidden;
+  background: var(--paper-plume);
+  color: var(--ink-plume);
+}
+.opening #home .flux-art {
+  position: absolute;
+  left: calc(var(--px) - var(--art) * var(--x) / var(--aw));
+  top: calc(var(--py) - var(--art) * var(--y) / var(--aw));
+  width: var(--art);
+  height: calc(var(--art) * var(--ah) / var(--aw));
+  max-width:none;
+  bottom:auto;
+  right:auto;
+  transform:none;
+}
+.opening #home .flux-art > *, .opening #home .flux-art img {
+  -webkit-mask-image: none;
+  mask-image: none;
+  object-fit: contain;
+  width: 100%; height: 100%;
+  inset:0; margin:0;
+  transform:none; max-width:none;
+}
+.opening #home .profile-copy {
+  position: absolute;
+  top: calc(var(--py) - var(--size) * 1.529);
+  left: var(--inset);
+  max-width:calc(100% - var(--inset) * 2);
+  color:inherit;
+}
+.opening #home h1 {
+  font:400 var(--size)/.842 var(--latin);
+  font-kerning:normal;
+  letter-spacing:-.061em;
+  margin:0 0 0 -.061em;
+  white-space:nowrap;
+  text-rendering:geometricPrecision;
+}
+.opening #home h1::first-line {letter-spacing:-.052em}
+#home .period {color:transparent}
+#home .phone {display:none}
+.opening #home p {
+  font-size:clamp(.86rem,1.50vw,1.73rem);
+  letter-spacing:.05em;
+  line-height:1.81;
+  margin:clamp(20px,min(2.79vw,4svh),58px) 0 0;
+  text-wrap:wrap;
+}
+.opening #home .profile-actions {
+  margin-top:clamp(16px,min(3.05vw,4.5svh),66px);
+  font-size:clamp(1.05rem,1.84vw,2.12rem);
+}
+.opening #home .profile-actions a {
+  line-height:1.4;
+  scroll-margin-block-start:50svh;
+  padding:.12em 0 .26em;
+  gap:1.38em;
+  letter-spacing:-.008em;
+  border-bottom:1.3px solid;
+  transition: color .25s;
+}
+.opening #home .profile-actions a .plume-arrow {
+  flex-shrink:0;
+  width:1.46em; height:1.46em;
+  background:currentColor;
+  mask:url("./arrow-right.svg") center/contain no-repeat;
+  transition:transform .45s cubic-bezier(.22,.7,.2,1);
+}
+.opening #home .profile-actions a::after {bottom:-1px;height:2px}
+.opening #home .profile-actions a:is(:hover,:focus-visible) .plume-arrow {transform:translateX(.17em)}
+.opening #home .flux-control {
+  left:var(--inset);
+  /* Keep the scroll-driven opening at rest when a browser centers focused elements. */
+  scroll-margin-block-start:100svh;
+  bottom:clamp(22px,5.36svh,72px);
+  font-size:clamp(.86rem,1.16vw,1.3rem);
+  line-height:1.15;
+  letter-spacing:-.017em;
+  padding:0; background:transparent; gap:0;
+}
+.opening #home .flux-control svg {width:clamp(44px,3.2vw,58px);height:auto;aspect-ratio:1;border:1px solid #2c5154;margin-right:1em;padding:.72em}
+.opening #home .flux-divider {width:2.14em; margin:0 .94em; background:#557478;}
+
+/* Keep a steady optical margin at either side of a laptop-size viewport. */
+@media (min-aspect-ratio: 17/10) {
+  .opening #home { --art: min(100vw, 189svh); --px: calc(100vw - .5418 * var(--art)); --py: 46.6svh; }
+  .opening #home .profile-copy {left:max(var(--inset),calc(var(--px) - 80svh));}
+  .opening #home { --size: min(calc((var(--px) - var(--inset)) / 3.89),20.565svh); }
+  .opening #home p {font-size:clamp(.79rem,min(1.48vw,2.68svh),1.6rem)}
+  .opening #home .profile-actions { font-size:clamp(1rem,min(1.73vw,3.16svh),1.96rem); }
+}
+@media (max-width:1080px) {
+  .opening .mast[data-section=intro] .main-nav {gap:1.95vw;font-size:.88rem}
+  .opening .mast[data-section=intro] .signature {font-size:.84rem}
+  .opening #home .profile-actions a {gap:1em}
+}
+@media (min-aspect-ratio:1/1) and (max-aspect-ratio:6/5) {
+  .opening #home {--px:49vw}
+  .opening #home .flux-control {font-size:.8rem}
+  .opening #home .flux-divider {width:1.5em; margin-inline:.5em}
+}
+@media (max-width:900px) {
+  .opening .mast[data-section=intro] .main-nav {gap:1.6vw;font-size:.83rem}
+  .opening .mast[data-section=intro] .brand {font-size:1.47rem}
+  .opening .mast[data-section=intro] .signature {margin-left:.9em;padding-left:.9em}
+}
+@media (max-width:760px) {
+  .opening .mast:not([data-section=fold]) {--pad:5.8vw}
+  .opening .mast:not([data-section=fold]) .mast-wrap {gap:4vw}
+  .opening .mast:not([data-section=fold]) .brand {font-size:clamp(1.3rem,5.75vw,1.64rem);display:flex;flex-direction:column;align-items:flex-start}
+  .opening .mast:not([data-section=fold]) .signature {padding:0;border:0;margin:.35em 0 0 0;font-size:clamp(.68rem,2.89vw,.82rem);letter-spacing:.015em}
+  .opening .mast:not([data-section=fold]) .main-nav {gap:4.5vw;font-size:.94rem}
+  .opening .mast:not([data-section=fold]):not(.menu-open):has(.plume-menu:not([hidden])) .main-nav > a:not(:first-child,:last-child) {display:none}
+  .opening .mast:has(.plume-menu[hidden]) .main-nav {flex-wrap:wrap;gap:0 3vw;font-size:.77rem}
+  .opening .mast:has(.plume-menu[hidden]) .main-nav a {min-height:25px;height:50%}
+  .opening .mast:not([data-section=fold]) .main-nav > a:is(:first-child,:last-child){display:inline-flex}
+  .opening .mast:not([data-section=fold]) .plume-menu {
+    display:flex;align-items:center;justify-content:center;
+    height:44px;width:44px;margin-right:-9px;
+  }
+  .plume-menu::before {
+    content:""; width:25px; height:25px; background:currentColor;
+    mask:url("./list.svg") center/contain no-repeat;
+  }
+  .plume-menu[aria-expanded=true]::before {mask-image:url("./x.svg")}
+  .opening .mast:not([data-section=fold]).menu-open {background:#f3fcf9!important}
+  .opening .mast:not([data-section=fold]).menu-open .main-nav {
+    display:flex;position:absolute;top:100%;inset-inline:calc(-1 * var(--pad));
+    flex-direction:column;align-items:stretch;gap:0;
+    padding:8px var(--pad) 22px;height:auto;
+    background:#f3fcf9;
+    border-bottom:1px solid #aacbc2;
+    max-height:calc(100svh - var(--head));
+    overflow:auto;
+  }
+  .opening .mast:not([data-section=fold]).menu-open .main-nav a {
+    display:flex;min-height:48px;height:auto;
+    font-size:1.04rem;
+    border-top:1px solid #c0dad4;
+  }
+  .opening .mast:not([data-section=fold]).menu-open .main-nav a span{display:inline}
+}
+@media (max-aspect-ratio:1/1) {
+  .opening #home {
+    --inset:5.8vw;
+    --art:max(100cqw,60svh);
+    --aw:971; --ah:1619; --x:742; --y:431;
+    --px:calc(100cqw - var(--art) * .23584);
+    --py:clamp(31svh,calc(11svh + 32vw),43svh);
+    --size:calc((var(--px) - var(--inset)) / 3.89);
+    --paper-plume: #f0fbf7;
+  }
+  .opening #home p {font-size:clamp(.8125rem,min(3.75vw,2.28svh),1.4rem);line-height:1.76;letter-spacing:.009em;margin-top:clamp(16px,2.5svh,32px)}
+  .opening #home .profile-actions {font-size:clamp(1rem,min(4.25vw,2.55svh),1.58rem);margin-top:clamp(12px,2.29svh,37px)}
+  .opening #home .profile-actions a {gap:.86em}
+  .opening #home h1 {letter-spacing:-.057em}
+  .opening #home .flux-control {padding:0;bottom:max(22px,env(safe-area-inset-bottom));background:var(--paper-plume);border-radius:50%;font-size:0;line-height:0;color:var(--ink-plume)}
+  .opening #home .flux-control span {display:none}
+  .opening #home .flux-control svg {border:0;margin:0;padding:11px;width:44px}
+}
+@media (max-aspect-ratio:1/1) and (max-width:600px) {
+  #home .phone {display:inline}
+  #home .wide {display:none}
+}
+@media (max-aspect-ratio:1/1) and (max-height:720px) {
+  .opening #home {--py:max(32svh,calc(83px + 28vw))}
+  .opening #home p {margin-top:1.8svh;line-height:1.64}
+  .opening #home .profile-actions {margin-top:1.1svh}
+}
+@media (orientation:landscape) and (max-height:545px) {
+  .opening {--head:56px}
+  .opening #home {--py:49svh;--size:min(calc((var(--px) - var(--inset)) / 3.89),18svh)}
+  .opening #home .profile-copy {left:calc(var(--px) - 3.89 * var(--size))}
+  .opening #home p {margin-top:2.5svh;font-size:clamp(.72rem,2.46svh,.875rem);letter-spacing:0;line-height:1.57}
+  .opening #home .profile-actions {margin-top:1svh;font-size:.9rem}
+  .opening #home .flux-control {left:auto; right:var(--inset);bottom:4svh;font-size:0;background:var(--paper-plume);border-radius:50%}
+  .opening #home .flux-control span {display:none}
+  .opening #home .flux-control svg {margin:0;border:0;padding:11px;width:44px}
+  .opening .mast:not([data-section=fold]) .signature {display:none}
+}
+@media (min-aspect-ratio: 189/100) {
+  .opening #home .flux-art {mask-image:linear-gradient(to right, transparent, black 14%)}
+}
+@media print, (forced-colors:active) {
+  .opening #home .period {color:inherit}
+  .opening #home .flux-control {display:none}
+}
+.opening #home.no-plate .period {color:#c33c33}
+@media (prefers-reduced-motion:reduce) {
+  .opening #home .profile-actions a .plume-arrow {transition:none;transform:none}
+}

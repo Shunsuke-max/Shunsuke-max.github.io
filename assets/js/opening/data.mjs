@@ -15,7 +15,6 @@ function loadFile(name, bytes) {
 }
 
 export const displayData = loadFile('display.bin', 2962 * 7 * 5 * 2);
-export const plumeData = loadFile('guide.bin', 16 * 3 * 192 * 9 * 2);
 
 export function frameUrl(index) {
   const name = 'v' + String(index).padStart(2, '0') + '.webp';

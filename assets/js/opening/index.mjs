@@ -1,5 +1,5 @@
 import { createScene } from './scene.mjs';
-import { linkArt, envelope } from './field.mjs';
+import { linkArt, envelope } from './field.mjs?v=plume';
 import { clamp01, lerp, smooth } from './projection.mjs';
 import { setupWorks } from './works.mjs';
 
@@ -16,14 +16,14 @@ function mount(root) {
  const scene=createScene($('.whole'),$('#plane'),$('#dust'),all('.specimens canvas'),request);
  let current=-1,stage=-1,model=0,az=0,el=0,drag,layout,raf=0,travel=null,prior=-1,quiet=0;
  let previousY=-1,deltaY=0,returnFrame=0;
- const intro=$('#home'),film=$('#film-plume'),works=$('#works'),foot=$('footer');
+ const intro=$('#home'),works=$('#works'),foot=$('footer');
  let held;
  function motor(visible) {
    if (held === !visible) return;
    held = !visible;
    intro.dispatchEvent(new CustomEvent('fluxhold', {detail: held}));
  }
- const transfer = linkArt($('#transfer'), intro, $('.flux-art'), film, request, reduced);
+ const transfer = linkArt($('#transfer'), intro, $('.flux-art'), request, reduced);
  const workLink=$('.main-nav [data-way=works]');
  let expanded=false;
  const workTop=()=>Math.round(works.getBoundingClientRect().top+scrollY);
@@ -113,7 +113,7 @@ function mount(root) {
      const lift=1-smooth(.31,.79,introTime);
      bar.style.background=atWorks?'#e8f8f6':'transparent';
      bar.style.color='#09282d';
-     theme.content=atWorks?'#e8f8f6':'#e5f9f0';
+     theme.content=atWorks?'#e8f8f6':'#f0fbf7';
      room.style.background=atWorks?paper:'rgb('+[255-14*lift,255-3*lift,255-4*lift].join(',')+')';
      root.dataset.mode='paper';
    }

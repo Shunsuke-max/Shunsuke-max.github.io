@@ -54,6 +54,17 @@ export async function verifyPortfolio(browser) {
       const profile = page.locator('.profile-actions');
       const buttons = await profile.boundingBox();
       assert.ok(buttons.y + buttons.height <= height, 'Primary links above fold at ' + width);
+      assert.equal(await profile.locator('a').count(), 1);
+      assert.equal(await profile.locator('a').getAttribute('href'), '#foldlens');
+      if (width <= 760) {
+        const menu = page.getByRole('button', { name: 'メニューを開く' });
+        await menu.click();
+        assert.equal(await page.locator('#site-nav a:visible').count(), 6);
+        await page.keyboard.press('Escape');
+        assert.equal(await menu.getAttribute('aria-expanded'), 'false');
+        assert.ok(await menu.evaluate(b => b === document.activeElement));
+        await menu.click();
+      }
       await page.locator('.main-nav a[href="#about"]').click();
       const statement = page.locator('#about .about-statement');
       await statement.locator('img').evaluate(img => img.decode());
@@ -71,7 +82,7 @@ export async function verifyPortfolio(browser) {
       const captions = ['phaseTitle', 'phaseText', 'partTitle', 'partCaption', 'foldCaption', 'ensembleFrame'];
       const readCaptions = () => page.evaluate(ids => ids.map(id => document.getElementById(id).textContent.trim()), captions);
       const initial = await readCaptions();
-      await profile.locator('a').first().click();
+      await page.locator('.main-nav [data-way=works]').click();
       assert.equal(new URL(page.url()).hash, '#works');
       const cover = page.locator('#covers img.visible');
       const dimensions = await cover.evaluate(async image => {
