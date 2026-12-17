@@ -19,6 +19,12 @@ export async function verifyOpening(browser) {
       await page.locator('.profile-actions [href="#foldlens"]').click();
       assert.equal(hash(), '#foldlens');
       assert.deepEqual([...frames], ['v00.webp'], 'Load only the overview on entry');
+      const delta = await page.locator('.fold-nav [data-go="4"]').evaluate(button => {
+        const before = scrollY;
+        button.scrollIntoView({ block: 'center', behavior: 'instant' });
+        return Math.abs(scrollY - before);
+      });
+      assert.ok(delta <= 2, 'Centering a sticky navigation control keeps the current scene');
       await page.locator(width === 1440 ? '.zoom' : '.a-dek .explore-next').click();
       assert.equal(hash(), '#foldlens-observe');
       await page.locator('#plane').waitFor();

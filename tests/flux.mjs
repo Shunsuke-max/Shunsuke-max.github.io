@@ -1,10 +1,8 @@
 import assert from 'node:assert/strict';
 
 const home = 'http://127.0.0.1:4173/';
-const playing = (page, id) => page.waitForFunction(id => {
-  const film = document.getElementById(id);
-  return film.muted && film.currentTime > 0 && !film.paused && film.classList.contains('ready');
-}, id);
+const state = (page, name) => page.locator('#plume-light[data-state="' + name + '"]').waitFor({state: 'attached'});
+const lightFrame = canvas => canvas.toDataURL();
 
 export async function verifyFlux(browser) {
   for (const reduced of [false, true]) {
@@ -17,21 +15,32 @@ export async function verifyFlux(browser) {
     try {
       await page.route('https://**', route => route.abort());
       await page.goto(home);
-      const plume = page.locator('#film-plume');
+      const plume = page.locator('#plume-light');
       const control = page.locator('.profile .flux-control');
+      const cover = page.locator('.profile picture img');
+      assert.ok((await cover.evaluate(img => img.currentSrc)).endsWith(reduced ? 'plume-tall.webp' : 'plume-wide.webp'));
       if (reduced) {
-        assert.equal(await plume.getAttribute('src'), null);
+        await state(page, 'paused');
+        assert.match(await control.getAttribute('aria-label'), /再生/);
         await control.press('Enter');
       }
-      await playing(page, 'film-plume');
+      await state(page, 'playing');
       assert.equal(await page.locator('#film-tide').getAttribute('src'), null);
       assert.match(await control.getAttribute('aria-label'), /一時停止/);
+      const first = await plume.evaluate(lightFrame);
+      await page.waitForFunction(frame => document.querySelector('#plume-light').toDataURL() !== frame, first);
       await control.press('Space');
-      assert.ok(await plume.evaluate(v => v.paused));
+      await state(page, 'paused');
       assert.match(await control.getAttribute('aria-label'), /再生/);
+      const stopped = await plume.evaluate(lightFrame);
+      await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+      assert.ok(await plume.evaluate(lightFrame) === stopped, 'Manual pause freezes the canvas');
+      assert.equal(await page.evaluate(() => scrollY), 0);
       if (!reduced) {
         await control.click();
-        await playing(page, 'film-plume');
+        await state(page, 'playing');
+      } else {
+        await page.getByRole('button', { name: 'メニューを開く' }).click();
       }
       await page.locator('.top a[href="#research"]').click();
       assert.equal(new URL(page.url()).hash, '#research');
@@ -40,45 +49,50 @@ export async function verifyFlux(browser) {
         assert.equal(await page.locator('#film-tide').getAttribute('src'), null);
         await page.locator('#research .flux-control').click();
       }
-      await playing(page, 'film-tide');
-      assert.ok(await plume.evaluate(v => v.paused));
+      await page.waitForFunction(() => {
+        const film = document.getElementById('film-tide');
+        return film.muted && film.currentTime > 0 && !film.paused && film.classList.contains('ready');
+      });
+      await state(page, reduced ? 'paused' : 'held');
       assert.deepEqual(await page.locator('#research a').evaluateAll(links => links.map(a => a.pathname)),
         ['/studies/foldlens/', '/studies/ensemble/']);
       await page.evaluate(() => scrollTo(0, 0));
       await page.waitForFunction(() => document.getElementById('film-tide').paused);
-      if (reduced) assert.ok(await plume.evaluate(v => v.paused), 'Respect a manual pause');
-      else await playing(page, 'film-plume');
+      await state(page, reduced ? 'paused' : 'playing');
       assert.deepEqual(errors, []);
-      console.log('In Flux media and navigation passed, reduced motion', reduced);
+      console.log('Plume light, Tide playback and navigation passed, reduced motion', reduced);
     } finally {
       await page.close();
     }
   }
 
-  // Keep the same layout and pixel density. Only change the network estimate.
-  for (const downlink of [10, 2]) {
+  for (const saveData of [false, true]) {
     const page = await browser.newPage({
       viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2, reducedMotion: 'no-preference'
     });
     try {
-      await page.addInitScript(downlink => {
+      await page.addInitScript(saveData => {
         Object.defineProperty(navigator, 'connection', {
-          value: Object.assign(new EventTarget(), { downlink, effectiveType: '4g', saveData: false })
+          value: Object.assign(new EventTarget(), { downlink: saveData ? 2 : 10, effectiveType: '4g', saveData })
         });
-      }, downlink);
-      const films = new Set();
+      }, saveData);
+      const media = [];
       page.on('request', request => {
         const path = new URL(request.url()).pathname;
-        if (/\/flux\/plume.*\.(mp4|webm)$/.test(path)) films.add(path);
+        if (/\/(plume|flux)\/plume.*\.(mp4|webm|webp)$/.test(path)) media.push(path);
       });
       await page.route('https://**', route => route.abort());
       await page.goto(home);
-      await playing(page, 'film-plume');
-      const width = await page.locator('#film-plume').evaluate(video => video.videoWidth);
-      assert.equal(width, downlink === 10 ? 2880 : 1440);
-      assert.equal(films.size, 1, 'Fetch only the selected film');
-      assert.match(await page.locator('.profile img').evaluate(img => img.currentSrc), /plume-2880\.webp$/);
-      console.log('In Flux desktop playback passed', downlink, 'Mbps', width, 'px');
+      await state(page, saveData ? 'paused' : 'playing');
+      assert.deepEqual(media, ['/assets/plume/plume-wide.webp']);
+      await page.setViewportSize({width:390, height:844});
+      await page.waitForFunction(() => {
+        const img = document.querySelector('#home picture img');
+        return img.complete && img.naturalWidth && img.currentSrc.endsWith('plume-tall.webp');
+      });
+      await state(page, saveData ? 'paused' : 'playing');
+      assert.deepEqual(media, ['/assets/plume/plume-wide.webp', '/assets/plume/plume-tall.webp']);
+      console.log('Only the matching cover loads, saveData', saveData);
     } finally {
       await page.close();
     }

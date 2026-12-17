@@ -8,7 +8,7 @@
 <title>Morphē | Shunsuke Asai の研究・開発ポートフォリオ</title>
 <link rel="icon" href="assets/morphe-favicon.png" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="assets/morphe-favicon.png">
-<meta name="theme-color" content="#e4faf0">
+<meta name="theme-color" content="#f0fbf7">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Morphē | Shunsuke Asai の研究・開発ポートフォリオ">
 <meta property="og:description" content="Shunsuke Asaiの研究・開発ポートフォリオ。タンパク質の形を重ねて比べるFoldLensや、鎖を折りたためる3D展示を体験できます。">
@@ -30,6 +30,8 @@
 <link rel="stylesheet" href="assets/css/foldlens.css">
 <link rel="stylesheet" href="assets/css/selected.css">
 <link rel="stylesheet" href="assets/css/explore.css">
+<link rel="stylesheet" href="assets/plume/cover.css">
+<script type="module" src="assets/plume/cover.js"></script>
 </head>
 
 <body>
@@ -43,7 +45,7 @@
     <a class="wordmark" href="./">Morphē</a>
     <span class="signature" lang="en">Shunsuke Asai</span>
   </div>
-  <nav class="main-nav" aria-label="メインナビゲーション">
+  <nav id="site-nav" class="main-nav" aria-label="メインナビゲーション">
     <a href="#works" data-way="works">作品</a>
     <a href="#research">研究<span>ノート</span></a>
     <a href="#designJourney">3D展示</a>
@@ -51,6 +53,7 @@
     <a class="github" href="https://github.com/Shunsuke-max" target="_blank" rel="noopener">GitHub <svg class="i" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 22V2M4 10L12 2l8 8" transform="rotate(45 12 12)"/></svg></a>
     <a href="en/" lang="en" hreflang="en" aria-label="English summary">EN</a>
   </nav>
+  <button type="button" class="plume-menu" aria-controls="site-nav" aria-label="メニューを開く" aria-expanded="false" hidden></button>
   <nav class="fold-nav" aria-label="FoldLensの各章">
    <button data-go="0" aria-current="location" aria-controls="edition">概要</button>
    <button data-go="1" aria-controls="story">観察</button>
@@ -65,26 +68,22 @@
 <div id="journey">
  <div id="foldlens" aria-hidden="true"></div>
  <div class="room">
-<section class="profile" id="home" data-flux="plume" aria-labelledby="profile-name">
+<section class="profile" id="home" data-cover="plume" aria-labelledby="profile-name">
  <div class="flux-art" aria-hidden="true">
-      <picture>
-        <source media="(min-width: 801px)" sizes="max(100vw, 160vh)"
-          srcset="assets/flux/plume-1920.webp 1920w, assets/flux/plume-2880.webp 2880w">
-        <img src="assets/flux/plume.webp" srcset="assets/flux/plume-small.webp 1040w, assets/flux/plume.webp 1920w"
-          sizes="(max-width: 600px) 100vw, (orientation: portrait) 100vh, 100vw"
-          width="1920" height="1200" fetchpriority="high" alt="抽象造形〈羽〉">
-      </picture>
-   <video id="film-plume" muted loop playsinline preload="none" disablepictureinpicture></video>
+  <picture>
+   <source media="(max-aspect-ratio: 1/1)" srcset="assets/plume/plume-tall.webp" width="971" height="1619">
+   <img src="assets/plume/plume-wide.webp" width="1487" height="1058" fetchpriority="high" alt="珊瑚色の線が青緑色の羽につながる抽象造形〈Plume〉">
+  </picture>
+  <canvas id="plume-light" aria-hidden="true"></canvas>
  </div>
  <div class="profile-copy">
-  <h1 id="profile-name" tabindex="-1" lang="en">Proteins<br>in motion.</h1>
-  <p>薬学を学びながら、タンパク質の形を<br>触って楽しめる展示やツールを作っています。</p>
+  <h1 id="profile-name" tabindex="-1" lang="en">Proteins<br>in motion<span class="period">.</span></h1>
+  <p>薬学を学びながら、<br class="phone">タンパク質の形を<br class="wide">触って楽しめる<br class="phone">展示やツールを作っています。</p>
   <div class="profile-actions">
-   <a href="#works" data-way="works">代表作品を見る <svg class="i" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 22V2M4 10L12 2l8 8" transform="rotate(180 12 12)"/></svg></a>
-   <a href="#foldlens" data-way="fold">FoldLensを体験する <svg class="i" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 22V2M4 10L12 2l8 8" transform="rotate(135 12 12)"/></svg></a>
+   <a href="#foldlens" data-way="fold">FoldLensを体験する<span class="plume-arrow" aria-hidden="true"></span></a>
   </div>
  </div>
- <button class="flux-control" type="button" hidden aria-controls="film-plume" aria-label="Plume 羽（抽象造形）を再生">
+ <button class="flux-control" type="button" hidden aria-controls="plume-light" aria-label="Plume 羽の光を再生">
   <svg aria-hidden="true" viewBox="0 0 24 24">
    <path class="flux-play" d="M7 4.5 19 12 7 19.5Z"/>
    <path class="flux-pause" d="M7 4.5h3.35v15H7zm6.65 0H17v15h-3.35z"/>
@@ -1029,7 +1028,7 @@
   </div>
 
   <script defer src="assets/js/flux.js?v=3"></script>
-  <script type="module" src="assets/js/opening/index.mjs"></script>
+  <script type="module" src="assets/js/opening/index.mjs?v=plume"></script>
   <script type="module" src="assets/js/plate.mjs"></script>
   <script type="module" src="assets/js/chain.mjs"></script>
   <script defer src="assets/js/exhibition.js"></script>

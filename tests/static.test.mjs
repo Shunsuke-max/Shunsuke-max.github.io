@@ -4,7 +4,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { readdirSync } from 'node:fs';
 const html=readFileSync('index.html','utf8');
-const paths=['assets/css/explore.css','assets/js/chain.mjs','assets/css/opening.css','assets/css/foldlens.css','assets/css/selected.css','assets/js/opening/index.mjs','assets/js/flux.js','assets/css/flux.css','assets/fonts/dm-sans.woff','assets/js/plate.mjs','assets/8znl.webp','assets/css/portfolio.css','assets/css/base.css','assets/css/exhibition.css','assets/js/exhibition.js','assets/morphe-favicon.png','assets/js/design.js',...["assets/css/design/stage.css","assets/css/design/atomic.css","assets/css/design/graph.css","assets/css/design/refinements.css"]];
+const paths=['assets/plume/cover.css','assets/plume/cover.js','assets/css/explore.css','assets/js/chain.mjs','assets/css/opening.css','assets/css/foldlens.css','assets/css/selected.css','assets/js/opening/index.mjs','assets/js/flux.js','assets/css/flux.css','assets/fonts/dm-sans.woff','assets/js/plate.mjs','assets/8znl.webp','assets/css/portfolio.css','assets/css/base.css','assets/css/exhibition.css','assets/js/exhibition.js','assets/morphe-favicon.png','assets/js/design.js',...["assets/css/design/stage.css","assets/css/design/atomic.css","assets/css/design/graph.css","assets/css/design/refinements.css"]];
 const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);
 test('all local assets exist and are referenced',()=>{for(const p of paths){assert.ok(existsSync(p),p);assert.ok(html.includes(p),p);}assert.ok(existsSync('assets/data/8znl-ab.pdb'));assert.ok(readFileSync('assets/js/design/reference.mjs','utf8').includes('data/8znl-ab.pdb'));});
 test('IDs are unique and internal anchors resolve',()=>{assert.equal(new Set(ids).size,ids.length);for(const m of html.matchAll(/\bhref="#([^"]+)"/g))assert.ok(ids.includes(m[1]),m[1]);});
@@ -124,30 +124,50 @@ test('the mark, renderer and display font are self-hosted', async () => {
   assert.ok(!html.includes('fonts.googleapis.com'));
 });
 
-test('In Flux has local posters, muted inline loops and alternate encodings', () => {
+test('Tide retains local posters, muted inline playback and alternate encodings', () => {
   assert.ok(existsSync('assets/fonts/OFL-DMSans.txt'));
-  for (const name of ['plume', 'tide']) {
-    assert.ok(html.includes(`data-flux="${name}"`));
-    assert.ok(html.includes(`aria-controls="film-${name}"`));
-    const tag = html.match(new RegExp(`<video id="film-${name}"[^>]*>`))[0];
-    for (const attribute of ['muted', 'loop', 'playsinline', 'preload="none"']) assert.ok(tag.includes(attribute));
-    assert.doesNotMatch(tag, /src=|autoplay/);
-    for (const suffix of ['.webp', '-small.webp', '.mp4', '-small.mp4', '.webm']) {
-      const path = 'assets/flux/' + name + suffix;
-      assert.ok(existsSync(path), path);
-      if (suffix.endsWith('webp')) assert.ok(html.includes(path), path);
-    }
+  assert.ok(html.includes('data-flux="tide"'));
+  assert.ok(html.includes('aria-controls="film-tide"'));
+  const tag = html.match(/<video id="film-tide"[^>]*>/)[0];
+  for (const attribute of ['muted', 'loop', 'playsinline', 'preload="none"']) assert.ok(tag.includes(attribute));
+  assert.doesNotMatch(tag, /src=|autoplay/);
+  for (const suffix of ['.webp', '-small.webp', '.mp4', '-small.mp4', '.webm']) {
+    const file = 'assets/flux/tide' + suffix;
+    assert.ok(existsSync(file), file);
+    if (suffix.endsWith('webp')) assert.ok(html.includes(file), file);
   }
 });
 
-test('Plume has both desktop poster sizes and local video alternatives', () => {
-  const player = readFileSync('assets/js/flux.js', 'utf8');
-  for (const width of [1920, 2880]) {
-    const path = 'assets/flux/plume-' + width + '.webp';
-    assert.ok(existsSync(path) && html.includes(path + ' ' + width + 'w'), path);
+test('Plume has a single FoldLens action and an independent route to the works', () => {
+  const cover = html.split('id="home"')[1].split('</section>')[0];
+  assert.equal(cover.match(/<a /g)?.length, 1);
+  assert.match(cover, /href="#foldlens" data-way="fold">FoldLensを体験する/);
+  assert.match(html, /<nav id="site-nav"[^>]*>\s*<a href="#works" data-way="works">作品/);
+  assert.match(html, /aria-controls="site-nav"[^>]*aria-expanded="false"/);
+  assert.match(cover, /<canvas id="plume-light"/);
+  assert.match(cover, /aria-controls="plume-light"/);
+  assert.doesNotMatch(cover, /<video|assets\/flux\/plume/);
+  const css = readFileSync('assets/plume/cover.css', 'utf8');
+  for (const name of ['list.svg', 'x.svg', 'arrow-right.svg']) {
+    assert.ok(css.includes(name) && existsSync('assets/plume/' + name), name);
   }
-  for (const name of ['plume-1440.webm', 'plume-1920-av1.mp4', 'plume-1920.mp4', 'plume-2880.mp4', 'plume-2880.webm']) {
-    assert.ok(existsSync('assets/flux/' + name) && player.includes(name), name);
+});
+
+test('Plume artwork, thread and transition stay registered in both orientations', async () => {
+  const { profiles, point } = await import('../assets/plume/paths.mjs');
+  for (const [name, shape] of Object.entries(profiles)) {
+    const file = 'assets/plume/plume-' + name + '.webp';
+    const bytes = readFileSync(file);
+    assert.equal(bytes.toString('ascii', 12, 16), 'VP8 ');
+    assert.deepEqual([bytes.readUInt16LE(26),bytes.readUInt16LE(28)], [shape.w, shape.h]);
+    assert.ok(html.includes(file + '" width="' + shape.w + '" height="' + shape.h + '"'));
+    for (const path of [shape.thread, shape.crest, shape.stream, shape.curl, shape.fold]) {
+      for (let k = 0; k < path[0].length; k++) {
+        assert.equal(point(path,0,k), path[0][k]);
+        assert.equal(point(path,1,k), path.at(-1)[k]);
+        for (let i = 1; i < 100; i++) assert.ok(Number.isFinite(point(path,i/100,k)));
+      }
+    }
   }
 });
 

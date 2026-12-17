@@ -1,16 +1,17 @@
-import { displayData, plumeData } from './data.mjs';
+import { displayData } from './data.mjs';
+import { profiles, point } from '../../plume/paths.mjs';
 import { clamp01, lerp, smooth } from './projection.mjs';
 
 const calibration = {"axes": [0.99334681, 0.11469944, -0.01030305, -0.11514654, 0.99066721, -0.07293663, 0.0018411, 0.07363773, 0.99728336], "offset": [-0.46921, -1.8723515, 1.1178488], "span": 83.73583269};
 
-/* Three actual spaces. View of Plume at the user's time, a folded sheet in free space,
+/* Three actual spaces. The ribbons in the wide or tall cover, a folded sheet in free space,
    and the orthographic view of the first FoldLens drawing. No image deformation. */
-function makeField(guide,paths,cal){
+function makeField(paths,cal){
  const N=2473,cols=12,hot=489,rose=14,n=N*cols+hot*rose;
  const A=new Float32Array(n*3),B=new Float32Array(n*3);
  const key=new Float32Array(n*6),m=cal.axes,off=cal.offset,span=cal.span;
  const {sin,cos,sqrt,min,max,PI,floor,abs}=Math;
- let seed=31843,phase=-1;
+ let seed=31843,profile;
  function noise(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}
  // The final positions are sampled from the aligned display strips used by the interactive gallery.
  for(let i=0;i<n;i++){
@@ -25,29 +26,28 @@ function makeField(guide,paths,cal){
    key[e]=q; key[e+1]=u;key[e+2]=band;key[e+3]=noise();
    key[e+4]=noise();key[e+5]=noise();
  }
- function collect(time){
-  let f=(time%16+16)%16;
-  if(phase===f)return;
-  phase=f;
-  const grid=new Float32Array(3*192*9),ix=floor(f)*grid.length,iy=((floor(f)+1)%16)*grid.length;
-  for(let j=0;j<grid.length;j++)grid[j]=lerp(guide[ix+j],guide[iy+j],f%1)/16000;
-  for(let i=0;i<n;i++){
-   let e=i*6,t=key[e],band=key[e+2],u=key[e+1],warm=band===2;
-   const row=floor((i%(N*cols))/cols);
-   const s=warm ? 0.004+t*.531:band ? 0.877+t*.533:row%3===0 ? 0.917+.629*t:.928+.6*t;
-   const v=warm?u:u*3+2-(row%3)*2;
-   const l=192*(s%1),start=band*1728,a=start+floor(l)*9,b=start+((floor(l)+1)%192)*9;
-   const r=l%1,bulge=sqrt(max(0,1-v*v))*(band===0&&row%3===2?-1:1);
-   for(let h=0;h<3;h++){
-    const lo=lerp(grid[a+h],grid[b+h],r),hi=lerp(grid[a+h+3],grid[b+h+3],r),top=lerp(grid[a+h+6],grid[b+h+6],r);
-    A[i*3+h]=lerp(lo,hi,.5+.5*v)+(top-.5*(lo+hi))*bulge;
+ // Place each strip across the local normal to its ribbon, once per orientation.
+ // Normalise both coordinates by image width so CSS cropping never changes the curve.
+ function collect(shape){
+   if(profile===shape)return;
+   profile=shape;
+   const ribbons=[shape.fold,shape.crest,shape.curl];
+   for(let i=0;i<n;i++){
+     const e=i*6, t=key[e], band=key[e+2], curve=ribbons[band];
+     const v=band===2?key[e+1]:key[e+1]*3+2-(floor(i/cols)%3)*2;
+     const a=max(0,t-.001), b=min(1,t+.001);
+     const dx=point(curve,b,0)-point(curve,a,0);
+     const dy=point(curve,b,1)-point(curve,a,1);
+     const offset=point(curve,t,3)*(v+.055*(key[e+4]-.5))/(sqrt(dx*dx+dy*dy)||1);
+     A[i*3]=(point(curve,t,0)-dy*offset)/shape.w;
+     A[i*3+1]=(point(curve,t,1)+dx*offset)/shape.w;
+     A[i*3+2]=point(curve,t,2)/180+.11*sqrt(max(0,1-v*v));
    }
-  }
  }
  // Raster space is in device pixels. origin and print change with the real CSS layout.
- function draw(buf,W,H,t,time,origin,print,portrait=false){
+ function draw(buf,W,H,t,origin,print,portrait){
    buf.fill(0);if(t<=0||t>=1)return;
-   collect(time);
+   collect(portrait ? profiles.tall : profiles.wide);
    const [sx,sy,dist]=origin,[tx,ty,size]=print;
    const unit=portrait?min(H*.835,W*1.67):min(W,H*1.78);
    const angle=portrait?-1.025:-.085,cu=cos(angle),su=sin(angle);
@@ -73,7 +73,7 @@ function makeField(guide,paths,cal){
      const depth=1/(1-.29*cz);
      const chaos=(warm ? 0.064:.15)*scattered+.00046;
      const fx=cx*depth+chaos*(cold-.5)*2,fy=cy*depth+chaos*(jitter-.5)*2;
-     const px=sx+dist*(portrait?-A[k+1]:A[k]),py=sy+dist*(portrait?A[k]:A[k+1]);
+     const px=sx+dist*A[k],py=sy+dist*A[k+1];
      const x=px*(1-l)*(1-r)+mid*(sx0+unit*(cu*fx-su*fy))+r*(tx+size*B[k]);
      const y=py*(1-l)*(1-r)+mid*(sy0+unit*(su*fx+cu*fy))+r*(ty+size*B[k+1]);
      const depth3D=lerp(lerp(A[k+2],cz,l),B[k+2],r);
@@ -103,7 +103,7 @@ function makeField(guide,paths,cal){
 export function envelope(t){
  return [1-smooth(.099,.414,t),1-smooth(.029,.265,t),smooth(.795,.941,t),smooth(.757,.948,t),smooth(.039,.30,t)*(1-smooth(.831,.955,t))];
 }
-export function linkArt(surface, plume, frame, film, wake, reduced) {
+export function linkArt(surface, plume, frame, wake, reduced) {
  const ctx = surface.getContext('2d');
  let field, buf, key = '', o, loading;
  const copyNode = plume.querySelector('.profile-copy');
@@ -111,9 +111,9 @@ export function linkArt(surface, plume, frame, film, wake, reduced) {
 
  function prime() {
    if (loading || reduced.matches) return;
-   loading = Promise.all([plumeData(), displayData()]).then(([guide, paths]) => {
-     if (!guide || !paths) return;
-     field = makeField(new Int16Array(guide), new Int16Array(paths), calibration);
+   loading = displayData().then(paths => {
+     if (!paths) return;
+     field = makeField(new Int16Array(paths), calibration);
      wake();
    });
  }
@@ -122,14 +122,11 @@ export function linkArt(surface, plume, frame, film, wake, reduced) {
    if ('requestIdleCallback' in window) requestIdleCallback(prime, {timeout: 1400});
    else setTimeout(prime, 180);
  }
- function size(layout){
-  const box=plume.getBoundingClientRect(),rect=frame.getBoundingClientRect();
-  const h0=frame.offsetHeight,w0=frame.offsetWidth;
-  const portrait=matchMedia('(orientation:portrait)').matches;
-  const d=Math.max(w0,h0*1.6),offset=(w0-d)*parseFloat(getComputedStyle(film).objectPosition)/100;
-  const x=rect.left-box.left,y=rect.top-box.top;
-  o=portrait?[x+h0-(h0-d*.625)*.5,y+offset,d]:[x+offset,y+(h0-d*.625)*.5,d];
-  key='';
+ const portrait=matchMedia('(max-aspect-ratio: 1/1)');
+ function size(){
+   const box=plume.getBoundingClientRect(),rect=frame.getBoundingClientRect();
+   o=[rect.left-box.left,rect.top-box.top,rect.width];
+   key='';
  }
  function paint(t,layout){
   const {w,h,a,lead}=layout;
@@ -142,7 +139,7 @@ export function linkArt(surface, plume, frame, film, wake, reduced) {
   text.style.opacity=copy;text.style.transform='translateY('+(-35*(1-copy))+'px)';
   control.style.opacity=copy;
   if(t===0||t===1||!lit)return;
-  const stamp=[Math.round(t*3000),film.currentTime].join('/');
+  const stamp=Math.round(t*3000);
   if(key===stamp)return;key=stamp;
   const r=Math.min(Math.max(devicePixelRatio,1.25),2.5,2380/Math.max(w,h),Math.sqrt(2730000/(w*h)));
   const fw=Math.round(w*r),fh=Math.round(h*r);
@@ -150,7 +147,7 @@ export function linkArt(surface, plume, frame, film, wake, reduced) {
     surface.width=fw;surface.height=fh;buf=ctx.createImageData(fw,fh);
   }
   const ptr=[a[0]*r,(a[1]+lead)*r,a[2]*r];
-  field(buf.data,fw,fh,t,film.currentTime||0,o.map(x=>x*r),ptr,matchMedia('(orientation:portrait)').matches);
+  field(buf.data,fw,fh,t,o.map(x=>x*r),ptr,portrait.matches);
   ctx.putImageData(buf,0,0);surface.style.opacity=ink;
  }
  return {size,paint,prime,available: () => !!field};
