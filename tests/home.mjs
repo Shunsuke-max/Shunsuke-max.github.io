@@ -21,7 +21,14 @@ async function visit(page, selector, fraction) {
 async function verifyEntries(page) {
   for (const id of ['work-foldlens', 'work-world', 'work-speech']) {
     for (const source of ['.selection-list', '.catalog']) {
+      // Start each trip from the visible list. An automatic scroll during
+      // click() can cancel a smooth fragment jump still settling in Chromium.
+      await page.locator(source).evaluate(async (list) => {
+        list.closest('#works, #all').scrollIntoView({ block: 'start', behavior: 'instant' });
+        await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+      });
       await page.locator(source + ' a[href="#' + id + '"]').click();
+      await page.waitForURL(home + '#' + id);
       await page.waitForFunction((id) => {
         const top = document.getElementById(id).getBoundingClientRect().top;
         return Math.abs(top - document.querySelector('.mast').getBoundingClientRect().bottom) < 2;
