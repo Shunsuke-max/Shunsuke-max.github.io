@@ -14,7 +14,7 @@ export async function verifyPortfolio(browser) {
       page.on('pageerror', e => errors.push(e.message));
       // All essential content and navigation must work with external resources unavailable.
       await page.route('https://**', route => route.abort());
-      await page.goto('http://127.0.0.1:4173/');
+      await page.goto('http://127.0.0.1:4173/explore.html');
       await page.locator('.structure img').evaluate(img => img.decode());
       const capture = name => page.screenshot({
         path: `artifacts/screenshots/portfolio-${width}-${name}.png`

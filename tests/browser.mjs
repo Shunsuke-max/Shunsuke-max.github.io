@@ -1,3 +1,4 @@
+import { verifyHome } from './home.mjs';
 import { verifySpeech } from './speech.mjs';
 import { verifyWorld } from './world.mjs';
 import { verifyOpening } from './opening.mjs';
@@ -7,6 +8,7 @@ import { chromium } from 'playwright';
 import assert from 'node:assert/strict';
 const browser=await chromium.launch({headless:true});
 try{
+  await verifyHome(browser);
   for(const viewport of [{width:1440,height:900},{width:390,height:844}]){
     const page=await browser.newPage({viewport,reducedMotion:'reduce'});
     const errors=[];
@@ -15,7 +17,7 @@ try{
     await page.route('https://cdn.jsdelivr.net/**',route=>route.abort());
     await page.route('**/assets/data/8znl-ab.pdb',route=>route.abort());
     await page.route('https://raw.githubusercontent.com/**',route=>route.fulfill({status:404,body:''}));
-    await page.goto('http://127.0.0.1:4173/',{waitUntil:'domcontentloaded'});
+    await page.goto('http://127.0.0.1:4173/explore.html',{waitUntil:'domcontentloaded'});
     await page.locator('#chain').scrollIntoViewIfNeeded();
     await page.locator('#chain[data-state=unavailable]').waitFor();
     assert.ok(await page.locator('#chain-status').isVisible());
@@ -83,7 +85,7 @@ try{
   const canvasErrors=[];
   canvasPage.on('pageerror',e=>canvasErrors.push(e.message));
   await canvasPage.route('https://cdn.jsdelivr.net/**',route=>route.abort());
-  await canvasPage.goto('http://127.0.0.1:4173/',{waitUntil:'domcontentloaded'});
+  await canvasPage.goto('http://127.0.0.1:4173/explore.html',{waitUntil:'domcontentloaded'});
   await canvasPage.locator('.top a[href="#designJourney"]').click();
   await canvasPage.waitForFunction(()=>document.querySelector('#design').dataset.targetSurfaceVisible==='true');
   assert.equal(await canvasPage.locator('#design').getAttribute('data-target-surface-atoms'),'921');

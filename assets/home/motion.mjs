@@ -1,0 +1,381 @@
+import { one, all, phone, reduce } from './dom.mjs';
+import { setupFilm } from './film.mjs';
+
+export function startMotion(selection) {
+  const film = setupFilm(() => enlargeFilm(0));
+  /* Every frame can be revisited, in either direction. A native scroll offset
+   is the single clock. There are no wheel, swipe or touchmove handlers. */
+  const header = one('.mast'),
+    hero = one('#home');
+  const root = document.documentElement,
+    PI = Math.PI;
+  const sat = (x) => Math.max(0, Math.min(1, x)),
+    S = (t) => ((t = sat(t)), t * t * (3 - 2 * t));
+  const works = one('#works'),
+    fold = one('#structure'),
+    flight = one('#world-flight');
+  const timeRail = one('#course'),
+    notes = one('#research'),
+    index = one('#all'),
+    links = all('.catalog a');
+  const set = (el, n, v) => el.style.setProperty(n, v);
+  const canvas = document.createElement('canvas');
+  canvas.id = 'swell';
+  canvas.setAttribute('aria-hidden', 'true');
+  hero.append(canvas);
+  const ink = canvas.getContext('2d');
+  const ring = one('#wreath'),
+    pen = ring.getContext('2d');
+  const story = all('.track');
+  const segments = [works, ...story].map((el, i) => ({ i, el, stage: el.firstElementChild, lock: false }));
+  let cinema = null;
+  let later = 0,
+    needsMeasure = true,
+    head = 0,
+    H = 0,
+    W = 0,
+    heroH = 0,
+    docTravel = 0,
+    priorSwell = -1,
+    priorLoop = -1;
+  let sw = 0,
+    sh = 0;
+  function queue() {
+    if (!later) later = requestAnimationFrame(scrollFrame);
+  }
+  function measure() {
+    needsMeasure = true;
+    queue();
+  }
+  function sizeTracks() {
+    W = innerWidth;
+    H = innerHeight;
+    head = header.offsetHeight;
+    heroH = hero.offsetHeight;
+    docTravel = Math.max(1, root.scrollHeight - H);
+    for (const sec of segments) {
+      const { el, stage, i } = sec;
+      const h = stage.offsetHeight;
+      sec.height = h;
+      sec.hold = el.offsetHeight - h;
+      // On a short screen let the heading travel above the viewport so the
+      // interactive area itself stays in reach.
+      const overshoot = Math.max(0, h + head - H);
+      sec.pin = head - Math.round(overshoot * (i > 0 && phone.matches ? 0.91 : 0.56));
+      if (!reduce.matches) set(el, '--pin', sec.pin + 'px');
+      else el.style.removeProperty('--pin');
+    }
+    if (ink && !reduce.matches) {
+      sw = canvas.clientWidth;
+      sh = canvas.clientHeight;
+      const r = Math.min(2, devicePixelRatio, 2090 / Math.max(1, sw));
+      canvas.width = Math.ceil(sw * r);
+      canvas.height = Math.ceil(sh * r);
+      ink.setTransform(r, 0, 0, r, 0, 0);
+      priorSwell = -1;
+    }
+    // The centre of the movie follows a straight path into the column grid.
+    const box = one('.feature-media').getBoundingClientRect();
+    const maxWidth = Math.min(W * 0.93, ((H - head - 121) * 16) / 9, box.width * 1.61);
+    const fit = Math.max(0, maxWidth - box.width);
+    cinema = {
+      range: fit,
+      dx: W / 2 - (box.left + box.width * 0.5),
+      active: W >= 930 && fit >= box.width * 0.2 && !phone.matches,
+    };
+    needsMeasure = false;
+  }
+  function engage(sec) {
+    if (reduce.matches) return;
+    sec.lock = true;
+    if (sec.i === 1) {
+      fold.takeOver?.();
+      set(sec.stage, '--ribbon-t', '0');
+    }
+  }
+  for (const sec of segments.slice(1)) {
+    const area = sec.stage;
+    area.addEventListener('input', () => engage(sec), true);
+    area.addEventListener('turn-model', () => engage(sec));
+    area.addEventListener(
+      'pointerdown',
+      (e) => {
+        if (e.pointerType !== 'touch' && e.target.closest('input,#structure')) engage(sec);
+      },
+      true
+    );
+    area.addEventListener(
+      'keydown',
+      (e) => {
+        if (e.key !== 'Tab' && e.target.closest('input,#structure')) engage(sec);
+      },
+      true
+    );
+    area.addEventListener(
+      'click',
+      (e) => {
+        if (e.target.closest('button,input')) engage(sec);
+      },
+      true
+    );
+  }
+  function free(sec) {
+    sec.lock = false;
+    if (sec.i === 3) {
+      film.release();
+    }
+  }
+  /* A pleated edge moves across the page. Strands are sampled on a pair
+   of ruled surfaces, with the carmine thread continuing over the fold. */
+  function swell(t) {
+    if (!ink || priorSwell === t || !sw || !sh) return;
+    priorSwell = t;
+    ink.clearRect(0, 0, sw, sh);
+    const h = Math.sin(PI * t) ** 1.24;
+    if (h < 0.002) return;
+    const count = Math.ceil(Math.min(400, sw / 3)),
+      lines = Math.round(105 + sw * 0.055);
+    const X = sw / count,
+      Y = sh * h;
+    const spine = new Float32Array(count + 1),
+      span = new Float32Array(count + 1),
+      bias = new Float32Array(count + 1);
+    for (let i = 0; i <= count; i++) {
+      const u = i / count,
+        a = (u * 0.93 + 0.66 * t - 0.39) * 2 * PI,
+        b = 5.2 * u - 3.22 * t;
+      spine[i] = sh - Y * (0.45 + 0.214 * Math.sin(a) + 0.07 * Math.sin(2 * a - 1.25));
+      span[i] = Y * (0.035 * Math.cos(2 * a) + 0.202 * Math.sin(b + 0.2));
+      bias[i] = Y * 0.112 * Math.cos(6.2 * u + 4.5 * t);
+    }
+    function strand(v) {
+      ink.beginPath();
+      for (let i = 0; i <= count; i++) {
+        const y = spine[i] + span[i] * v + bias[i] * (1 - v * v);
+        ink.lineTo(i * X, y);
+      }
+    }
+    strand(0.13);
+    ink.lineTo(sw, sh + 2);
+    ink.lineTo(0, sh + 2);
+    ink.closePath();
+    const fog = ink.createLinearGradient(0, sh - Y * 0.65, 0, sh);
+    fog.addColorStop(0, '#e7f7f5');
+    fog.addColorStop(1, '#e5f7f5');
+    ink.fillStyle = fog;
+    ink.fill();
+    const fine = ink.createLinearGradient(0, sh * 0.5, sw, sh * 0.4);
+    fine.addColorStop(0, '#0c776f');
+    fine.addColorStop(0.26, '#48b1a7');
+    fine.addColorStop(0.54, '#00605e');
+    fine.addColorStop(0.72, '#66c4ab');
+    fine.addColorStop(1, '#07525b');
+    ink.lineWidth = 0.75;
+    for (let j = 0; j < lines; j++) {
+      const v = -1 + (2 * j) / (lines - 1);
+      strand(v);
+      ink.strokeStyle = j % 12 === 1 ? '#fffffc' : fine;
+      ink.globalAlpha = h * (0.1 + (0.18 * (v + 1)) / 2 + 0.13 * Math.sin(j * 0.037 + t * 4) ** 2);
+      ink.stroke();
+    }
+    for (const [w, color] of [
+      [4, '#f1f7edbb'],
+      [1.45, '#e26849'],
+      [0.55, '#f8936f'],
+    ]) {
+      ink.globalAlpha = h;
+      ink.lineWidth = w;
+      ink.strokeStyle = color;
+      strand(0.83 + Math.sin(PI * t * 1.6) * 0.36);
+      ink.stroke();
+    }
+    ink.globalAlpha = 1;
+  }
+  /* Ending: two turns of a twisted transparent band. Its section rotates
+   around the local axis as the last lines of the catalogue slide past. */
+  function drawLoop(t) {
+    if (!pen || t === priorLoop) return;
+    priorLoop = t;
+    const { sin, cos } = Math;
+    const c = pen,
+      n = 318,
+      count = 168;
+    const form = S(t),
+      roll = (1 - form) * 1.55,
+      ca = cos(roll),
+      sa = sin(roll);
+    const ar = new Float32Array(6 * (n + 1));
+    c.clearRect(0, 0, ring.width, ring.height);
+    for (let i = 0; i <= n; i++) {
+      const u = (i / n) * PI * 4,
+        v = u + roll * 1.4;
+      const x = (1.04 + 0.132 * cos(3 * u + 0.3)) * cos(u),
+        y = (0.55 + 0.07 * cos(u * 2)) * sin(u) + 0.097 * cos(u * 2 - 0.4),
+        z = 0.39 * sin(u + 0.15);
+      const j = i * 6,
+        a = v * 1.5;
+      ar[j] = x * ca + z * sa;
+      ar[j + 1] = y * (1 - 0.22 * sa) + 0.16 * x * sa;
+      ar[j + 2] = 0.27 * cos(u) * cos(a) * ca + 0.23 * sa * sin(a);
+      ar[j + 3] = 0.224 * sin(a);
+      ar[j + 4] = -0.27 * cos(u) * sin(a) * ca + 0.23 * sa * cos(a);
+      ar[j + 5] = 0.224 * cos(a);
+    }
+    function path(r, k) {
+      const p = r * cos(k),
+        q = r * sin(k);
+      c.beginPath();
+      for (let i = 0; i <= n; i++) {
+        const j = i * 6;
+        const x = ar[j] + ar[j + 2] * p + ar[j + 4] * q,
+          y = ar[j + 1] + ar[j + 3] * p + ar[j + 5] * q;
+        c.lineTo(554 + 385 * (x + 0.35 * y), 430 + 399 * (y - 0.35 * x));
+      }
+    }
+    for (let j = 0; j < count; j++) {
+      const k = (j / count) * 2 * PI,
+        d = 0.5 + 0.5 * sin(k);
+      path(0.76 + 0.2 * sin(4 * k), k);
+      c.strokeStyle = 'rgba(6,' + ((96 + 68 * d) | 0) + ',' + ((100 + 66 * d) | 0) + ',' + (0.23 + 0.38 * d) + ')';
+      c.lineWidth = 1.3;
+      c.stroke();
+    }
+    path(1.105, 2.73);
+    for (const [w, color] of [
+      [7.5, '#fffcf5ba'],
+      [3.6, '#ed6745'],
+      [1, '#f9ae7e'],
+    ]) {
+      c.strokeStyle = color;
+      c.lineWidth = w;
+      c.stroke();
+    }
+  }
+  function enlargeFilm(t) {
+    const ref = segments[3].stage;
+    const amount =
+      !cinema?.active || film.appOpen || reduce.matches || navigator.connection?.saveData
+        ? 0
+        : S((t - 0.016) / 0.332) * S((1 - t) / 0.282);
+    const k = (amount * (cinema?.range || 0)) / 2;
+    const x = amount * (cinema?.dx || 0),
+      rise = (k * 9) / 16;
+    set(ref, '--view-width', k.toFixed(2) + 'px');
+    set(ref, '--view-x', x.toFixed(2) + 'px');
+    set(ref, '--view-y', rise.toFixed(2) + 'px');
+    set(ref, '--view-zoom', String(1 + (2 * k) / Math.max(1, one('.feature-media').offsetWidth)));
+    set(ref, '--view-out', String(1 - S(amount / 0.36)));
+    set(ref, '--view-shift', (-amount * 110).toFixed(1) + 'px');
+    ref.classList.toggle('wide-film', amount > 0.36);
+  }
+  function timeline(sec, rect) {
+    const { stage, i, hold, pin } = sec;
+    const local = pin - rect.top;
+    const far = rect.bottom < 0 || rect.top > H;
+    if (far) {
+      if (sec.lock || (i === 3 && film.manual)) free(sec);
+      if (i === 3 && rect.top < H * 1.65 && rect.top > H && !film.started) film.scan(1.54);
+      return;
+    }
+    const from = S(1 + local / (H * 0.74));
+    const away = S((local - hold) / (H * 0.62));
+    const p = sat(local / Math.max(hold, 1));
+    if (i === 0) {
+      selection.follow(p);
+      return;
+    }
+    set(stage, '--type-y', ((1 - from) * H * 0.083 - away * H * 0.062).toFixed(2) + 'px');
+    set(stage, '--fig-y', ((1 - from) * H * 0.024 - away * H * 0.021).toFixed(2) + 'px');
+    if (sec.lock || one('details[open]', stage)) {
+      if (i === 3 && !film.appOpen) enlargeFilm(p);
+      return;
+    }
+    if (i === 1) {
+      const turn = S((local + H * 0.71) / (H * 0.69));
+      const k = Math.round(p * 4);
+      fold.scan?.(k, turn);
+      set(stage, '--ribbon-t', String((0.1 + p * 0.8) * turn));
+    } else if (i === 2) {
+      const u = sat((local + H * 0.155) / (hold + H * 0.226));
+      // A slower pass when the ball reappears behind the occluder.
+      const t = u * 0.5 + S(u) * 0.5;
+      if (!flight.hidden) flight.frameAt?.(t);
+    } else if (i === 3) {
+      const u = sat((local + H * 0.027) / (hold + H * 0.076));
+      // Keep both ends on a readable word. The full film is available on play.
+      enlargeFilm(p);
+      film.scan(1.54 + 7.56 * (u * 0.56 + S(u) * 0.44));
+    }
+  }
+  function scrollFrame() {
+    later = 0;
+    if (needsMeasure) sizeTracks();
+    if (reduce.matches) {
+      drawLoop(1);
+      return;
+    }
+    const sy = Math.max(0, scrollY),
+      pos = segments.map((s) => s.el.getBoundingClientRect());
+    const book = notes.getBoundingClientRect(),
+      catalog = index.getBoundingClientRect(),
+      tail = one('#about').getBoundingClientRect();
+    const atEnd = docTravel - sy < 1;
+    const total = sat(sy / docTravel);
+    timeRail.style.transform = 'scaleX(' + total + ')';
+    if (sy <= heroH + 1) {
+      const v = sat(sy / Math.max(1, heroH));
+      set(hero, '--drift', v * heroH * 0.17 + 'px');
+      set(hero, '--lift', 1 + v * 0.2);
+      set(hero, '--takeoff', -v * heroH * 0.11 + 'px');
+      set(hero, '--button-opacity', 1 - S(v / 0.205));
+      one('.flux-control').style.visibility = v >= 0.21 ? 'hidden' : 'visible';
+      if (hero.moveLight) hero.moveLight(v);
+      swell(v);
+    }
+    for (const seg of segments) timeline(seg, pos[seg.i]);
+    if (book.bottom >= 0 && book.top <= H) {
+      const v = sat((H - book.top) / (H + book.height));
+      set(notes, '--tide-y', -11 + 22 * v + '%');
+      set(notes, '--question-x', (1 - S(v * 2.22)) * Math.min(0.088 * W, 118) + 'px');
+    }
+    if (catalog.bottom >= 0 && catalog.top <= H) {
+      const top = one('.catalog').getBoundingClientRect().top;
+      const stride = one('.catalog').offsetHeight / links.length;
+      links.forEach((el, i) => {
+        const reach = S((H - top - stride * i) / Math.min(0.24 * H, 200));
+        set(el, '--row-y', (1 - reach) * 22 + 'px');
+        set(el, '--closed', 0.056 + reach * 0.944);
+      });
+    }
+    if (tail.top <= H + 60) {
+      const travel = H - tail.top + 60,
+        rest = docTravel - sy;
+      drawLoop(atEnd ? 1 : sat(travel / Math.max(1, travel + rest)));
+    }
+  }
+  function switchMotion() {
+    root.classList.toggle('scroll-edition', !reduce.matches);
+    if (reduce.matches) {
+      selection.reset();
+      enlargeFilm(0);
+      one('.flux-control').style.visibility = 'visible';
+      if (!segments[1].lock) fold.scan?.(0, 1);
+      if (!segments[2].lock) flight.frameAt?.(0.75);
+      film.stopPreview();
+      drawLoop(1);
+    }
+    measure();
+  }
+  reduce.addEventListener('change', switchMotion);
+  addEventListener('scroll', queue, { passive: true });
+  addEventListener('resize', measure);
+  addEventListener('pageshow', measure);
+  document.addEventListener('morphe-ready', queue);
+  document.addEventListener('toggle', measure, true);
+  if ('ResizeObserver' in window) {
+    const resize = new ResizeObserver(measure);
+    for (const el of [header, document.body, hero, ...segments.map((s) => s.stage)]) resize.observe(el);
+  }
+  document.fonts?.ready.then(measure);
+  measure();
+}

@@ -1,0 +1,155 @@
+import '../plume/cover.js?v=scroll';
+import '../world/world.mjs?v=scroll';
+import { one, all, watch } from './dom.mjs';
+import { setupSelection } from './selection.mjs';
+import { startMotion } from './motion.mjs';
+
+startMotion(setupSelection());
+const header = one('.mast'),
+  nav = all('.main-nav a');
+let pending = false;
+function mark() {
+  pending = false;
+  const y = header.offsetHeight + 45;
+  let now = 'home';
+  for (const name of ['works', 'work-foldlens', 'work-world', 'work-speech', 'research', 'all', 'about']) {
+    if (one('#' + name).getBoundingClientRect().top <= y) now = name;
+  }
+  if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 6) now = 'about';
+  if (header.dataset.scene !== now) {
+    header.dataset.scene = now;
+    for (const x of nav) {
+      if (x.hash === '#' + (now.startsWith('work-') || now === 'all' ? 'works' : now))
+        x.setAttribute('aria-current', 'location');
+      else x.removeAttribute('aria-current');
+    }
+  }
+  header.classList.toggle('past', scrollY > 12);
+}
+function sync() {
+  if (pending) return;
+  pending = true;
+  requestAnimationFrame(mark);
+}
+addEventListener('scroll', sync, { passive: true });
+addEventListener('resize', sync);
+mark();
+watch(
+  one('#work-foldlens'),
+  async () => {
+    let ready = false;
+    try {
+      const { makeRibbons } = await import('./ribbons.mjs');
+      ready = await makeRibbons();
+    } catch {
+      // Keep the original still and link to the expanded view.
+    }
+    if (!ready) {
+      one('#first').hidden = false;
+      one('#structure').hidden = true;
+      one('#model-fallback').hidden = false;
+      one('.models').hidden = one('.spechelp').hidden = true;
+    }
+  },
+  '770px'
+);
+function setSpot() {
+  const hash = location.hash.slice(1);
+  const remap = { 'more-projects': 'all', main: 'home', speech: 'work-speech', world: 'work-world' };
+  if (Object.hasOwn(remap, hash)) document.getElementById(remap[hash])?.scrollIntoView();
+}
+addEventListener('hashchange', () => {
+  for (const x of all('dialog[open]')) x.close();
+  setSpot();
+});
+
+for (const d of all('dialog')) {
+  one('.close', d).onclick = () => d.close();
+  d.addEventListener('click', (e) => {
+    const b = d.getBoundingClientRect();
+    if (e.target === d && (e.clientX < b.left || e.clientX > b.right || e.clientY < b.top || e.clientY > b.bottom))
+      d.close();
+  });
+}
+const drawer = one('#drawer');
+const archive = all('.catalog a');
+async function setupMini(id) {
+  if (id === 'ensemble') {
+    const group = all('[data-contact]', drawer);
+    for (const button of group)
+      button.onclick = () => {
+        for (const bar of group) bar.setAttribute('aria-pressed', bar === button);
+        one('#barResult', drawer).textContent = button.dataset.contact;
+      };
+    group[0].click();
+  }
+  if (id === 'morphe') {
+    const c = one('.chain-mini canvas', drawer),
+      ctx = c.getContext('2d');
+    if (!ctx) return;
+    const slider = one('#foldChain', drawer);
+    let backbone, drawChain;
+    try {
+      const [{ loadReference }, drawing] = await Promise.all([
+        import('../js/design/reference.mjs'),
+        import('../js/chain-drawing.mjs'),
+      ]);
+      const { binder } = await loadReference();
+      if (!c.isConnected) return;
+      backbone = drawing.createBackbone(binder.map(({ x, y, z }) => [x, y, z]));
+      drawChain = drawing.drawChain;
+    } catch {
+      if (!c.isConnected) return;
+      c.parentElement.textContent = '模型を読み込めませんでした。';
+      return;
+    }
+    function updateChain() {
+      const t = slider.valueAsNumber / 100,
+        points = backbone(t);
+      const d = Math.hypot(...points[7].map((v, i) => v - points[45][i]));
+      ctx.clearRect(0, 0, c.width, c.height);
+      drawChain(ctx, backbone, t, c.width, c.height, 0, 0);
+      one('#chainDist', drawer).value = d.toFixed(1) + ' Å';
+    }
+    slider.oninput = updateChain;
+    updateChain();
+  }
+}
+
+function exhibit(id) {
+  const item = document.getElementById('panel-' + id);
+  if (!item) return;
+  one('#player').pause();
+  one('.inside', drawer).replaceChildren(item.content.cloneNode(true));
+  one('.panel-heading', drawer).id = 'drawerTitle';
+  drawer.setAttribute('aria-labelledby', 'drawerTitle');
+  one('.drawer-head>span', drawer).textContent = item.dataset.name;
+  const tray = one('.nextlink', drawer);
+  tray.replaceChildren();
+  const index = archive.findIndex((el) => el.dataset.panel === id);
+  if (index >= 0) {
+    const next = archive[(index + 1) % archive.length];
+    const btn = document.createElement('button');
+    btn.textContent = '次の作品　' + next.querySelector('b').textContent + '　→';
+    btn.onclick = () => {
+      if (next.dataset.panel) exhibit(next.dataset.panel);
+      else {
+        drawer.close();
+        next.click();
+      }
+    };
+    tray.append(btn);
+  }
+  setupMini(id);
+  if (!drawer.open) drawer.showModal();
+  drawer.scrollTop = 0;
+  one('.close', drawer).focus({ preventScroll: true });
+}
+all('[data-panel]').forEach((btn) =>
+  btn.addEventListener('click', (e) => {
+    if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    exhibit(btn.dataset.panel);
+  })
+);
+setSpot();
