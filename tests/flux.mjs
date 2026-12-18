@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 
-const home = 'http://127.0.0.1:4173/';
+const home = 'http://127.0.0.1:4173/explore.html';
 const state = (page, name) => page.locator('#plume-light[data-state="' + name + '"]').waitFor({state: 'attached'});
 const lightFrame = canvas => canvas.toDataURL();
 

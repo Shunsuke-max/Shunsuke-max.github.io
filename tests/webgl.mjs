@@ -2,6 +2,7 @@ import { chromium } from 'playwright';
 import assert from 'node:assert/strict';
 import { mkdir } from 'node:fs/promises';
 import { resolve } from 'node:path';
+import { verifySculptures } from './home.mjs';
 import { reviewPortfolio } from './review.mjs';
 import { verifyPortfolio } from './portfolio.mjs';
 import { verifyReferenceGeometry } from './geometry-reference.mjs';
@@ -9,6 +10,7 @@ await verifyReferenceGeometry();
 await mkdir('artifacts/screenshots', { recursive: true });
 const browser = await chromium.launch({ headless: true, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 try {
+  await verifySculptures(browser);
   await reviewPortfolio(browser);
   await verifyPortfolio(browser);
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
@@ -20,7 +22,7 @@ try {
     assert.match(name, /^three[.\w-]+\.js$/);
     await route.fulfill({ path: resolve('node_modules/three/build', name), contentType: 'application/javascript', headers: { 'access-control-allow-origin': '*' } });
   });
-  await page.goto('http://127.0.0.1:4173/', { waitUntil: 'domcontentloaded' });
+  await page.goto('http://127.0.0.1:4173/explore.html', { waitUntil: 'domcontentloaded' });
   await page.locator('.top a[href="#designJourney"]').click();
   await page.waitForFunction(() => document.querySelector('#design').dataset.designSource === '8ZNL' && document.querySelector('#design').classList.contains('design-gl'), {}, { timeout: 30000 });
   assert.equal(await page.locator('#designFormula').isVisible(),false);

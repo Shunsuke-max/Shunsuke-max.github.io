@@ -3,7 +3,9 @@ import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { readdirSync } from 'node:fs';
-const html=readFileSync('index.html','utf8');
+// The interactive exhibits and all existing controls now live together in explore.html.
+import './home.test.mjs';
+const html=readFileSync('explore.html','utf8');
 const paths=['assets/plume/cover.css','assets/plume/cover.js','assets/css/explore.css','assets/js/chain.mjs','assets/css/opening.css','assets/css/foldlens.css','assets/css/selected.css','assets/js/opening/index.mjs','assets/js/flux.js','assets/css/flux.css','assets/fonts/dm-sans.woff','assets/js/plate.mjs','assets/8znl.webp','assets/css/portfolio.css','assets/css/base.css','assets/css/exhibition.css','assets/js/exhibition.js','assets/morphe-favicon.png','assets/js/design.js',...["assets/css/design/stage.css","assets/css/design/atomic.css","assets/css/design/graph.css","assets/css/design/refinements.css"]];
 const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);
 test('all local assets exist and are referenced',()=>{for(const p of paths){assert.ok(existsSync(p),p);assert.ok(html.includes(p),p);}assert.ok(existsSync('assets/data/8znl-ab.pdb'));assert.ok(readFileSync('assets/js/design/reference.mjs','utf8').includes('data/8znl-ab.pdb'));});
@@ -12,8 +14,8 @@ test('JavaScript parses and literal element references resolve',()=>{for(const p
 test('existing exhibits and design controls remain present',()=>{for(const id of ['designJourney','design','designCanvas','designAutoplay','designNext','designReplay','designTimeStep','designEvalSummary','work-foldlens','work-ensemble','work-part5','work-design'])assert.ok(ids.includes(id),id);assert.ok(!ids.includes('experiments'));assert.ok(!ids.includes('scaleJourney'));assert.match(html,/lang="ja"/);});
 
 test('Morphē is the visible brand, with matching descriptive metadata',()=>{
-  assert.match(html,/<title>Morphē \| Shunsuke Asaiのポートフォリオ<\/title>/);
-  assert.match(html,/<meta property="og:title" content="Morphē \| Shunsuke Asaiのポートフォリオ">/);
+  assert.match(html,/<title>作品の詳細と3D展示 \| Shunsuke Asai · Morphē<\/title>/);
+  assert.match(html,/<meta property="og:title" content="作品の詳細と3D展示 \| Shunsuke Asai · Morphē">/);
   assert.match(html,/<a class="wordmark" href="\.\/">Morphē<\/a>/);
   assert.doesNotMatch(html,/Curiosity Lab/i);
   assert.match(html,/<div class="design-top"><a href="#works">/);
@@ -125,11 +127,11 @@ test('one observed launch and forecast, two recorded rebound conditions', () => 
 });
 
 test('all article paths, fragment return links, published images and sitemap entries resolve', () => {
-  const routes = ['', 'studies/foldlens/', 'studies/ensemble/', 'en/', 'exhibition/'];
+  const routes = ['', 'explore.html', 'studies/foldlens/', 'studies/ensemble/', 'en/', 'exhibition/'];
   const origin = 'https://shunsuke-max.github.io/';
   const sitemap = readFileSync('sitemap.xml','utf8');
   for (const route of routes) {
-    const page = readFileSync(route+'index.html','utf8');
+    const page = readFileSync(route.endsWith('.html') ? route : route+'index.html','utf8');
     assert.ok(sitemap.includes('<loc>'+origin+route+'</loc>'));
     assert.ok(page.includes('<link rel="canonical" href="'+origin+route+'">'));
     for (const [,value] of page.matchAll(/\b(?:href|src)="([^"]+)"/g)) {

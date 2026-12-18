@@ -3,7 +3,7 @@ import { createRequire } from 'node:module';
 import { readFile } from 'node:fs/promises';
 const require = createRequire(import.meta.url);
 const base = 'http://127.0.0.1:4173/';
-const routes = ['', 'studies/foldlens/', 'studies/ensemble/', 'en/', 'exhibition/'];
+const routes = ['', 'explore.html', 'studies/foldlens/', 'studies/ensemble/', 'en/', 'exhibition/'];
 
 async function accessibility(page) {
   await page.addScriptTag({path: require.resolve('axe-core/axe.min.js')});
@@ -32,14 +32,14 @@ export async function editorial(browser) {
       assert.equal(await page.locator('h1').count(),1);
       assert.equal(await page.locator('html').getAttribute('lang'),route==='en/'?'en':'ja');
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth+1),route+' at '+width);
-      if (route && route !== 'en/') {
+      if (route && route !== 'en/' && route !== 'explore.html') {
         const lines = await page.locator('h1 span').evaluateAll(spans => spans.map(span =>
           Math.round(span.getBoundingClientRect().height / parseFloat(getComputedStyle(span).lineHeight))));
         assert.deepEqual(lines, [1,1], 'Keep Japanese title phrases intact at '+width+' '+route);
       }
       if (width===390) issues.push(...await accessibility(page));
     }
-    await page.locator('a[href="../#designGeometry"]').click();
+    await page.locator('a[href="../explore.html#designGeometry"]').click();
     await page.waitForFunction(() => document.querySelector('#design').dataset.designSource==='8ZNL');
     assert.equal(await page.locator('#design').getAttribute('data-design-step'),'2');
     assert.equal(await page.locator('#designGraphDistance').innerText(),'5.66 Å');
@@ -55,7 +55,7 @@ export async function online(browser) {
   const errors=[];
   page.on('pageerror', e=>errors.push(e.message));
   try {
-    await page.goto(base,{waitUntil:'domcontentloaded'});
+    await page.goto(base+'explore.html',{waitUntil:'domcontentloaded'});
     const loaded=new Set();
     async function decode(selector) {
       const image=page.locator(selector);
@@ -87,7 +87,7 @@ export async function online(browser) {
   } finally {await page.close();}
   const links=new Set();
   for(const route of routes){
-    const html=await readFile(route+'index.html','utf8');
+    const html=await readFile(route.endsWith('.html') ? route : route+'index.html','utf8');
     for(const [,href] of html.matchAll(/<a\b[^>]*href="(https:\/\/[^"]+)"/g)) {
       if (!href.startsWith('https://raw.githubusercontent.com/')) links.add(href);
     }

@@ -67,7 +67,7 @@ import { profiles, point } from './paths.mjs';
     ctx.drawImage(sprite,x-r,y-r,2*r,2*r);
   }
   let shape, clock=0, id=0, last=0, tick=0, hover=0, interest=0, spark=-10;
-  let on=!reduce.matches&&!saver?.saveData, held=false, visible=true, loaded=false;
+  let on=!home.hasAttribute('data-scroll-light')&&!reduce.matches&&!saver?.saveData, held=false, visible=true, loaded=false;
   function paint(){
     const s=shape;
     ctx.clearRect(0,0,s.w,s.h);
@@ -115,6 +115,14 @@ import { profiles, point } from './paths.mjs';
     ctx.setTransform(surface.width/shape.w,0,0,surface.height/shape.h,0,0);
     if (loaded && on) paint();
   }
+  // On the home page the reading position drives the light until Play is selected.
+  if (home.hasAttribute('data-scroll-light')) home.moveLight = turn => {
+    if (!shape || !loaded || on || reduce.matches || saver?.saveData) return;
+    clock = turn * 7.1;
+    spark = -10;
+    hover = 0;
+    paint();
+  };
   function play(now){
     if(!last)last=now;
     const dt=Math.min(.09,(now-last)/1000);

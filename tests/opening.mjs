@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 
-const home = 'http://127.0.0.1:4173/';
+const home = 'http://127.0.0.1:4173/explore.html';
 
 export async function verifyOpening(browser) {
   for (const [width, height] of [[1440, 900], [390, 844]]) {

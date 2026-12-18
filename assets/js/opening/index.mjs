@@ -193,7 +193,7 @@ function mount(root) {
  function mark(hash) {
    if (location.hash !== hash) history.pushState(null, '', hash);
  }
- all('[data-way],.wordmark').forEach(b=>b.addEventListener('click', e=>{
+ all('[data-way]').forEach(b=>b.addEventListener('click', e=>{
    if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
    e.preventDefault();
    const name = b.dataset.way || 'home';

@@ -79,6 +79,14 @@ function player(figure, draw, fromBeginning = false) {
     }).observe(scene);
   }
 
+  if (figure.hasAttribute('data-scroll-player')) {
+    figure.frameAt = progress => {
+      if (request !== null) return;
+      const frame = Math.round(min + (last - min) * progress);
+      if (frame !== current) show(frame);
+    };
+    figure.dispatchEvent(new Event('morphe-ready', { bubbles: true }));
+  }
   show(current);
   poster.hidden = true;
   scene.hidden = false;
