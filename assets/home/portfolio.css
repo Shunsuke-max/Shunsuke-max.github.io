@@ -289,7 +289,7 @@ summary::after {
   color: var(--warm);
 }
 
-#work-world {
+#work-world > .worldstory {
   grid-template-columns: 55fr 39fr;
   row-gap: 28px;
 }
@@ -874,7 +874,7 @@ body:has(dialog[open]) {
     font-size: 14px;
   }
   .story,
-  #work-world {
+  #work-world > .worldstory {
     display: flex;
     flex-direction: column;
     align-items: stretch;

@@ -1,4 +1,5 @@
 import { one, all, phone, reduce } from './dom.mjs';
+import { makeThread } from './thread.mjs';
 import { setupFilm } from './film.mjs';
 
 export function startMotion(selection) {
@@ -28,6 +29,7 @@ export function startMotion(selection) {
     pen = ring.getContext('2d');
   const story = all('.track');
   const segments = [works, ...story].map((el, i) => ({ i, el, stage: el.firstElementChild, lock: false }));
+  const thread = makeThread(story[0]);
   let cinema = null;
   let later = 0,
     needsMeasure = true,
@@ -65,6 +67,7 @@ export function startMotion(selection) {
       if (!reduce.matches) set(el, '--pin', sec.pin + 'px');
       else el.style.removeProperty('--pin');
     }
+    if (!reduce.matches) thread.layout();
     if (ink && !reduce.matches) {
       sw = canvas.clientWidth;
       sh = canvas.clientHeight;
@@ -85,46 +88,45 @@ export function startMotion(selection) {
     };
     needsMeasure = false;
   }
+  // A selection survives small scroll adjustments. Resume on deliberate
+  // vertical travel, without swallowing native gestures or changing floors.
   function engage(sec) {
     if (reduce.matches) return;
     sec.lock = true;
+    sec.manualY = scrollY;
     if (sec.i === 1) {
       fold.takeOver?.();
       set(sec.stage, '--ribbon-t', '0');
     }
   }
-  for (const sec of segments.slice(1)) {
-    const area = sec.stage;
-    area.addEventListener('input', () => engage(sec), true);
-    area.addEventListener('turn-model', () => engage(sec));
-    area.addEventListener(
-      'pointerdown',
-      (e) => {
-        if (e.pointerType !== 'touch' && e.target.closest('input,#structure')) engage(sec);
-      },
-      true
-    );
-    area.addEventListener(
-      'keydown',
-      (e) => {
-        if (e.key !== 'Tab' && e.target.closest('input,#structure')) engage(sec);
-      },
-      true
-    );
-    area.addEventListener(
-      'click',
-      (e) => {
-        if (e.target.closest('button,input')) engage(sec);
-      },
-      true
-    );
-  }
-  function free(sec) {
-    sec.lock = false;
-    if (sec.i === 3) {
-      film.release();
-    }
-  }
+  const specimen = segments[1],
+    world = segments[2];
+  fold.addEventListener('turn-model', () => engage(specimen));
+  fold.addEventListener(
+    'pointerdown',
+    (e) => {
+      if (e.pointerType !== 'touch') engage(specimen);
+    },
+    true
+  );
+  fold.addEventListener(
+    'keydown',
+    (e) => {
+      if (/^(Home|ArrowLeft|ArrowRight|ArrowUp|ArrowDown)$/.test(e.key)) engage(specimen);
+    },
+    true
+  );
+  specimen.stage.addEventListener(
+    'click',
+    (e) => {
+      if (e.target.closest('button')) engage(specimen);
+    },
+    true
+  );
+  flight.addEventListener('input', () => engage(world));
+  flight.addEventListener('click', (e) => {
+    if (e.target.closest('[data-step], .world-reset, .world-play')) engage(world);
+  });
   /* A pleated edge moves across the page. Strands are sampled on a pair
    of ruled surfaces, with the carmine thread continuing over the fold. */
   function swell(t) {
@@ -253,10 +255,7 @@ export function startMotion(selection) {
   }
   function enlargeFilm(t) {
     const ref = segments[3].stage;
-    const amount =
-      !cinema?.active || film.appOpen || reduce.matches || navigator.connection?.saveData
-        ? 0
-        : S((t - 0.016) / 0.332) * S((1 - t) / 0.282);
+    const amount = !cinema?.active || film.appOpen || !film.canScan() ? 0 : S((t - 0.016) / 0.332) * S((1 - t) / 0.282);
     const k = (amount * (cinema?.range || 0)) / 2;
     const x = amount * (cinema?.dx || 0),
       rise = (k * 9) / 16;
@@ -271,9 +270,11 @@ export function startMotion(selection) {
   function timeline(sec, rect) {
     const { stage, i, hold, pin } = sec;
     const local = pin - rect.top;
+    if (i === 1) thread.follow(local);
     const far = rect.bottom < 0 || rect.top > H;
     if (far) {
-      if (sec.lock || (i === 3 && film.manual)) free(sec);
+      sec.lock = false;
+      if (i === 3 && film.manual) film.release();
       if (i === 3 && rect.top < H * 1.65 && rect.top > H && !film.started) film.scan(1.54);
       return;
     }
@@ -286,14 +287,15 @@ export function startMotion(selection) {
     }
     set(stage, '--type-y', ((1 - from) * H * 0.083 - away * H * 0.062).toFixed(2) + 'px');
     set(stage, '--fig-y', ((1 - from) * H * 0.024 - away * H * 0.021).toFixed(2) + 'px');
+    if (sec.lock && Math.abs(scrollY - sec.manualY) > Math.min(90, H * 0.1)) sec.lock = false;
     if (sec.lock || one('details[open]', stage)) {
       if (i === 3 && !film.appOpen) enlargeFilm(p);
       return;
     }
     if (i === 1) {
-      const turn = S((local + H * 0.71) / (H * 0.69));
+      const turn = S((local + H * 0.77) / (H * 0.51));
       const k = Math.round(p * 4);
-      fold.scan?.(k, turn);
+      fold.scan?.(k, turn, p);
       set(stage, '--ribbon-t', String((0.1 + p * 0.8) * turn));
     } else if (i === 2) {
       const u = sat((local + H * 0.155) / (hold + H * 0.226));
@@ -367,6 +369,10 @@ export function startMotion(selection) {
     measure();
   }
   reduce.addEventListener('change', switchMotion);
+  navigator.connection?.addEventListener?.('change', () => {
+    if (!film.canScan()) film.stopPreview();
+    measure();
+  });
   addEventListener('scroll', queue, { passive: true });
   addEventListener('resize', measure);
   addEventListener('pageshow', measure);

@@ -215,14 +215,21 @@ export async function verifyPortfolio(browser) {
       await page.locator('[data-design-jump="0"]').press('End');
       await scene(4);
       assert.equal(await page.locator('#designNext').innerText(), '作品一覧へ ↑');
-      await page.locator('#designNext').click();
-      assert.equal(new URL(page.url()).hash, '#works');
-      assert.equal(await page.evaluate(() => document.activeElement.id), 'works-title');
-      assert.ok(await page.locator('#works').evaluate(el => Math.abs(el.getBoundingClientRect().top) < 2));
-      await page.goBack();
-      await scene(4);
-      assert.equal(new URL(page.url()).hash, '#designCompare');
       assert.equal(resources.filter(url => url.endsWith('8znl-ab.pdb')).length, 1);
+      await page.locator('#designNext').click();
+      await page.waitForURL('http://127.0.0.1:4173/#all');
+      assert.equal(await page.locator('#all .catalog a').count(), 9);
+      await page.waitForFunction(() => Math.abs(document.querySelector('#all').getBoundingClientRect().top -
+        document.querySelector('.mast').getBoundingClientRect().bottom) < 2);
+      await page.goBack();
+      // A short screen scrolls within a scene. Back returns to the control
+      // that was clicked, which can be below the top of that scene.
+      if (height >= 700) await scene(4);
+      await page.waitForFunction(() => {
+        const next = document.querySelector('#designNext').getBoundingClientRect();
+        return document.querySelector('#design').dataset.designStep === '4' && next.top >= 0 && next.bottom <= innerHeight + 1;
+      });
+      assert.equal(new URL(page.url()).hash, '#designCompare');
       if (width === 390) await verifyLayouts(page);
       assert.deepEqual(errors, []);
       console.log('Portfolio checks passed at ' + width);

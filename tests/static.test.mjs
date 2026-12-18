@@ -18,7 +18,7 @@ test('Morphē is the visible brand, with matching descriptive metadata',()=>{
   assert.match(html,/<meta property="og:title" content="作品の詳細と3D展示 \| Shunsuke Asai · Morphē">/);
   assert.match(html,/<a class="wordmark" href="\.\/">Morphē<\/a>/);
   assert.doesNotMatch(html,/Curiosity Lab/i);
-  assert.match(html,/<div class="design-top"><a href="#works">/);
+  assert.match(html,/<div class="design-top"><a href="\.\/#all">/);
 });
 
 test('scientific copy retains provenance and avoids opaque jargon',()=>{
