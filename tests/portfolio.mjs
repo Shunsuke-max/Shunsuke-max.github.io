@@ -141,7 +141,7 @@ export async function verifyPortfolio(browser) {
         }
         const overflow = await article.evaluate(el => {
           const sections = el.querySelectorAll(
-            '.exhibit-copy, .visual-frame, .study-notes, .exhibit-metrics, .pipeline-track, .audio-path'
+            '.exhibit-copy, .visual-frame, .study-notes, .exhibit-metrics, .pipeline-track, .voice'
           );
           return [el, ...sections].filter(x => x.scrollWidth > x.clientWidth + 1).map(x => x.className);
         });

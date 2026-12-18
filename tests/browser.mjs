@@ -1,3 +1,4 @@
+import { verifySpeech } from './speech.mjs';
 import { verifyWorld } from './world.mjs';
 import { verifyOpening } from './opening.mjs';
 import { verifyFlux } from './flux.mjs';
@@ -71,6 +72,7 @@ try{
     assert.match(await page.locator('#phaseText').innerText(),/予測し直し/);
     assert.match(await page.locator('#phaseTitle').innerText(),/RF3/);
     await verifyWorld(page);
+    await verifySpeech(page);
     const overflow=await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+2);
     assert.equal(overflow,false,'horizontal overflow at '+viewport.width);
     assert.deepEqual(errors,[]);
