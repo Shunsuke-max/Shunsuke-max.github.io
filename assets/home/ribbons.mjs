@@ -1,4 +1,5 @@
 import { displayData } from '../js/opening/data.mjs';
+import { makeCloseup } from './closeup.mjs';
 /* The 5 display meshes use a common coordinate frame. Each record is the centre
    of a ribbon section, a transverse vector and its baked occlusion. */
 export async function makeRibbons() {
@@ -26,15 +27,26 @@ export async function makeRibbons() {
     lastWidth = 0,
     lastHeight = 0;
   const clamp = (v, m = 1) => Math.min(m, Math.max(0, v));
+  const closeup = makeCloseup(c);
+  const legend = document.querySelector('#modelText');
+  const lead = document.querySelector('.fold .case-lead');
+  const initial = lead.textContent;
+  let stacked = false;
+  function readout() {
+    selectors.forEach((btn, i) => btn.setAttribute('aria-pressed', stacked || i === id));
+    lead.textContent = stacked ? '細い線は、残り4つの予測。' : initial;
+    const label = 'Model 0' + (id + 1);
+    legend.textContent = stacked
+      ? '01–05 · 重ね合わせ'
+      : label + ' · ' + (id ? 'RMSD ' + values[id].split('RMSD ')[1] : '基準');
+    const description = stacked ? '太いリボンはモデル01。細い線は残り4つの予測' : label + '。' + values[id];
+    c.setAttribute('aria-label', description + '。ドラッグまたは矢印で回転。Homeで向きを戻す。');
+  }
   function setModel(index) {
     id = index;
     for (let k = 0; k < dirs.length; k++)
       dirs[k] = input[id * dirs.length + k] / (k % 7 < 3 ? 620 : k % 7 < 6 ? 16000 : 30000);
-    selectors.forEach((btn, i) => btn.setAttribute('aria-pressed', i === id));
-    const label = 'Model 0' + (id + 1);
-    document.querySelector('#modelText').textContent =
-      label + ' · ' + (id ? 'RMSD ' + values[id].split('RMSD ')[1] : '基準');
-    c.setAttribute('aria-label', label + '。' + values[id] + '。ドラッグまたは矢印で回転。Homeで向きを戻す。');
+    readout();
     schedule();
   }
   function schedule() {
@@ -214,7 +226,14 @@ export async function makeRibbons() {
   }
   let reveal = 1,
     previousPhase = '';
-  c.scan = (model, phase) => {
+  c.scan = (model, phase, progress = 0) => {
+    const focus = closeup?.scan(progress, phase);
+    if (focus) model = 0;
+    const compare = focus && progress >= 0.2;
+    if (stacked !== compare) {
+      stacked = compare;
+      readout();
+    }
     if (phase > 0.996) phase = 1;
     const stamp = model + ':' + phase.toFixed(3);
     if (previousPhase === stamp && id === model) return;
@@ -226,6 +245,11 @@ export async function makeRibbons() {
     else schedule();
   };
   c.takeOver = () => {
+    closeup?.hide();
+    if (stacked) {
+      stacked = false;
+      readout();
+    }
     previousPhase = '';
     if (reveal < 1) {
       reveal = 1;

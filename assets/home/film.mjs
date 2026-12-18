@@ -5,7 +5,8 @@ export function setupFilm(resetSize) {
     sound = one('#sound'),
     screen = one('#screen'),
     scr = one('#seek'),
-    dur = one('#duration');
+    dur = one('#duration'),
+    track = media.closest('.track');
   const imgs = {
       pron: 'assets/home/images/pronunciation.png',
       app: 'assets/home/images/examples.png',
@@ -25,17 +26,37 @@ export function setupFilm(resetSize) {
   let filmManual = false,
     goal = -1,
     queueFrame = 0;
+  let failed = false,
+    manualY = 0;
+  media.addEventListener('pause', () => {
+    manualY = scrollY;
+  });
+  const playable = !!media.canPlayType('video/mp4; codecs="avc1.42E01E, mp4a.40.2"');
+  const canScan = () => playable && !failed && !reduce.matches && !navigator.connection?.saveData;
+  function presentation() {
+    track.classList.toggle('still', !canScan());
+    screen.classList.toggle('diptych', near && !canScan() && (!filmManual || failed));
+    if (near && canScan())
+      media.poster = phone.matches ? 'assets/home/images/wonder-tall.jpg' : 'assets/home/images/wonder-wide.jpg';
+  }
+  presentation();
+  reduce.addEventListener('change', presentation);
+  navigator.connection?.addEventListener?.('change', presentation);
   function takeFilm() {
     if (!filmManual && goal >= 0 && started) media.currentTime = 0;
+    manualY = scrollY;
     filmManual = true;
+    if (failed) clearSource();
+    failed = false;
+    presentation();
     goal = -1;
     media.muted = false;
   }
   function requestFilm() {
-    if (queueFrame || goal < 0 || filmManual || appOpen || reduce.matches) return;
+    if (queueFrame || goal < 0 || filmManual || appOpen || !canScan()) return;
     queueFrame = requestAnimationFrame(() => {
       queueFrame = 0;
-      if (goal < 0 || filmManual || appOpen || media.seeking || media.readyState < 1 || reduce.matches) return;
+      if (goal < 0 || filmManual || appOpen || media.seeking || media.readyState < 1 || !canScan()) return;
       if (!media.seekable.length || media.seekable.end(0) < goal) return;
       if (Math.abs(goal - media.currentTime) > 0.016) media.currentTime = goal;
       paint();
@@ -45,7 +66,11 @@ export function setupFilm(resetSize) {
   media.addEventListener('seeked', requestFilm);
   media.addEventListener('canplay', requestFilm);
   function scanFilm(t) {
-    if (appOpen || filmManual || reduce.matches || navigator.connection?.saveData) return;
+    if (appOpen || !canScan()) return;
+    if (filmManual) {
+      if (!media.paused || scr.matches(':active') || Math.abs(scrollY - manualY) < 72) return;
+      release();
+    }
     media.muted = true;
     ensurePreview();
     goal = Math.round(t * 24) / 24;
@@ -90,8 +115,7 @@ export function setupFilm(resetSize) {
     const f = phone.matches ? 'tall' : 'wide';
     if (activeFormat === f) return;
     activeFormat = f;
-    if (near)
-      media.poster = phone.matches ? 'assets/home/images/wonder-tall.jpg' : 'assets/home/images/wonder-wide.jpg';
+    presentation();
     if (!started) return;
     const time = media.currentTime,
       resume = !media.paused;
@@ -109,7 +133,7 @@ export function setupFilm(resetSize) {
   // A local URL supports backward scrubbing even on hosts without byte ranges.
   // Fetch only the matching orientation and only when the film is near the viewport.
   async function ensurePreview() {
-    if (started) return;
+    if (started || !canScan()) return;
     const controller = new AbortController();
     buffering = controller;
     started = true;
@@ -153,6 +177,9 @@ export function setupFilm(resetSize) {
   one('.again').onclick = () => play(true);
   media.addEventListener('error', () => {
     if (!started) return;
+    failed = true;
+    goal = -1;
+    presentation();
     one('#errorMsg').textContent = 'このブラウザでは再生できませんでした。別のブラウザでお試しください。';
   });
   media.addEventListener('play', () => {
@@ -171,7 +198,7 @@ export function setupFilm(resetSize) {
     media,
     () => {
       near = true;
-      media.poster = phone.matches ? 'assets/home/images/wonder-tall.jpg' : 'assets/home/images/wonder-wide.jpg';
+      presentation();
     },
     '720px'
   );
@@ -184,12 +211,23 @@ export function setupFilm(resetSize) {
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) media.pause();
   });
+  function release() {
+    media.pause();
+    filmManual = false;
+    goal = -1;
+    media.muted = true;
+    presentation();
+  }
   function showApp(on) {
     appOpen = on;
     media.pause();
     resetSize();
     one('#movie').hidden = on;
     one('#lesson').hidden = !on;
+    if (!on && canScan()) {
+      release();
+      document.dispatchEvent(new Event('morphe-ready'));
+    }
     const restore = one(on ? '#switchFilm' : '#switchApp');
     restore.focus({ preventScroll: true });
   }
@@ -235,10 +273,8 @@ export function setupFilm(resetSize) {
       return appOpen;
     },
     scan: scanFilm,
-    release() {
-      media.pause();
-      filmManual = false;
-    },
+    release,
+    canScan,
     stopPreview() {
       if (filmManual) return;
       goal = -1;

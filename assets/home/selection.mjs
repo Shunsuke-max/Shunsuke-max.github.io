@@ -131,7 +131,7 @@ export function setupSelection() {
     // font-driven layout shift does not move the viewer past the intended pose.
     const n = p * 2,
       lo = Math.floor(n),
-      fraction = Math.min(1, Math.max(0, (n - lo - 0.08) / 0.84)),
+      fraction = Math.min(1, Math.max(0, (n - lo - (lo === 0 ? 0.1 : 0.2)) / 0.7)),
       dest = lo + fraction * fraction * (3 - 2 * fraction),
       hit = Math.round(n);
     if (manualRelease || dest !== goalShape || !rows[hit].classList.contains('chosen'))

@@ -16,6 +16,45 @@ async function visit(page, selector, fraction) {
   );
 }
 
+// A sticky article can be hundreds of pixels inside its track when
+// approached from below. All links should land at the start, either way.
+async function verifyEntries(page) {
+  for (const id of ['work-foldlens', 'work-world', 'work-speech']) {
+    for (const source of ['.selection-list', '.catalog']) {
+      await page.locator(source + ' a[href="#' + id + '"]').click();
+      await page.waitForFunction((id) => {
+        const top = document.getElementById(id).getBoundingClientRect().top;
+        return Math.abs(top - document.querySelector('.mast').getBoundingClientRect().bottom) < 2;
+      }, id);
+      if (id === 'work-foldlens')
+        await page.waitForFunction(() => document.querySelector('#modelText').textContent.startsWith('Model 01'));
+      if (id === 'work-world')
+        await page.waitForFunction(() => Number(document.querySelector('#world-flight .world-time').value) < 20);
+    }
+  }
+}
+
+async function verifyStill(browser, viewport) {
+  const page = await browser.newPage({ viewport });
+  const fetched = [];
+  page.on('request', (req) => {
+    if (/wonder-.*mp4|v84.webp/.test(req.url())) fetched.push(req.url());
+  });
+  await page.addInitScript(() => Object.defineProperty(navigator.connection, 'saveData', { value: true }));
+  try {
+    await page.goto(home + '#work-speech');
+    await page.locator('#screen.diptych').waitFor();
+    assert.ok(
+      await page.locator('#work-speech').evaluate((el) => el.offsetHeight - el.firstElementChild.offsetHeight <= 1)
+    );
+    await visit(page, '#work-foldlens', 0.98);
+    await page.waitForFunction(() => document.querySelector('#modelText').textContent.startsWith('Model 05'));
+    assert.deepEqual(fetched, []);
+  } finally {
+    await page.close();
+  }
+}
+
 export async function verifyHome(browser) {
   for (const viewport of [
     { width: 1440, height: 900 },
@@ -54,18 +93,38 @@ export async function verifyHome(browser) {
       assert.match(await page.locator('.row.chosen').innerText(), /English Expressions/);
       await visit(page, '[data-track=foldlens]', 0.99);
       await page.locator('#structure:visible').waitFor();
-      await page.waitForFunction(() => document.querySelector('[data-model="4"]').ariaPressed === 'true');
+      await page.waitForFunction(() => document.querySelectorAll('[data-model][aria-pressed=true]').length === 5);
+      assert.match(await page.locator('#modelText').innerText(), /重ね合わせ/);
+      const closeup = page.locator('.closeup');
+      assert.equal(await closeup.evaluate((el) => getComputedStyle(el).opacity), '1');
+      const snapshot = () =>
+        closeup.evaluate((el) => {
+          const ctx = el.getContext('2d');
+          const row = ctx.getImageData(0, Math.round(el.height * 0.5), el.width, 1).data;
+          return row.reduce((hash, v) => (Math.imul(hash, 31) + v) | 0, 0);
+        });
+      const end = await snapshot();
+      await visit(page, '#work-foldlens', 0.36);
+      assert.notEqual(await snapshot(), end);
+      await visit(page, '#work-foldlens', 0.79);
+      assert.equal(await snapshot(), end);
       await page.locator('[data-model="2"]').click();
       assert.match(await page.locator('#modelText').innerText(), /Model 03/);
+      assert.equal(await closeup.evaluate((el) => getComputedStyle(el).opacity), '0');
+      await visit(page, '#work-foldlens', 0);
+      await page.waitForFunction(() => document.querySelector('#modelText').textContent.startsWith('Model 01'));
       await visit(page, '[data-track=world]', 0.1);
       await page.locator('#world-flight.ready').waitFor();
       await page.waitForFunction(() => Number(document.querySelector('#world-flight .world-time').value) < 25);
+      await page.locator('[data-floor=normal]').click();
       await visit(page, '[data-track=world]', 0.9);
+      assert.equal(await page.locator('[data-floor=normal]').getAttribute('aria-pressed'), 'true');
       await page.waitForFunction(() => Number(document.querySelector('#world-flight .world-time').value) > 50);
       const speech = '[data-track=speech]';
       await visit(page, speech, 0.9);
       const film = page.locator('#player');
-      if (await film.evaluate((el) => !!el.canPlayType('video/mp4; codecs="avc1.42E01E, mp4a.40.2"'))) {
+      const playable = await film.evaluate((el) => !!el.canPlayType('video/mp4; codecs="avc1.42E01E, mp4a.40.2"'));
+      if (playable) {
         await page.waitForFunction(() => document.querySelector('#player').currentTime > 7);
         await visit(page, speech, 0.05);
         await page.waitForFunction(() => document.querySelector('#player').currentTime < 3);
@@ -82,11 +141,21 @@ export async function verifyHome(browser) {
       await page.keyboard.press('Escape');
       await page.locator('#switchFilm').click();
       assert.ok(await page.locator('#screen').isVisible());
+      if (playable) {
+        await visit(page, speech, 0.9);
+        await page.waitForFunction(() => document.querySelector('#player').currentTime > 7);
+        assert.ok(await film.evaluate((el) => el.paused && el.muted));
+        await visit(page, speech, 0.08);
+        await page.waitForFunction(() => document.querySelector('#player').currentTime < 3);
+      }
+      await verifyEntries(page);
       await page.locator('a[data-panel=morphe]').click();
       await page.waitForFunction(() => document.querySelector('#chainDist')?.value.includes('Å'));
       await page.keyboard.press('Escape');
       await page.emulateMedia({ reducedMotion: 'reduce' });
       await page.locator('#sculpt').waitFor({ state: 'hidden' });
+      await page.locator('.thread').waitFor({ state: 'hidden' });
+      assert.equal(await closeup.evaluate((el) => getComputedStyle(el).opacity), '0');
       assert.notEqual(await page.locator('.selection').evaluate((el) => getComputedStyle(el).position), 'sticky');
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
       await page.goto(home + '#foldlens-compare');
@@ -95,6 +164,7 @@ export async function verifyHome(browser) {
       await page.locator('.wordmark').click();
       await page.waitForURL(home);
       assert.deepEqual(errors, []);
+      await verifyStill(browser, viewport);
       console.log('Homepage, motion and exhibit links passed', viewport.width);
     } finally {
       await page.close();
@@ -114,7 +184,7 @@ export async function verifySculptures(browser) {
       await page.goto(home + '#works');
       await page.evaluate(() => document.fonts.ready);
       await page.locator('.plates.drawing #sculpt').waitFor();
-      await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))));
+      await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
       const frames = [];
       for (const pose of [0, 1, 2, 1, 0]) {
         await visit(page, '#works', pose / 2);

@@ -639,9 +639,7 @@ by('designPrev').addEventListener('click', () => { stopAutoplay(); jump(Math.max
 by('designNext').addEventListener('click', () => {
     stopAutoplay();
     if (step < 4) return jump(step + 1);
-    history.pushState(null, '', '#works');
-    by('works').scrollIntoView({ block: 'start', behavior: 'instant' });
-    by('works-title').focus({ preventScroll: true });
+    location.assign(stage.querySelector('.design-top a').href);
 });
 function handleScrollGesture(event) {
     if (event.target.closest?.('dialog, #designGraphPanel, #designEvaluate, #designSequencePanel, .design-sources')) return;

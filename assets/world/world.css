@@ -1,7 +1,7 @@
 #work-world .case-note { margin-bottom: 0; }
 #work-world .exhibit-copy > p { word-break: keep-all; overflow-wrap: anywhere; }
 @media (max-width: 400px) {
-  #work-world { padding-top: 48px; row-gap: 16px; }
+  #work-world:not(.track) { padding-top: 48px; row-gap: 16px; }
   #work-world .exhibit-copy h3 { margin-block: 12px; }
 }
 .world {
