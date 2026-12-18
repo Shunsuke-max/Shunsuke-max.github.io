@@ -134,3 +134,85 @@
   .world-area { font-size: .7rem; }
   .world-reset svg { display: none; }
 }
+
+.world-nav, .world-nav div, .floors, .world-key, .world-key span {
+  display: flex;
+  align-items: center;
+}
+.world-nav {
+  border-block: 1px solid var(--line);
+  justify-content: space-between;
+  font-size: .84rem;
+  color: var(--muted);
+  flex-wrap: wrap;
+}
+.world-nav a {
+  margin-left: auto;
+  line-height: 46px;
+  font-size: .8rem;
+  text-decoration: none;
+}
+.world-nav a:hover { text-decoration: underline; }
+.world-nav div { gap: clamp(14px, 3vw, 28px); }
+.world-nav button {
+  background: transparent;
+  color: inherit;
+  padding: 0 2px;
+  border: none;
+  border-bottom: 2px solid transparent;
+  min-height: 48px;
+}
+.world-nav button[aria-pressed="true"] {
+  font-weight: 600;
+  color: var(--accent);
+  border-bottom-color: currentColor;
+}
+.world-nav button:hover { color: var(--accent); }
+.world-lab .world { border-top: 0; }
+.world-key {
+  position: absolute;
+  top: 6%;
+  right: 4%;
+  color: var(--text-strong);
+  font-size: clamp(.68rem, 2.35cqw, .86rem);
+  gap: 1.35em;
+}
+.world-key span { gap: .52em; }
+.world-key span::before {
+  width: .92em;
+  height: .92em;
+  border-radius: 50%;
+  content: "";
+  border: 2px dashed #103947;
+}
+.world-key span + span::before { border: none; background: #d7451d; }
+#world-flight .world-count { margin-left: 1em; }
+#world-flight:not(.ready) figcaption { visibility: hidden; }
+.world.still :is(.world-controls, .world-bar, .world-reset),
+#world-flight.still figcaption { display: none; }
+.floors { gap: 1.45em; }
+.floors button { gap: .5em; }
+.floors button::before {
+  content: "";
+  width: 1em;
+  height: 1em;
+  border-radius: 50%;
+  border: 1px solid;
+}
+.floors button[aria-pressed="true"] { color: var(--accent); font-weight: 600; }
+.floors button[aria-pressed="true"]::before {
+  background: var(--accent);
+  box-shadow: inset 0 0 0 2px var(--background);
+}
+.world-error { font-variant-numeric: tabular-nums; color: var(--text-strong); }
+@container (width < 390px) {
+  .floors { gap: .75em; }
+  .floors button { gap: .3em; }
+}
+@container (width < 315px) {
+  #world-flight figcaption { font-size: .7rem; }
+  .floors { gap: .6em; }
+}
+@media (scripting: none) {
+  #world-flight :is(.world-controls, figcaption) { display: none; }
+}
