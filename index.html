@@ -31,6 +31,7 @@
 <link rel="stylesheet" href="assets/css/selected.css">
 <link rel="stylesheet" href="assets/css/explore.css?v=2">
 <link rel="stylesheet" href="assets/world/world.css?v=2">
+<link rel="stylesheet" href="assets/speech/speech.css">
 <link rel="stylesheet" href="assets/plume/cover.css?v=2">
 <script type="module" src="assets/plume/cover.js?v=2"></script>
 </head>
@@ -271,7 +272,7 @@
             <div class="further">
               <h2>開発・教育・研究構想</h2>
               <div class="further-list">
-              <a href="#work-speech"><span>05</span><strong>English Expressions</strong><small>英語の発音を一音ずつ見直す</small></a>
+              <a href="#work-speech"><span>05</span><strong>English Expressions</strong><small>L と R を聞き比べる</small></a>
               <a href="#work-part5"><span>06</span><strong>Part5 Pro</strong><small>TOEIC Part 5を解いて復習する</small></a>
               <a href="#work-gci"><span>07</span><strong>GCI World</strong><small>世界各地の受講生に英語で対応する</small></a>
               <a href="#work-morphe"><span>08</span><strong>ひとつの鎖</strong><small>鎖を折りたたみ、2つの印の距離を見る</small></a>
@@ -737,27 +738,66 @@
           <div class="exhibit-copy">
             <div class="exhibit-index">05 / SPEECH AI</div>
             <h3 class="jp" id="title-speech">English Expressions</h3>
-            <p class="case-lead">言えたつもりの一文を、<wbr>一音ずつ見直す。</p>
-            <p>英文を音読して録音すると、声から推定した音の並びを発音辞書と照らし合わせます。抜けた音や、別の音として認識された箇所を確認できます。</p>
+            <p class="case-lead">一音で、<wbr>意味が変わる。</p>
             <details class="case-note">
-              <summary>発音を比べる仕組み</summary>
-              <p>お手本の音声はKokoroで生成し、録音した声からはHuBERTで音の並びを推定します。録音の処理はすべて端末内で行います。</p>
-              <p>辞書に複数の発音がある場合は、録音に最も近い組み合わせを選びます。一致度は、録音から推定した音が辞書の発音にどれだけ近いかを示します。</p>
+              <summary>音声AIの仕組み</summary>
+              <p>お手本はKokoroで生成しました。波形の色が変わる部分が、L や R の音にあたります。</p>
+              <p>「AIで聞き取る」を押すと、端末上でHuBERTが音の並びを推定し、発音辞書と照合します。結果は聞き取りの目安です。</p>
+              <p>初回はモデルと辞書などをダウンロードします。録音は外部に送信せず、この展示を離れると消えます。</p>
             </details>
-            <div class="exhibit-actions"><a class="exhibit-link" href="https://shunsuke-max.github.io/eiken-grade1-speaking/">英語教材を試す ↗</a></div>
-            <div class="exhibit-secondary-links"><a class="secondary-link" href="https://github.com/Shunsuke-max/eiken-grade1-speaking">音声処理の実装 ↗</a></div>
+            <div class="exhibit-actions">
+              <a class="exhibit-link" href="https://shunsuke-max.github.io/eiken-grade1-speaking/">英語教材を試す ↗</a>
+              <a class="secondary-link" href="https://github.com/Shunsuke-max/eiken-grade1-speaking">音声処理の実装 ↗</a>
+            </div>
           </div>
           <div class="exhibit-visual">
-            <div class="visual-frame">
-              <div class="visual-toolbar"><span>発音の練習</span><span>English Expressions</span></div>
-              <div class="audio-path">
-                <h4>一文ずつ練習</h4>
-                <ol>
-                  <li><b>聞く</b>お手本を聞いて、単語と単語のつながりに注目します。</li>
-                  <li><b>話す</b>同じ英文を声に出して読み、録音します。</li>
-                  <li><b>比べる</b>抜けた音や別の音として認識された箇所を確認します。</li>
-                </ol>
+            <div class="voice" role="group" aria-label="L と R の聞き比べ" hidden>
+              <div class="voice-pair">
+                <button type="button" data-play="light" aria-pressed="true">
+                  <span class="voice-icon" aria-hidden="true"></span>
+                  <span><span lang="en">Is it <b>l</b>ight?</span><small>軽い？</small></span>
+                </button>
+                <button type="button" data-play="right" aria-pressed="false">
+                  <span class="voice-icon" aria-hidden="true"></span>
+                  <span><span lang="en">Is it <b>r</b>ight?</span><small>正しい？</small></span>
+                </button>
               </div>
+              <div class="voice-stage">
+                <div class="voice-meta">
+                  <span data-source>お手本 · light</span>
+                  <span data-time></span>
+                </div>
+                <div class="voice-track" aria-hidden="true">
+                  <canvas></canvas>
+                  <span class="voice-head" hidden></span>
+                </div>
+                <div class="voice-result" role="status"></div>
+              </div>
+              <div class="voice-take" hidden>
+                <button type="button" data-play="take"><span class="voice-icon" aria-hidden="true"></span>自分の声を聴く</button>
+                <button type="button" data-delete>録音を削除</button>
+              </div>
+              <div class="voice-actions">
+                <div>
+                  <button type="button" data-mic aria-describedby="voice-limit">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5.5 11v1a6.5 6.5 0 0 0 13 0v-1M12 18.5V22"/></svg>
+                    <span>録音する</span>
+                  </button>
+                  <small id="voice-limit">最長4秒・端末内のみ</small>
+                </div>
+                <div>
+                  <button type="button" data-analyze aria-describedby="voice-download">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10v4m4.5-8v12M12 2v20m4.5-15v10M21 9v6"/></svg>
+                    <span>AIで聞き取る</span>
+                  </button>
+                  <small id="voice-download">初回 約140 MB</small>
+                </div>
+              </div>
+              <div class="voice-message" role="status"></div>
+            </div>
+            <div class="voice-fallback">
+              <a href="assets/speech/light.wav" lang="en">▶ Is it light?</a>
+              <a href="assets/speech/right.wav" lang="en">▶ Is it right?</a>
             </div>
           </div>
           <a class="back-index" href="#works">一覧へ ↑</a>
@@ -1093,6 +1133,7 @@
   <script type="module" src="assets/js/opening/index.mjs?v=curiosity"></script>
   <script type="module" src="assets/js/plate.mjs?v=2"></script>
   <script type="module" src="assets/world/world.mjs?v=2"></script>
+  <script type="module" src="assets/speech/speech.mjs"></script>
   <script type="module" src="assets/js/chain.mjs?v=2"></script>
   <script defer src="assets/js/exhibition.js?v=2"></script>
   <script type="module" src="assets/js/design.js?v=3"></script>
