@@ -2,8 +2,24 @@ import '../plume/cover.js?v=scroll';
 import '../world/world.mjs?v=scroll';
 import { one, all, watch } from './dom.mjs';
 import { setupSelection } from './selection.mjs';
+import { markDetail } from './etchings.mjs';
 import { startMotion } from './motion.mjs';
 
+// A link from another page should open on its destination. Keep smooth
+// native scrolling for subsequent links within this document.
+if (location.hash) {
+  document.documentElement.style.scrollBehavior = 'auto';
+  addEventListener(
+    'pageshow',
+    () => {
+      requestAnimationFrame(() => document.documentElement.style.removeProperty('scroll-behavior'));
+    },
+    { once: true }
+  );
+}
+
+// Reserve room only for a physical scrollbar when a dialog locks the page.
+if (document.documentElement.clientWidth < innerWidth) document.documentElement.classList.add('has-gutter');
 startMotion(setupSelection());
 const header = one('.mast'),
   nav = all('.main-nav a');
@@ -73,6 +89,7 @@ for (const d of all('dialog')) {
 }
 const drawer = one('#drawer');
 const archive = all('.catalog a');
+markDetail(one('#zoom .drawer-head'), '#work-speech');
 async function setupMini(id) {
   if (id === 'ensemble') {
     const group = all('[data-contact]', drawer);
@@ -124,6 +141,7 @@ function exhibit(id) {
   one('.panel-heading', drawer).id = 'drawerTitle';
   drawer.setAttribute('aria-labelledby', 'drawerTitle');
   one('.drawer-head>span', drawer).textContent = item.dataset.name;
+  markDetail(one('.drawer-head', drawer), id);
   const tray = one('.nextlink', drawer);
   tray.replaceChildren();
   const index = archive.findIndex((el) => el.dataset.panel === id);

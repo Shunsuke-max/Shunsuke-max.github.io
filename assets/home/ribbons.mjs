@@ -57,7 +57,7 @@ export async function makeRibbons() {
     const w = c.clientWidth || c.parentElement.clientWidth,
       h = c.clientHeight || c.parentElement.clientHeight;
     if (w < 5 || h < 5) return;
-    const scale = Math.min(1550 / w, Math.max(1.5, window.devicePixelRatio), pointer ? 1.16 : 3.2);
+    const scale = Math.min(1550 / w, Math.max(1.5, window.devicePixelRatio), reveal < 1 ? 1 : pointer ? 1.16 : 3.2);
     const W = Math.round(w * scale),
       H = Math.round(h * scale);
     if (W !== lastWidth || H !== lastHeight) {

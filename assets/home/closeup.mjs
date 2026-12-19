@@ -18,6 +18,7 @@ export function makeCloseup(model) {
   let ready = false,
     loading = false,
     last = '',
+    frame = 0,
     opacity = 0;
   const allowed = () => !reduce.matches && !navigator.connection?.saveData;
   function load() {
@@ -53,18 +54,25 @@ export function makeCloseup(model) {
     g.addColorStop(0.27, 'rgba(' + paper + ',.84)');
     g.addColorStop(1, 'rgba(' + paper + ',0)');
     ctx.fillStyle = g;
-    ctx.fillRect(0, 0, canvas.clientWidth + 1, canvas.clientHeight + 1);
+    // Skip pixels beyond the transparent end of this horizontal or vertical mask.
+    const left = x2 < x ? Math.max(0, Math.floor(x2)) : 0;
+    const top = y2 < y ? Math.max(0, Math.floor(y2)) : 0;
+    const right = x2 > x ? Math.ceil(x2) : canvas.clientWidth + 1;
+    const bottom = y2 > y ? Math.ceil(y2) : canvas.clientHeight + 1;
+    if (right > left && bottom > top) ctx.fillRect(left, top, right - left, bottom - top);
   }
 
   function draw(t) {
     const w = canvas.clientWidth,
       h = canvas.clientHeight;
     const view = model.parentElement.getBoundingClientRect();
-    const top = view.top - stage.getBoundingClientRect().top;
-    const key = [t, w, h, view.width, view.height, top].join('/');
+    const top = Math.round((view.top - stage.getBoundingClientRect().top) * 100) / 100;
+    const reading = !!one('details[open]', stage);
+    const key = [t, w, h, view.width, view.height, top, reading].join('/');
     if (key === last || !w || !h) return;
     last = key;
-    const r = Math.min(Math.max(1.35, devicePixelRatio), 2.25, 2350 / w, Math.sqrt(2450000 / (w * h)));
+    frame = t;
+    const r = Math.min(devicePixelRatio, 2, 2120 / w, Math.sqrt(1920000 / (w * h)));
     if (canvas.width !== Math.round(w * r) || canvas.height !== Math.round(h * r)) {
       canvas.width = Math.round(w * r);
       canvas.height = Math.round(h * r);
@@ -109,8 +117,8 @@ export function makeCloseup(model) {
     if (j && k < frames[j]) project(j - 1, (frames[j] - k) / (frames[j] - frames[j - 1]));
     const bottom = top + view.height;
     // Let the figure grow behind the margins, never behind the labels.
-    if (!portrait) fade(w * 0.27, 0, w * 0.525, 0, bg);
-    fade(0, portrait ? top - view.height * 0.15 : 0, 0, top + view.height * 0.095, bg);
+    if (!portrait) fade(w * (reading ? 0.394 : 0.27), 0, w * 0.525, 0, bg);
+    fade(0, portrait ? top - view.height * (reading ? 0.025 : 0.15) : 0, 0, top + view.height * 0.095, bg);
     fade(0, bottom + 10, 0, bottom - view.height * lerp(0.034, 0.17, shift), bg);
     fade(0, 0, 0, h * 0.14, '253,253,251');
     fade(0, bottom + 40, 0, bottom - view.height * 0.035, '253,253,251');
@@ -122,6 +130,11 @@ export function makeCloseup(model) {
     canvas.style.opacity = opacity;
     model.style.opacity = 1 - opacity;
   }
+  // Reproject the same frame when the notes change the layout. Keep
+  // a manual model or a deliberately paused zoom exactly as selected.
+  model.reframe = () => {
+    if (opacity) draw(frame);
+  };
   return {
     scan(progress, turn) {
       const active = ready && allowed();
