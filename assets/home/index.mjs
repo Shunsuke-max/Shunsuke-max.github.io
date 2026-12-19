@@ -5,6 +5,19 @@ import { setupSelection } from './selection.mjs';
 import { markDetail } from './etchings.mjs';
 import { startMotion } from './motion.mjs';
 
+// A link from another page should open on its destination. Keep smooth
+// native scrolling for subsequent links within this document.
+if (location.hash) {
+  document.documentElement.style.scrollBehavior = 'auto';
+  addEventListener(
+    'pageshow',
+    () => {
+      requestAnimationFrame(() => document.documentElement.style.removeProperty('scroll-behavior'));
+    },
+    { once: true }
+  );
+}
+
 // Reserve room only for a physical scrollbar when a dialog locks the page.
 if (document.documentElement.clientWidth < innerWidth) document.documentElement.classList.add('has-gutter');
 startMotion(setupSelection());

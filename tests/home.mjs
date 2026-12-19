@@ -241,6 +241,20 @@ export async function verifyHome(browser) {
       await page.locator('#dust[data-state=ready]').waitFor();
       await page.locator('.wordmark').click();
       await page.waitForURL(home);
+      // Direct arrivals must not fly through (and fetch) the sound film.
+      await page.goto(home + 'studies/foldlens/');
+      assert.equal(await page.locator('.label canvas').getAttribute('data-form'), '#work-foldlens');
+      await page.emulateMedia({ reducedMotion: 'no-preference' });
+      clips.length = 0;
+      await page.locator('.reading-head a[href$="#all"]').click();
+      await page.waitForURL(home + '#all');
+      await page.waitForFunction(
+        () =>
+          Math.abs(
+            document.querySelector('#all').getBoundingClientRect().top - document.querySelector('.mast').offsetHeight
+          ) < 2
+      );
+      assert.deepEqual(clips, []);
       assert.deepEqual(errors, []);
       await verifyStill(browser, viewport);
       console.log('Homepage, motion and exhibit links passed', viewport.width);
