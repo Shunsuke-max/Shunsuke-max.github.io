@@ -115,7 +115,7 @@ export function setupCatalogue(links) {
   const list = one('.catalog');
   const art = new Map();
   let active,
-    pointerY,
+    manualY,
     current = 0;
   function show(index) {
     const link = links[index];
@@ -148,18 +148,24 @@ export function setupCatalogue(links) {
     },
     '720px'
   );
+  // :focus-visible can be false after a click. Protect an explicit
+  // choice from a late scroll frame even in that input modality.
+  function select(index) {
+    manualY = scrollY;
+    show(index);
+  }
   links.forEach((link, i) => {
     link.addEventListener('pointermove', (e) => {
-      if (e.pointerType === 'mouse') {
-        pointerY = scrollY;
-        show(i);
-      }
+      if (e.pointerType === 'mouse') select(i);
     });
-    link.addEventListener('focus', () => show(i));
+    link.addEventListener('focus', () => select(i));
   });
   function restore() {
-    pointerY = undefined;
-    if (!list.matches(':focus-within')) show(current);
+    if (one('dialog[open]')) return;
+    const focused = links.indexOf(document.activeElement);
+    if (focused >= 0) return select(focused);
+    manualY = undefined;
+    show(current);
   }
   list.addEventListener('pointerleave', restore);
   list.addEventListener('focusout', () => queueMicrotask(restore));
@@ -167,9 +173,9 @@ export function setupCatalogue(links) {
   return {
     follow(distance, stride) {
       current = Math.max(0, Math.min(links.length - 1, Math.floor(distance / stride)));
-      if (pointerY !== undefined && Math.abs(pointerY - scrollY) < 12) return;
-      if (one(':focus-visible', list)) return;
-      pointerY = undefined;
+      if (manualY !== undefined && Math.abs(manualY - scrollY) < 12) return;
+      if (one(':focus-visible', list) || one('dialog[open]')) return;
+      manualY = undefined;
       show(current);
     },
   };

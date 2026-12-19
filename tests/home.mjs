@@ -89,7 +89,17 @@ async function verifyFlow(page, width) {
   assert.equal(new Set(await plates.evaluateAll((els) => els.map((el) => el.dataset.form))).size, 9);
   const link = page.locator('.catalog [data-panel=part5]');
   await link.focus();
-  assert.equal(await page.locator('#all .engraving.visible').getAttribute('data-form'), 'part5');
+  // Exercise the scroll handler after focus even on very fast runners.
+  await page.evaluate(async () => {
+    scrollBy({ top: 1, behavior: 'instant' });
+    await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+  });
+  const current = page.locator('#all .engraving.visible');
+  assert.equal(await current.getAttribute('data-form'), 'part5');
+  await page.keyboard.press('Tab');
+  assert.equal(await current.getAttribute('data-form'), 'gci');
+  await page.keyboard.press('Shift+Tab');
+  assert.equal(await current.getAttribute('data-form'), 'part5');
   assert.equal(await link.locator('.engraving').count(), width <= 760 ? 1 : 0);
   const y = await page.evaluate(() => scrollY);
   await page.keyboard.press('Enter');
