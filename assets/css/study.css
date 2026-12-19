@@ -73,3 +73,64 @@ figure img { display: block; width: min(100%, 490px); height: auto; margin: 0 au
   h1 { font-size: clamp(1.72rem, 7.3vw, 2.45rem); }
   th, td { padding: 10px 0; }
 }
+
+/* Carry the catalogue mark into the margin without shifting the article. */
+@font-face {
+  font-family: DM;
+  src: url("../fonts/dm-sans.woff") format("woff");
+  font-weight: 400;
+  font-display: swap;
+}
+:root {
+  --background: #fdfdfb;
+  --font-display: DM, var(--font-body);
+  --text-strong: #05272e;
+}
+body {
+  background: linear-gradient(#e9f8f4, transparent min(44vh, 370px)), var(--background);
+}
+.reading-head .wordmark { letter-spacing: -.062em; }
+.label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.label canvas {
+  display: block;
+  width: clamp(56px, 16vw, 92px);
+  height: auto;
+  pointer-events: none;
+}
+@media (min-width: 1120px) {
+  .label {
+    position: relative;
+    display: block;
+    padding-right: 18px;
+  }
+  .label canvas {
+    position: absolute;
+    top: calc(100% + 1.8rem);
+    left: -3%;
+    width: 84%;
+  }
+}
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .reading-head::after {
+      content: "";
+      position: fixed;
+      inset: 0 0 auto;
+      height: 2px;
+      background: #e96b4f;
+      transform-origin: left;
+      transform: scaleX(0);
+      animation: reading-progress linear both;
+      animation-timeline: scroll(root block);
+      pointer-events: none;
+    }
+    @keyframes reading-progress {
+      to { transform: scaleX(1); }
+    }
+  }
+}

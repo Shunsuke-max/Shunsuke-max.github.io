@@ -41,6 +41,68 @@ async function verifyEntries(page) {
   }
 }
 
+async function verifyFlow(page, width) {
+  // The notes expand the stage, especially on a phone. The first small
+  // scroll should already move the text and leave the camera below it.
+  await visit(page, '#work-foldlens', 0.5);
+  const summary = page.locator('#work-foldlens summary');
+  await summary.click();
+  await page.waitForFunction(() => {
+    const track = document.querySelector('#work-foldlens');
+    const canvas = track.querySelector('.closeup');
+    return (
+      track.style.getPropertyValue('--rest') &&
+      Math.abs(canvas.width / canvas.height - canvas.clientWidth / canvas.clientHeight) < 0.005
+    );
+  });
+  const noteTop = (await summary.boundingBox()).y;
+  await page.evaluate(() => scrollBy({ top: 48, behavior: 'instant' }));
+  await page.waitForFunction(
+    (y) => document.querySelector('#work-foldlens summary').getBoundingClientRect().top < y - 40,
+    noteTop
+  );
+  await summary.click();
+  await page.waitForFunction(() => !document.querySelector('#work-foldlens').style.getPropertyValue('--rest'));
+
+  // A paused alternative should release the stage on the very next scroll.
+  await visit(page, '#work-world', 0.32);
+  const world = page.locator('#work-world');
+  const height = await world.evaluate((el) => el.offsetHeight);
+  await page.locator('[aria-controls="world-separation"]').click();
+  await page.waitForFunction((h) => document.querySelector('#work-world').offsetHeight < h - 80, height);
+  const visible = page.locator('#world-separation');
+  const top = (await visible.boundingBox()).y;
+  await page.evaluate(() => scrollBy({ top: 46, behavior: 'instant' }));
+  await page.waitForFunction(
+    (y) => document.querySelector('#world-separation').getBoundingClientRect().top < y - 35,
+    top
+  );
+  await page.locator('[aria-controls="world-flight"]').click();
+  await page.waitForFunction((h) => document.querySelector('#work-world').offsetHeight === h, height);
+
+  // The ornament and live link move independently. Keyboard users can
+  // walk the collection, change panels and come back to their original row.
+  await page.locator('#all').evaluate((el) => el.scrollIntoView({ behavior: 'instant' }));
+  await page.locator('.catalog.illustrated').waitFor();
+  const plates = page.locator('#all .engraving');
+  assert.equal(await plates.count(), 9);
+  assert.equal(new Set(await plates.evaluateAll((els) => els.map((el) => el.dataset.form))).size, 9);
+  const link = page.locator('.catalog [data-panel=part5]');
+  await link.focus();
+  assert.equal(await page.locator('#all .engraving.visible').getAttribute('data-form'), 'part5');
+  assert.equal(await link.locator('.engraving').count(), width <= 760 ? 1 : 0);
+  const y = await page.evaluate(() => scrollY);
+  await page.keyboard.press('Enter');
+  const emblem = page.locator('#drawer[open] .engraving');
+  assert.equal(await emblem.getAttribute('data-form'), 'part5');
+  await page.locator('#drawer .nextlink button').click();
+  assert.equal(await emblem.getAttribute('data-form'), 'gci');
+  await page.keyboard.press('Escape');
+  await page.locator('#drawer').waitFor({ state: 'hidden' });
+  assert.ok(await link.evaluate((el) => el === document.activeElement));
+  assert.equal(await page.evaluate(() => scrollY), y);
+}
+
 async function verifyStill(browser, viewport) {
   const page = await browser.newPage({ viewport });
   const fetched = [];
@@ -96,6 +158,13 @@ export async function verifyHome(browser) {
           true
         );
       }
+      const selectionTop = async (p) => {
+        await visit(page, '#works', p);
+        return (await page.locator('.selection').boundingBox()).y;
+      };
+      const first = await selectionTop(0.18);
+      assert.ok(first > (await selectionTop(0.82)) + 5);
+      assert.ok(Math.abs(first - (await selectionTop(0.18))) < 1);
       await page.locator('.selection-list .row').last().focus();
       assert.match(await page.locator('.row.chosen').innerText(), /English Expressions/);
       await visit(page, '[data-track=foldlens]', 0.99);
@@ -156,12 +225,14 @@ export async function verifyHome(browser) {
         await page.waitForFunction(() => document.querySelector('#player').currentTime < 3);
       }
       await verifyEntries(page);
+      await verifyFlow(page, viewport.width);
       await page.locator('a[data-panel=morphe]').click();
       await page.waitForFunction(() => document.querySelector('#chainDist')?.value.includes('Å'));
       await page.keyboard.press('Escape');
       await page.emulateMedia({ reducedMotion: 'reduce' });
       await page.locator('#sculpt').waitFor({ state: 'hidden' });
       await page.locator('.thread').waitFor({ state: 'hidden' });
+      assert.equal(await page.locator('.seam:visible').count(), 0);
       assert.equal(await closeup.evaluate((el) => getComputedStyle(el).opacity), '0');
       assert.notEqual(await page.locator('.selection').evaluate((el) => getComputedStyle(el).position), 'sticky');
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));

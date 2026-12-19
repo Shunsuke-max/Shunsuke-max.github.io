@@ -1,5 +1,6 @@
 import { one, all, phone, reduce } from './dom.mjs';
 import { makeThread } from './thread.mjs';
+import { makeSeam, setupCatalogue } from './etchings.mjs';
 import { setupFilm } from './film.mjs';
 
 export function startMotion(selection) {
@@ -18,8 +19,12 @@ export function startMotion(selection) {
   const timeRail = one('#course'),
     notes = one('#research'),
     index = one('#all'),
-    links = all('.catalog a');
-  const set = (el, n, v) => el.style.setProperty(n, v);
+    list = one('.catalog'),
+    links = all('a', list);
+  const catalogue = setupCatalogue(links);
+  const set = (el, n, v) => {
+    if (el.style.getPropertyValue(n) !== String(v)) el.style.setProperty(n, v);
+  };
   const canvas = document.createElement('canvas');
   canvas.id = 'swell';
   canvas.setAttribute('aria-hidden', 'true');
@@ -30,6 +35,8 @@ export function startMotion(selection) {
   const story = all('.track');
   const segments = [works, ...story].map((el, i) => ({ i, el, stage: el.firstElementChild, lock: false }));
   const thread = makeThread(story[0]);
+  segments[2].seam = makeSeam(story[1], 'arc');
+  segments[3].seam = makeSeam(story[2], 'voice');
   let cinema = null;
   let later = 0,
     needsMeasure = true,
@@ -50,7 +57,7 @@ export function startMotion(selection) {
     queue();
   }
   function sizeTracks() {
-    W = innerWidth;
+    W = root.clientWidth;
     H = innerHeight;
     head = header.offsetHeight;
     heroH = hero.offsetHeight;
@@ -62,12 +69,24 @@ export function startMotion(selection) {
       sec.hold = el.offsetHeight - h;
       // On a short screen let the heading travel above the viewport so the
       // interactive area itself stays in reach.
-      const overshoot = Math.max(0, h + head - H);
+      // Expanded notes flow directly under the header. Their extra height
+      // must not move the sticky inset or create another stretch of dead travel.
+      const overshoot = el.style.getPropertyValue('--rest') ? 0 : Math.max(0, h + head - H);
       sec.pin = head - Math.round(overshoot * (i > 0 && phone.matches ? 0.91 : 0.56));
       if (!reduce.matches) set(el, '--pin', sec.pin + 'px');
       else el.style.removeProperty('--pin');
     }
-    if (!reduce.matches) thread.layout();
+    if (!reduce.matches) {
+      thread.layout();
+      if (specimen.el.style.getPropertyValue('--rest')) fold.reframe?.();
+    }
+    const ringScale = Math.min(1, (ring.clientWidth * Math.max(devicePixelRatio, 1.6)) / 1180);
+    if (ringScale && ring.width !== Math.round(1180 * ringScale)) {
+      ring.width = Math.round(1180 * ringScale);
+      ring.height = Math.round(800 * ringScale);
+      pen?.setTransform(ringScale, 0, 0, ringScale, 0, 0);
+      priorLoop = -1;
+    }
     if (ink && !reduce.matches) {
       sw = canvas.clientWidth;
       sh = canvas.clientHeight;
@@ -82,6 +101,7 @@ export function startMotion(selection) {
     const maxWidth = Math.min(W * 0.93, ((H - head - 121) * 16) / 9, box.width * 1.61);
     const fit = Math.max(0, maxWidth - box.width);
     cinema = {
+      width: box.width,
       range: fit,
       dx: W / 2 - (box.left + box.width * 0.5),
       active: W >= 930 && fit >= box.width * 0.2 && !phone.matches,
@@ -101,6 +121,29 @@ export function startMotion(selection) {
   }
   const specimen = segments[1],
     world = segments[2];
+  // Keep the distance already travelled, but never ask the reader to
+  // scroll through a stationary panel. This also preserves the anchor
+  // when switching media in the middle of a pinned sequence.
+  function updateRest(sec) {
+    const still = one('details[open]', sec.stage) || (sec.i === 2 && flight.hidden) || (sec.i === 3 && film.appOpen);
+    if (still && !reduce.matches) {
+      const used = Math.max(0, header.offsetHeight - sec.el.getBoundingClientRect().top);
+      set(sec.el, '--rest', Math.min(used, sec.hold ?? used) + 'px');
+      set(sec.stage, '--type-y', '0px');
+      set(sec.stage, '--fig-y', '0px');
+      if (sec.i === 3) enlargeFilm(0);
+    } else sec.el.style.removeProperty('--rest');
+    measure();
+  }
+  for (const sec of segments.slice(1)) {
+    one('details', sec.stage).addEventListener('toggle', () => updateRest(sec));
+  }
+  for (const [sec, panel] of [
+    [world, flight],
+    [segments[3], one('#lesson')],
+  ]) {
+    new MutationObserver(() => updateRest(sec)).observe(panel, { attributes: true, attributeFilter: ['hidden'] });
+  }
   fold.addEventListener('turn-model', () => engage(specimen));
   fold.addEventListener(
     'pointerdown',
@@ -135,8 +178,8 @@ export function startMotion(selection) {
     ink.clearRect(0, 0, sw, sh);
     const h = Math.sin(PI * t) ** 1.24;
     if (h < 0.002) return;
-    const count = Math.ceil(Math.min(400, sw / 3)),
-      lines = Math.round(105 + sw * 0.055);
+    const count = Math.ceil(Math.min(160, sw / 4)),
+      lines = Math.min(116, Math.round(58 + sw * 0.041));
     const X = sw / count,
       Y = sh * h;
     const spine = new Float32Array(count + 1),
@@ -172,12 +215,12 @@ export function startMotion(selection) {
     fine.addColorStop(0.54, '#00605e');
     fine.addColorStop(0.72, '#66c4ab');
     fine.addColorStop(1, '#07525b');
-    ink.lineWidth = 0.75;
+    ink.lineWidth = 0.96;
     for (let j = 0; j < lines; j++) {
       const v = -1 + (2 * j) / (lines - 1);
       strand(v);
       ink.strokeStyle = j % 12 === 1 ? '#fffffc' : fine;
-      ink.globalAlpha = h * (0.1 + (0.18 * (v + 1)) / 2 + 0.13 * Math.sin(j * 0.037 + t * 4) ** 2);
+      ink.globalAlpha = h * (0.12 + (0.23 * (v + 1)) / 2 + 0.16 * Math.sin(j * 0.037 + t * 4) ** 2);
       ink.stroke();
     }
     for (const [w, color] of [
@@ -200,16 +243,18 @@ export function startMotion(selection) {
     priorLoop = t;
     const { sin, cos } = Math;
     const c = pen,
-      n = 318,
-      count = 168;
+      n = 144,
+      count = 92;
     const form = S(t),
       roll = (1 - form) * 1.55,
       ca = cos(roll),
       sa = sin(roll);
     const ar = new Float32Array(6 * (n + 1));
-    c.clearRect(0, 0, ring.width, ring.height);
+    c.clearRect(0, 0, 1180, 800);
+    // After one turn the section is inverted. Opposite samples already
+    // draw the second half of each filament; trace only the red one twice.
     for (let i = 0; i <= n; i++) {
-      const u = (i / n) * PI * 4,
+      const u = (i / n) * PI * 2,
         v = u + roll * 1.4;
       const x = (1.04 + 0.132 * cos(3 * u + 0.3)) * cos(u),
         y = (0.55 + 0.07 * cos(u * 2)) * sin(u) + 0.097 * cos(u * 2 - 0.4),
@@ -223,10 +268,10 @@ export function startMotion(selection) {
       ar[j + 4] = -0.27 * cos(u) * sin(a) * ca + 0.23 * sa * cos(a);
       ar[j + 5] = 0.224 * cos(a);
     }
-    function path(r, k) {
+    function path(r, k, join = false) {
       const p = r * cos(k),
         q = r * sin(k);
-      c.beginPath();
+      if (!join) c.beginPath();
       for (let i = 0; i <= n; i++) {
         const j = i * 6;
         const x = ar[j] + ar[j + 2] * p + ar[j + 4] * q,
@@ -238,11 +283,12 @@ export function startMotion(selection) {
       const k = (j / count) * 2 * PI,
         d = 0.5 + 0.5 * sin(k);
       path(0.76 + 0.2 * sin(4 * k), k);
-      c.strokeStyle = 'rgba(6,' + ((96 + 68 * d) | 0) + ',' + ((100 + 66 * d) | 0) + ',' + (0.23 + 0.38 * d) + ')';
-      c.lineWidth = 1.3;
+      c.strokeStyle = 'rgba(6,' + ((96 + 68 * d) | 0) + ',' + ((100 + 66 * d) | 0) + ',' + (0.49 + 0.34 * d) + ')';
+      c.lineWidth = 1.8;
       c.stroke();
     }
     path(1.105, 2.73);
+    path(1.105, 2.73 + PI, true);
     for (const [w, color] of [
       [7.5, '#fffcf5ba'],
       [3.6, '#ed6745'],
@@ -262,15 +308,27 @@ export function startMotion(selection) {
     set(ref, '--view-width', k.toFixed(2) + 'px');
     set(ref, '--view-x', x.toFixed(2) + 'px');
     set(ref, '--view-y', rise.toFixed(2) + 'px');
-    set(ref, '--view-zoom', String(1 + (2 * k) / Math.max(1, one('.feature-media').offsetWidth)));
+    set(ref, '--view-zoom', String(1 + (2 * k) / Math.max(1, cinema?.width || 1)));
     set(ref, '--view-out', String(1 - S(amount / 0.36)));
     set(ref, '--view-shift', (-amount * 110).toFixed(1) + 'px');
     ref.classList.toggle('wide-film', amount > 0.36);
+  }
+  // Ease both corners of native sticky travel. The correction is local
+  // to each edge and is a pure function of scroll position, in either direction.
+  function offset(local, hold, weight) {
+    if (hold <= 1 || weight <= 0) return 0;
+    const room = sat((H - 460) / 265);
+    const b = Math.min(56, H * (0.016 + 0.042 * room), hold * 0.25);
+    const ramp = (x) => (x < -b ? 0 : x > b ? x : (x + b) ** 2 / (4 * b));
+    const distance = ramp(local) - ramp(local - hold);
+    const drift = room * Math.min(H * (phone.matches ? 0.012 : 0.022), hold * 0.04);
+    return distance - Math.min(hold, Math.max(0, local)) + weight * drift * (1 - (2 * distance) / hold);
   }
   function timeline(sec, rect) {
     const { stage, i, hold, pin } = sec;
     const local = pin - rect.top;
     if (i === 1) thread.follow(local);
+    if (sec.seam && rect.top >= -H * 0.1 && rect.top <= H * 1.1) sec.seam(sat((H - rect.top) / Math.max(1, H - head)));
     const far = rect.bottom < 0 || rect.top > H;
     if (far) {
       sec.lock = false;
@@ -281,6 +339,9 @@ export function startMotion(selection) {
     const from = S(1 + local / (H * 0.74));
     const away = S((local - hold) / (H * 0.62));
     const p = sat(local / Math.max(hold, 1));
+    const resting = sec.el.style.getPropertyValue('--rest');
+    if (resting) return;
+    set(stage, '--stage-y', offset(local, hold, from - away).toFixed(2) + 'px');
     if (i === 0) {
       selection.follow(p);
       return;
@@ -288,10 +349,7 @@ export function startMotion(selection) {
     set(stage, '--type-y', ((1 - from) * H * 0.083 - away * H * 0.062).toFixed(2) + 'px');
     set(stage, '--fig-y', ((1 - from) * H * 0.024 - away * H * 0.021).toFixed(2) + 'px');
     if (sec.lock && Math.abs(scrollY - sec.manualY) > Math.min(90, H * 0.1)) sec.lock = false;
-    if (sec.lock || one('details[open]', stage)) {
-      if (i === 3 && !film.appOpen) enlargeFilm(p);
-      return;
-    }
+    if (sec.lock) return;
     if (i === 1) {
       const turn = S((local + H * 0.77) / (H * 0.51));
       const k = Math.round(p * 4);
@@ -320,6 +378,7 @@ export function startMotion(selection) {
       pos = segments.map((s) => s.el.getBoundingClientRect());
     const book = notes.getBoundingClientRect(),
       catalog = index.getBoundingClientRect(),
+      rows = list.getBoundingClientRect(),
       tail = one('#about').getBoundingClientRect();
     const atEnd = docTravel - sy < 1;
     const total = sat(sy / docTravel);
@@ -341,8 +400,9 @@ export function startMotion(selection) {
       set(notes, '--question-x', (1 - S(v * 2.22)) * Math.min(0.088 * W, 118) + 'px');
     }
     if (catalog.bottom >= 0 && catalog.top <= H) {
-      const top = one('.catalog').getBoundingClientRect().top;
-      const stride = one('.catalog').offsetHeight / links.length;
+      const top = rows.top;
+      const stride = rows.height / links.length;
+      catalogue.follow((H + head) / 2 - top, stride);
       links.forEach((el, i) => {
         const reach = S((H - top - stride * i) / Math.min(0.24 * H, 200));
         set(el, '--row-y', (1 - reach) * 22 + 'px');
@@ -357,6 +417,7 @@ export function startMotion(selection) {
   }
   function switchMotion() {
     root.classList.toggle('scroll-edition', !reduce.matches);
+    for (const sec of segments.slice(1)) updateRest(sec);
     if (reduce.matches) {
       selection.reset();
       enlargeFilm(0);
@@ -377,7 +438,6 @@ export function startMotion(selection) {
   addEventListener('resize', measure);
   addEventListener('pageshow', measure);
   document.addEventListener('morphe-ready', queue);
-  document.addEventListener('toggle', measure, true);
   if ('ResizeObserver' in window) {
     const resize = new ResizeObserver(measure);
     for (const el of [header, document.body, hero, ...segments.map((s) => s.stage)]) resize.observe(el);
