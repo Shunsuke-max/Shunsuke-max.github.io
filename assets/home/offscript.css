@@ -11,6 +11,13 @@
 #work-speech:not(:target, .screening) {
   display: none;
 }
+/* On a direct visit, the end of the previous scene can sit under the
+   navigation. Cover it immediately, including during the first paint. */
+.mast:is([data-scene='work-speech'], [data-scene='work-offscript']),
+body:has(#work-speech:target, #work-offscript:target) .mast:not([data-scene]) {
+  background-color: var(--bg);
+  transition: none;
+}
 .speech .choices .to-replies {
   color: var(--accent);
 }
