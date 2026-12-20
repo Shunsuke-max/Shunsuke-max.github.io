@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="浅井駿佑のポートフォリオ。構造予測を比べるFoldLens、世界モデルと物体分離、音声AIを使った英語教材など、研究と開発を紹介します。">
+<meta name="description" content="浅井駿佑のポートフォリオ。構造予測を比べるFoldLens、世界モデルと物体分離、英語で自分らしい返事を選ぶOffscriptなど、研究と開発を紹介します。">
 <title>Morphē | Shunsuke Asaiのポートフォリオ</title>
 <link rel="icon" href="assets/morphe-favicon.png" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="assets/morphe-favicon.png">
 <meta name="theme-color" content="#e5f7f5">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Morphē | Shunsuke Asaiのポートフォリオ">
-<meta property="og:description" content="浅井駿佑のポートフォリオ。構造予測を比べるFoldLens、世界モデルと物体分離、音声AIを使った英語教材など、研究と開発を紹介します。">
+<meta property="og:description" content="浅井駿佑のポートフォリオ。構造予測を比べるFoldLens、世界モデルと物体分離、英語で自分らしい返事を選ぶOffscriptなど、研究と開発を紹介します。">
 <meta property="og:url" content="https://shunsuke-max.github.io/">
 <meta property="og:image" content="https://shunsuke-max.github.io/assets/8znl.webp">
 <meta property="og:image:alt" content="PD-L1とバインダーの実験構造（PDB 8ZNL）">
@@ -22,6 +22,7 @@
 <link rel="stylesheet" href="assets/world/world.css?v=2">
 <link rel="stylesheet" href="assets/home/portfolio.css">
 <link rel="stylesheet" href="assets/home/motion.css">
+<link rel="stylesheet" href="assets/home/offscript.css">
 <script>
   // Bookmarks to the original interactive exhibits, including FoldLens camera stops.
   function followExhibit() {
@@ -82,8 +83,8 @@
 <nav aria-label="代表作品の一覧" class="selection-list">
 <a href="#work-foldlens" class="row chosen"><span class="number">01</span><span><b>FoldLens</b><small>5つの構造予測を同じ向きで比べる</small></span><svg class="arrow up" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 20 4M5 4h15v15"/></svg></a>
 <a href="#work-world" class="row"><span class="number">03</span><span><b class="jp">世界モデルと物体分離</b><small>球の軌道予測をシミュレーションと比べる</small></span><svg class="arrow up" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 20 4M5 4h15v15"/></svg></a>
-<a href="#work-speech" class="row"><span class="number">05</span><span><b>English Expressions</b><small>英語の表現を聞き、自分の声で練習する</small></span><svg class="arrow up" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 20 4M5 4h15v15"/></svg></a>
-<a class="under more" href="#all">すべての作品と活動を見る <span class="count">全9件</span><svg class="arrow down" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1v21m-9-9 9 9 9-9"/></svg></a>
+<a href="#work-offscript" class="row"><span class="number">10</span><span><b>Offscript</b><small>英語で、自分らしい返事を選ぶ</small></span><svg class="arrow up" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 20 4M5 4h15v15"/></svg></a>
+<a class="under more" href="#all">すべての作品と活動を見る <span class="count">全10件</span><svg class="arrow down" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1v21m-9-9 9 9 9-9"/></svg></a>
 </nav>
 </div></div>
 </section>
@@ -198,8 +199,9 @@
 <div class="text">
 <div class="label"><span>05</span> Speech AI</div>
 <h2 id="title-speech">English<br> Expressions</h2>
-<p class="case-lead">声に出して、音を比べる。</p>
+<p class="case-lead">一音で、意味が変わる。</p>
 <div class="choices">
+<a href="#work-offscript" class="under to-replies">ひと言で、会話はどう変わる？ <svg class="arrow down" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20m-8-8 8 8 8-8"/></svg></a>
 <a class="under" href="https://shunsuke-max.github.io/eiken-grade1-speaking/" target="_blank" rel="noopener">英語教材を開く <svg class="arrow up" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 20 4M5 4h15v15"/></svg></a>
 <details class="case-note"><summary>音声AIの仕組み</summary>
 <p>お手本の声をKokoroで生成し、録音した声を端末内でHuBERTが音素に分けます。辞書との一致度は発音練習の目安です。</p>
@@ -230,6 +232,64 @@
 </div>
 </div>
 </article></div>
+<div class="track" id="work-offscript" data-track="offscript">
+<article class="story offscript" aria-labelledby="title-offscript">
+  <div class="off-intro">
+    <div class="label"><span>10</span> Product design</div>
+    <h2 id="title-offscript" lang="en">Offscript</h2>
+    <p class="case-lead"><span>日本語なら、<br>ここで終わらないのに<i>。</i></span><span>英語でも、<br>自分らしく<i>。</i></span></p>
+  </div>
+  <div class="conversation" role="group" aria-label="今夜の誘いに英語で返す">
+    <div class="invitation">
+      <img class="ramen" src="assets/home/images/ramen.webp" width="720" height="540" alt="" loading="lazy" decoding="async">
+      <p class="speaker" lang="en">Sam</p>
+      <p class="spoken" lang="en">Hey, we’re heading out for ramen tonight. You in?</p>
+      <p class="gloss">今夜みんなでラーメン<span>行くけど、来る？</span></p>
+    </div>
+    <div class="your-line">
+      <p class="speaker" lang="en">You</p>
+      <p class="stem" id="opening-line" lang="en">I can’t tonight<span>.</span></p>
+    </div>
+    <div class="exchange" hidden>
+      <div class="decide">
+        <p class="situation">今夜は行けない。金曜なら空いてる。<br><span id="reply-question">あなたなら、どう続ける？</span></p>
+        <div role="group" aria-labelledby="reply-question">
+          <button type="button" class="continuation" aria-labelledby="opening-line sendoff sendoff-ja" aria-controls="your-reply sam-reply">
+            <span><span id="sendoff" lang="en">Have fun!</span><span class="gloss" id="sendoff-ja">楽しんできて！</span></span>
+            <svg class="arrow right" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h20M14 4l8 8-8 8"/></svg>
+            <template><p lang="en">Thanks! I’ve been craving ramen all day.</p><p class="gloss">ありがと！ 朝からずっとラーメン食べたかったんだ。</p></template>
+          </button>
+          <button type="button" class="continuation" aria-labelledby="opening-line friday friday-ja" aria-controls="your-reply sam-reply">
+            <span><span id="friday" lang="en">Want to grab ramen on Friday?</span><span class="gloss" id="friday-ja">金曜にラーメン行かない？</span></span>
+            <svg class="arrow right" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h20M14 4l8 8-8 8"/></svg>
+            <template><p lang="en">Friday works! I could eat ramen every day.</p><p class="gloss">金曜いいね！ ラーメンなら毎日でもいけるよ。</p></template>
+          </button>
+        </div>
+      </div>
+      <div class="exchange-end" inert>
+        <div class="answer" tabindex="-1" role="group" aria-labelledby="opening-line your-reply sam-label sam-reply">
+          <div id="your-reply"></div>
+          <p class="speaker" id="sam-label" lang="en">Sam</p>
+          <div id="sam-reply"></div>
+        </div>
+        <button type="button" class="retry"><svg class="arrow" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9 9 0 1 1 1 7"/></svg>別の返事を試す</button>
+      </div>
+    </div>
+    <noscript><p lang="en">Want to grab ramen on Friday?</p><p class="gloss">金曜にラーメン行かない？</p>
+      <p class="speaker" lang="en">Sam</p><p lang="en">Friday works! I could eat ramen every day.</p><p class="gloss">金曜いいね！ ラーメンなら毎日でもいけるよ。</p></noscript>
+  </div>
+  <div class="choices off-actions">
+    <a class="under" href="https://shunsuke-max.github.io/offscript-lp/" target="_blank" rel="noopener">Offscriptを開く <svg class="arrow up" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 20 4M5 4h15v15"/></svg></a>
+    <details class="case-note">
+      <summary>この会話を作った理由</summary>
+      <p>僕なら「今日は無理だけど、金曜ならどう？」と誘い返したい。英語で「I can’t tonight.」まで言えても、それだけだと「また一緒に行きたい」が伝わらない。</p>
+      <p>「楽しんできて！」と送り出したい日もある。どちらを選んでも、そのひと言に友達が返事をくれる。そんな一往復に「英語でも、自分らしく。」を込めました。</p>
+      <p>Offscriptでは、この会話を音声で聴けます。「電池切れの夜」「わかる、それ」の場面も試せます。</p>
+      <a href="#work-speech">発音の映像を見る　<span lang="en">I wonder. → I wander.</span>（12秒）</a>
+    </details>
+  </div>
+</article>
+</div>
 </section>
 <section id="research" aria-labelledby="notesTitle">
 <div class="note-water" aria-hidden="true"></div>
@@ -243,7 +303,7 @@
 </section>
 <section class="wrap directory" id="all" aria-labelledby="allTitle">
 <div><h2 id="allTitle" class="title">All<br><span>works</span></h2><p>作品と活動</p></div>
-<nav class="catalog" aria-label="全9件の作品と活動"><a href="#work-foldlens"><span class="number">01</span><b>FoldLens</b><svg class="arrow up" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 20 4M5 4h15v15"/></svg></a>
+<nav class="catalog" aria-label="全10件の作品と活動"><a href="#work-foldlens"><span class="number">01</span><b>FoldLens</b><svg class="arrow up" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 20 4M5 4h15v15"/></svg></a>
 <a href="explore.html#work-design" data-panel="design" aria-haspopup="dialog"><span class="number">02</span><b>タンパク質設計</b><svg class="arrow up" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 20 4M5 4h15v15"/></svg></a>
 <a href="#work-world"><span class="number">03</span><b>世界モデルと物体分離</b><svg class="arrow up" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 20 4M5 4h15v15"/></svg></a>
 <a href="explore.html#work-ensemble" data-panel="ensemble" aria-haspopup="dialog"><span class="number">04</span><b>BioEmu-2</b><svg class="arrow up" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 20 4M5 4h15v15"/></svg></a>
@@ -251,7 +311,8 @@
 <a href="explore.html#work-part5" data-panel="part5" aria-haspopup="dialog"><span class="number">06</span><b>Part5 Pro</b><svg class="arrow up" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 20 4M5 4h15v15"/></svg></a>
 <a href="explore.html#work-gci" data-panel="gci" aria-haspopup="dialog"><span class="number">07</span><b>GCI World</b><svg class="arrow up" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 20 4M5 4h15v15"/></svg></a>
 <a href="explore.html#work-morphe" data-panel="morphe" aria-haspopup="dialog"><span class="number">08</span><b>ひとつの鎖</b><svg class="arrow up" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 20 4M5 4h15v15"/></svg></a>
-<a href="explore.html#work-molecules" data-panel="molecules" aria-haspopup="dialog"><span class="number">09</span><b>水への溶けやすさ</b><svg class="arrow up" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 20 4M5 4h15v15"/></svg></a></nav>
+<a href="explore.html#work-molecules" data-panel="molecules" aria-haspopup="dialog"><span class="number">09</span><b>水への溶けやすさ</b><svg class="arrow up" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 20 4M5 4h15v15"/></svg></a>
+<a href="#work-offscript"><span class="number">10</span><b>Offscript</b><svg class="arrow up" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 20 4M5 4h15v15"/></svg></a></nav>
 </section>
 <section id="about" aria-labelledby="aboutTitle">
 <div class="wrap profile-end">
@@ -265,30 +326,30 @@
 <dialog id="drawer" aria-label="作品と活動の詳細"><div class="drawer-head"><span></span><button type="button" class="close" aria-label="閉じる">閉じる <span aria-hidden="true">×</span></button></div>
 <div class="inside"></div><div class="nextlink"></div></dialog>
 <dialog id="zoom" aria-label="英語教材の画面"><div class="drawer-head"><span>English Expressions</span><button type="button" class="close" aria-label="閉じる">閉じる <span aria-hidden="true">×</span></button></div><div class="zoom-view" tabindex="0" aria-label="教材画面の拡大表示。横にスクロールして確認できます"><img src="assets/home/images/pronunciation.png" loading="lazy" alt="発音練習"></div></dialog>
-<template id="panel-design" data-name="02 / 09"><h2 class="panel-heading">タンパク質設計</h2><p class="case-lead">狙った場所に、狙った向きで収まるか。</p>
+<template id="panel-design" data-name="02 / 10"><h2 class="panel-heading">タンパク質設計</h2><p class="case-lead">狙った場所に、狙った向きで収まるか。</p>
 <p>Anthropic × Adaptyv 2026のOpen Trackに向けて、小さなタンパク質を設計しました。</p>
 <div class="process">
 <div><b>01</b><strong>構造生成</strong><span>RFdiffusion3</span></div>
 <div><b>02</b><strong>配列設計</strong><span>ProteinMPNN</span></div>
 <div><b>03</b><strong>再予測</strong><span>RF3</span></div></div>
 <p>設計した配列から、標的との複合体の構造を予測し直しました。設計時と比べて、向きや接触位置はどう変わったでしょうか。</p><p class="note">3D展示では、別の公開構造を使って設計の流れを紹介します。</p><a class="under" target="_blank" rel="noopener" href="explore.html#work-design">設計と再予測を見る <svg class="arrow up" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 20 4M5 4h15v15"/></svg></a><a class="under" target="_blank" rel="noopener" href="explore.html#designJourney">3D展示 <svg class="arrow up" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 20 4M5 4h15v15"/></svg></a></template>
-<template id="panel-ensemble" data-name="04 / 09"><h2 class="panel-heading">BioEmu-2</h2><p class="case-lead">標準検査を通った8件を、もう一度。</p><figure class="bars"><figcaption>2本の鎖の間で接触する残基のペア数</figcaption><div><button data-contact="構造 1　84 ペア　衝突あり　最短 2.02 Å" aria-label="構造 1　84 ペア　衝突あり　最短 2.02 Å" aria-pressed="true" style="--count:84"><span>84</span><i></i>01</button><button data-contact="構造 2　104 ペア　衝突なし　最短 2.2 Å以上" aria-label="構造 2　104 ペア　衝突なし　最短 2.2 Å以上" aria-pressed="false" style="--count:104"><span>104</span><i></i>02</button><button data-contact="構造 3　103 ペア　衝突なし　最短 2.2 Å以上" aria-label="構造 3　103 ペア　衝突なし　最短 2.2 Å以上" aria-pressed="false" style="--count:103"><span>103</span><i></i>03</button><button data-contact="構造 4　92 ペア　衝突なし　最短 2.2 Å以上" aria-label="構造 4　92 ペア　衝突なし　最短 2.2 Å以上" aria-pressed="false" style="--count:92"><span>92</span><i></i>04</button><button data-contact="構造 5　81 ペア　衝突なし　最短 2.2 Å以上" aria-label="構造 5　81 ペア　衝突なし　最短 2.2 Å以上" aria-pressed="false" style="--count:81"><span>81</span><i></i>05</button><button data-contact="構造 6　110 ペア　衝突なし　最短 2.2 Å以上" aria-label="構造 6　110 ペア　衝突なし　最短 2.2 Å以上" aria-pressed="false" style="--count:110"><span>110</span><i></i>06</button><button data-contact="構造 7　81 ペア　衝突なし　最短 2.2 Å以上" aria-label="構造 7　81 ペア　衝突なし　最短 2.2 Å以上" aria-pressed="false" style="--count:81"><span>81</span><i></i>07</button><button data-contact="構造 8　80 ペア　衝突あり　最短 1.62 Å" aria-label="構造 8　80 ペア　衝突あり　最短 1.62 Å" aria-pressed="false" style="--count:80"><span>80</span><i></i>08</button></div><output id="barResult" aria-live="polite"></output></figure><p>鎖をまたぐ重原子の距離を調べると、構造01と08で2.2 Åを下回る衝突が見つかりました。</p><p class="note">接触はCα原子間が8 Å未満の残基ペア、衝突は異なる鎖の重原子間が2.2 Å未満の組み合わせを指します。</p><a class="under" target="_blank" rel="noopener" href="explore.html#work-ensemble">検査結果を比べる <svg class="arrow up" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 20 4M5 4h15v15"/></svg></a><a class="under" target="_blank" rel="noopener" href="studies/ensemble/">研究ノート <svg class="arrow up" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 20 4M5 4h15v15"/></svg></a></template>
-<template id="panel-part5" data-name="06 / 09"><h2 class="panel-heading">Part5 Pro</h2><div class="actual-product"><div><p class="case-lead">間違えた一問を、次の復習に。</p>
+<template id="panel-ensemble" data-name="04 / 10"><h2 class="panel-heading">BioEmu-2</h2><p class="case-lead">標準検査を通った8件を、もう一度。</p><figure class="bars"><figcaption>2本の鎖の間で接触する残基のペア数</figcaption><div><button data-contact="構造 1　84 ペア　衝突あり　最短 2.02 Å" aria-label="構造 1　84 ペア　衝突あり　最短 2.02 Å" aria-pressed="true" style="--count:84"><span>84</span><i></i>01</button><button data-contact="構造 2　104 ペア　衝突なし　最短 2.2 Å以上" aria-label="構造 2　104 ペア　衝突なし　最短 2.2 Å以上" aria-pressed="false" style="--count:104"><span>104</span><i></i>02</button><button data-contact="構造 3　103 ペア　衝突なし　最短 2.2 Å以上" aria-label="構造 3　103 ペア　衝突なし　最短 2.2 Å以上" aria-pressed="false" style="--count:103"><span>103</span><i></i>03</button><button data-contact="構造 4　92 ペア　衝突なし　最短 2.2 Å以上" aria-label="構造 4　92 ペア　衝突なし　最短 2.2 Å以上" aria-pressed="false" style="--count:92"><span>92</span><i></i>04</button><button data-contact="構造 5　81 ペア　衝突なし　最短 2.2 Å以上" aria-label="構造 5　81 ペア　衝突なし　最短 2.2 Å以上" aria-pressed="false" style="--count:81"><span>81</span><i></i>05</button><button data-contact="構造 6　110 ペア　衝突なし　最短 2.2 Å以上" aria-label="構造 6　110 ペア　衝突なし　最短 2.2 Å以上" aria-pressed="false" style="--count:110"><span>110</span><i></i>06</button><button data-contact="構造 7　81 ペア　衝突なし　最短 2.2 Å以上" aria-label="構造 7　81 ペア　衝突なし　最短 2.2 Å以上" aria-pressed="false" style="--count:81"><span>81</span><i></i>07</button><button data-contact="構造 8　80 ペア　衝突あり　最短 1.62 Å" aria-label="構造 8　80 ペア　衝突あり　最短 1.62 Å" aria-pressed="false" style="--count:80"><span>80</span><i></i>08</button></div><output id="barResult" aria-live="polite"></output></figure><p>鎖をまたぐ重原子の距離を調べると、構造01と08で2.2 Åを下回る衝突が見つかりました。</p><p class="note">接触はCα原子間が8 Å未満の残基ペア、衝突は異なる鎖の重原子間が2.2 Å未満の組み合わせを指します。</p><a class="under" target="_blank" rel="noopener" href="explore.html#work-ensemble">検査結果を比べる <svg class="arrow up" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 20 4M5 4h15v15"/></svg></a><a class="under" target="_blank" rel="noopener" href="studies/ensemble/">研究ノート <svg class="arrow up" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 20 4M5 4h15v15"/></svg></a></template>
+<template id="panel-part5" data-name="06 / 10"><h2 class="panel-heading">Part5 Pro</h2><div class="actual-product"><div><p class="case-lead">間違えた一問を、次の復習に。</p>
 <p>TOEIC Part 5の短文穴埋め問題を練習するiPhoneアプリです。開発版では、間違えた問題を復習リストに自動で追加します。</p></div>
 <img src="assets/home/images/part5.jpg" width="368" height="800" alt="Part5 Proのホーム画面。今日の10問とミス復習の入り口。"></div><a class="under" target="_blank" rel="noopener" href="explore.html#work-part5">復習の流れを見る <svg class="arrow up" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 20 4M5 4h15v15"/></svg></a><a class="under" target="_blank" rel="noopener" href="https://apps.apple.com/jp/app/part5-pro/id6748593708">App Store <svg class="arrow up" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 20 4M5 4h15v15"/></svg></a></template>
-<template id="panel-gci" data-name="07 / 09"><h2 class="panel-heading">GCI World</h2><p class="case-lead">自分の街では、何時が締め切り？</p>
+<template id="panel-gci" data-name="07 / 10"><h2 class="panel-heading">GCI World</h2><p class="case-lead">自分の街では、何時が締め切り？</p>
 <p>東京大学の松尾・岩澤研究室が英語で開講するデータサイエンス講座で、TAとして受講生の質問に答え、ガイドの編集やライブクイズの運営を担当しています。</p>
 <figure class="clock"><figcaption>同じ瞬間の現地時刻　<span>例</span></figcaption><div>
 <div><b>Bogotá</b><strong>20:00</strong><small>前日</small></div>
 <div><b>UTC</b><strong>01:00</strong><small>当日</small></div>
 <div><b>Tokyo</b><strong>10:00</strong><small>当日</small></div></div></figure>
 <p>世界各地の受講生が自分の街の時刻に換算できるよう、締め切りにはタイムゾーンを明記し、提出方法と一緒に案内しました。</p><a class="under" target="_blank" rel="noopener" href="explore.html#work-gci">講座運営の記録 <svg class="arrow up" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 20 4M5 4h15v15"/></svg></a><a class="under" target="_blank" rel="noopener" href="https://weblab.t.u-tokyo.ac.jp/news/2026_07-27-02/">講座紹介 <svg class="arrow up" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 20 4M5 4h15v15"/></svg></a></template>
-<template id="panel-morphe" data-name="08 / 09"><h2 class="panel-heading">ひとつの鎖</h2><p class="case-lead">一本の鎖を折りたたむと、2つの印はどこまで近づく？</p>
+<template id="panel-morphe" data-name="08 / 10"><h2 class="panel-heading">ひとつの鎖</h2><p class="case-lead">一本の鎖を折りたたむと、2つの印はどこまで近づく？</p>
 <figure class="chain-mini"><canvas width="1040" height="485" role="img" aria-label="鎖の8番目と46番目に珊瑚色の印を付けた模型"></canvas>
 <label><span>広げる</span><input id="foldChain" aria-label="鎖を折りたたむ" type="range" min="0" max="100" value="74"><span>たたむ</span></label>
 <figcaption>8番目と46番目の距離　<output id="chainDist" for="foldChain"></output></figcaption></figure>
 <p class="note">最後までたたんだ形には、PDB 8ZNLのA鎖のCα座標を使いました。途中の動きは模式的に描いています。</p><a class="under" target="_blank" rel="noopener" href="explore.html#work-morphe">鎖を動かす <svg class="arrow up" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 20 4M5 4h15v15"/></svg></a></template>
-<template id="panel-molecules" data-name="09 / 09　研究構想"><h2 class="panel-heading">水への溶けやすさ</h2><p class="case-lead">学習データにない分子は、水にどれだけ溶ける？</p>
+<template id="panel-molecules" data-name="09 / 10　研究構想"><h2 class="panel-heading">水への溶けやすさ</h2><p class="case-lead">学習データにない分子は、水にどれだけ溶ける？</p>
 <p>学習に使った分子とは形が大きく異なる分子を対象に、2つの方法で溶解度の予測精度を比べる計画です。</p>
 <div class="methods"><div><b>01　XGBoost</b><strong>人が特徴を選ぶ</strong><p>分子の性質や特定の構造の有無を数値にして予測します。</p></div>
 <div><b>02　GNN</b><strong>モデルが特徴を学ぶ</strong><p>原子を点、結合を線で表し、グラフニューラルネットワークに分子の特徴を学習させます。</p></div></div><a class="under" target="_blank" rel="noopener" href="explore.html#work-molecules">研究構想を読む <svg class="arrow up" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 20 4M5 4h15v15"/></svg></a></template>

@@ -37,6 +37,7 @@ export function startMotion(selection) {
   const thread = makeThread(story[0]);
   segments[2].seam = makeSeam(story[1], 'arc');
   segments[3].seam = makeSeam(story[2], 'voice');
+  segments[4].seam = makeSeam(story[3], 'reply');
   let cinema = null;
   let later = 0,
     needsMeasure = true,
@@ -326,6 +327,9 @@ export function startMotion(selection) {
   }
   function timeline(sec, rect) {
     const { stage, i, hold, pin } = sec;
+    // An unopened speech study has no box. In particular, don't let a
+    // zero rect at the origin look like a film that needs preloading.
+    if (!rect.height) return;
     const local = pin - rect.top;
     if (i === 1) thread.follow(local);
     if (sec.seam && rect.top >= -H * 0.1 && rect.top <= H * 1.1) sec.seam(sat((H - rect.top) / Math.max(1, H - head)));
@@ -342,6 +346,14 @@ export function startMotion(selection) {
     const resting = sec.el.style.getPropertyValue('--rest');
     if (resting) return;
     set(stage, '--stage-y', offset(local, hold, from - away).toFixed(2) + 'px');
+    if (sec.el.dataset.track === 'offscript') {
+      // The invitation, the unfinished line and the choices arrive in order.
+      // Finish before the buttons enter the centre; never pin a decision.
+      const enter = sat((H - rect.top) / Math.max(1, H - head));
+      set(stage, '--incoming', (1 - S(enter / 0.68)).toFixed(3));
+      set(stage, '--reply', (1 - S((enter - 0.24) / 0.61)).toFixed(3));
+      return;
+    }
     if (i === 0) {
       selection.follow(p);
       return;

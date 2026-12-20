@@ -23,6 +23,7 @@ export function makeSeam(track, type) {
   track.append(c);
   let last;
   const arc = type === 'arc';
+  const reply = type === 'reply';
   return (t) => {
     const w = c.clientWidth,
       h = c.clientHeight;
@@ -53,7 +54,8 @@ export function makeSeam(track, type) {
     pen.moveTo(Math.min(w, right), baseline);
     pen.lineTo(w, baseline);
     pen.stroke();
-    const strength = Math.min(h * 0.44, w * 0.055) * a;
+    // Let the previous wave flatten into the coral dot of the reply.
+    const strength = Math.min(h * 0.44, w * 0.055) * a * (reply ? 1 - t : 1);
     function line(f) {
       pen.beginPath();
       for (let i = 0; i <= 112; i++) {
@@ -92,6 +94,12 @@ export function makeSeam(track, type) {
     pen.strokeStyle = tone;
     pen.lineWidth = 1.45;
     pen.stroke();
+    if (reply) {
+      pen.beginPath();
+      pen.arc(center, baseline, Math.min(6, w * 0.012) * a, 0, tau);
+      pen.fillStyle = coral;
+      pen.fill();
+    }
     pen.globalAlpha = 1;
   };
 }

@@ -7,7 +7,7 @@ const home = readFileSync('index.html', 'utf8');
 const ids = [...home.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]);
 const scripts = readdirSync('assets/home').filter((name) => name.endsWith('.mjs'));
 
-test('the new home keeps a single heading, social metadata, unique IDs and all nine works', () => {
+test('the new home keeps a single heading, social metadata, unique IDs and all ten works', () => {
   assert.equal((home.match(/<h1\b/g) || []).length, 1);
   assert.match(home, /Curiosity[\s\S]*?in motion/);
   assert.match(home, /<title>Morphē \| Shunsuke Asaiのポートフォリオ<\/title>/);
@@ -20,8 +20,15 @@ test('the new home keeps a single heading, social metadata, unique IDs and all n
   const list = home.split('class="catalog"')[1].split('</nav>')[0];
   assert.deepEqual(
     [...list.matchAll(/href="(?:explore\.html)?#work-(\w+)"/g)].map((m) => m[1]),
-    ['foldlens', 'design', 'world', 'ensemble', 'speech', 'part5', 'gci', 'morphe', 'molecules']
+    ['foldlens', 'design', 'world', 'ensemble', 'speech', 'part5', 'gci', 'morphe', 'molecules', 'offscript']
   );
+  const selected = home.split('class="selection-list"')[1].split('</nav>')[0];
+  assert.deepEqual(
+    [...selected.matchAll(/href="#work-(\w+)"/g)].map((m) => m[1]),
+    ['foldlens', 'world', 'offscript']
+  );
+  assert.match(selected, /全10件/);
+  assert.match(list, /#work-offscript[\s\S]+>10<\/span><b>Offscript/);
   for (const [, id] of home.matchAll(/data-panel="([^"]+)"/g)) assert.ok(ids.includes('panel-' + id));
   for (const link of ['#foldlens', '#designJourney', '#work-speech'])
     assert.ok(home.includes('explore.html' + link));
@@ -34,7 +41,7 @@ test('home scripts parse, and the sculptures and on-demand media ship with the s
     execFileSync(process.execPath, ['--input-type=module', '--check'], { input: code });
     for (const [, file] of code.matchAll(/['"](assets\/[\w./-]+)['"]/g)) assert.ok(existsSync(file), file);
   }
-  for (const file of ['knot', 'rebound', 'voice']) {
+  for (const file of ['knot', 'rebound', 'voice', 'ramen']) {
     const path = 'assets/home/images/' + file + '.webp';
     assert.ok(home.includes(path));
     assert.equal(readFileSync(path).toString('ascii', 8, 12), 'WEBP');
@@ -46,4 +53,15 @@ test('home scripts parse, and the sculptures and on-demand media ship with the s
   const video = home.match(/<video\b[^>]+>/)[0];
   assert.match(video, /preload="none"/);
   assert.doesNotMatch(video, /\bsrc=|autoplay/);
+});
+
+test('the film leads into a self-contained conversation, with the preview kept separate', () => {
+  const film = home.split('id="work-speech"')[1].split('</article>')[0];
+  const scene = home.split('id="work-offscript"')[1].split('</article>')[0];
+  assert.match(film, /href="#work-offscript"/);
+  assert.match(scene, /href="#work-speech"/);
+  assert.match(scene, /href="https:\/\/shunsuke-max.github.io\/offscript-lp\/"/);
+  assert.equal((scene.match(/class="continuation"/g) || []).length, 2);
+  assert.ok(existsSync('assets/fonts/bodoni-moda-latin-500-italic.woff2'));
+  assert.ok(existsSync('assets/fonts/OFL-BodoniModa.txt'));
 });

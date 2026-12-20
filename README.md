@@ -4,7 +4,7 @@ Shunsuke Asai の研究・開発ポートフォリオ。構造予測の比較、
 
 公開サイト: https://shunsuke-max.github.io/
 
-[トップページ](index.html)では、スクロールに合わせて代表作の造形、構造予測、球の軌道、英語の発話映像をたどれます。細かな比較やLとRの録音・分析、3D展示は[作品の詳細](explore.html)にあります。
+[トップページ](index.html)の代表作品はFoldLens、世界モデルと物体分離、Offscriptの3件です。Offscriptでは、英語で誘いを断ったあとに添えるひと言を選ぶと、友達の返事が変わります。発音の映像「I wonder. → I wander.」は全作品のEnglish Expressionsから開けます。細かな比較やLとRの録音・分析、3D展示は[作品の詳細](explore.html)にあります。
 
 ## 開発
 

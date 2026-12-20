@@ -195,7 +195,7 @@
   .opening #home .profile-actions {margin-top:3.2svh}
 }
 @media (orientation:landscape) and (max-height:545px) {
-  .opening {--head:56px}
+  :root:has(.opening) {--head:56px}
   .opening #home {--py:49svh;--size:min(calc((var(--px) - var(--inset)) / 3.89),18svh)}
   .opening #home .profile-copy {left:calc(var(--px) - 3.89 * var(--size))}
   .opening #home .profile-actions {margin-top:3svh;font-size:.9rem}
