@@ -116,7 +116,7 @@
   inset: -16% 0;
   z-index: -1;
   pointer-events: none;
-  background-image: linear-gradient(90deg, #e5f8f1ec, #effbf360 37%, #ecfbf200 63%), url(../flux/tide.webp);
+  background-image: linear-gradient(90deg, rgba(229, 248, 241, 0.96), rgba(239, 251, 243, 0.72) 42%, rgba(236, 251, 242, 0.06) 72%), url(../flux/tide.webp);
   background-size: cover;
   background-position: center 49%;
   transform: translate3d(0, var(--tide-y, 0%), 0);
