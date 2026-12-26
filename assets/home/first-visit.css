@@ -160,11 +160,10 @@
 }
 .directory .size-count { font-size:.72em; color:var(--muted); margin-left:1.2em; }
 .catalog a:focus-visible, .row:focus-visible { outline-offset: -2px; }
-.profile-end .bio { max-width:30em; text-wrap:pretty; }
+.profile-end .bio { max-width:30em; word-break:keep-all; overflow-wrap:anywhere; }
 @media(max-width:760px) {
   .catalog a { padding-block:18px; }
   .directory .size-count { display:none; }
-  .profile-end .bio { text-wrap:pretty; }
 }
 
 .profile-end .contact {
@@ -184,4 +183,11 @@
 @media(max-width:360px) {
   .profile-end .contact { font-size:17px; gap:.55em; }
   .profile-end .bio-links { gap:0 1.4em; }
+}
+
+/* Keep all five selectors reachable below the model on short phones. */
+@media (max-width:480px) and (max-height:685px) {
+  #work-foldlens .fold { padding-block:12px; row-gap:12px; justify-content:center; }
+  #work-foldlens .fold h2 { font-size:clamp(48px,14.5vw,58px); margin-block:.3em .18em; }
+  #work-foldlens .specimen-view { aspect-ratio:auto; height:min(62vw,34svh); }
 }

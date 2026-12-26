@@ -55,9 +55,7 @@ export async function makeRibbons() {
     observation.textContent = '';
     legend.classList.toggle('show-gesture', !stacked && id === 0);
     const label = 'Model 0' + (id + 1);
-    legend.textContent = stacked
-      ? '01–05 · 重ね合わせ'
-      : label + ' · ' + (id ? 'RMSD ' + values[id].split('RMSD ')[1] : '基準');
+    legend.textContent = stacked ? '5つの重ね合わせ' : label;
     const description = stacked ? '太いリボンはモデル01。細い線は残り4つの予測' : label + '。' + values[id] + (layered ? '。細い線は残り4つの予測' : '');
     c.setAttribute('aria-label', description + '。ドラッグまたは矢印で回転。Homeで向きを戻す。');
   }
