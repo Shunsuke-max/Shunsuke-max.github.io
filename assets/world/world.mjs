@@ -6,7 +6,7 @@ const separation = article.querySelector('#world-separation');
 const selectors = article.querySelector('.world-nav [role=group]');
 const topic = article.querySelector('.case-lead');
 const sample = article.querySelector('.time-sample');
-const initialTopic = topic.textContent;
+const initialTopic = topic.cloneNode(true);
 
 // The prediction still shows a comparison near the end. Its first play
 // starts at launch, whereas a manually chosen time resumes in place.
@@ -240,9 +240,9 @@ for (const button of selectors.querySelectorAll('button')) {
     if (sample && movie) movie.hidden = panel === separation;
     if (panel === separation) {
       flight.dispatchEvent(new Event('leave-flight'));
-      topic.textContent = '輪の奥に、球はいくつ？';
+      topic.replaceChildren('輪の奥に、', document.createElement('wbr'), '球はいくつ？');
     } else {
-      topic.textContent = initialTopic;
+      topic.replaceChildren(...initialTopic.cloneNode(true).childNodes);
     }
     load(panel);
   });

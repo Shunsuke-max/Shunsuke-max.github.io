@@ -21,15 +21,29 @@ function showImage(group,index){
  const img=get(group+'Image');img.hidden=false;
  const notice=img.closest('.image-area')?.querySelector('.image-unavailable');
  if(notice)notice.hidden=true;
- img.alt=item.alt;img.src=item.src;
+ // The case studies keep a local copy of the exact published image.
+ // The pinned original is available if this site is missing the file.
+ img.alt=item.alt;
+ img.dataset.original=item.src;
+ img.src='assets/gallery/'+item.src.split('/').pop();
  get(group+'Caption').textContent=item.caption;
- if(group==='fold')get('foldImageLink').href=item.src;
+ if(group==='fold')get('foldImageLink').href=img.src;
  if(group==='part')get('partTitle').textContent=item.title;
  galleries.filter(b=>b.dataset.gallery===group).forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.index)===index)));
 }
 galleries.forEach(b=>b.addEventListener('click',()=>showImage(b.dataset.gallery,Number(b.dataset.index))));
 for(const img of document.querySelectorAll('.image-area img')){
- function fail(){img.hidden=true;const notice=img.closest('.image-area')?.querySelector('.image-unavailable');if(notice)notice.hidden=false;}
+ function fail(){
+  if(img.dataset.original && img.src!==img.dataset.original){
+   img.src=img.dataset.original;
+   const link=img.closest('a');
+   if(link)link.href=img.src;
+   return;
+  }
+  img.hidden=true;
+  const notice=img.closest('.image-area')?.querySelector('.image-unavailable');
+  if(notice)notice.hidden=false;
+ }
  img.addEventListener('error',fail);
  if(img.complete&&!img.naturalWidth)fail();
 }

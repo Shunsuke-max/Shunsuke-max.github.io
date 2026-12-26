@@ -150,6 +150,20 @@ test('all article paths, fragment return links, published images and sitemap ent
   assert.doesNotMatch(html+gallery, /raw\.githubusercontent\.com\/[^"]+\/main\//);
 });
 
+test('all nine pinned gallery originals have local copies, including the other tabs', () => {
+  const gallery = readFileSync('assets/js/exhibition.js', 'utf8');
+  const names = new Set(Array.from((html + gallery).matchAll(
+    /https:\/\/raw\.githubusercontent\.com\/Shunsuke-max\/[\w-]+\/[a-f0-9]{40}\/assets\/([\w.-]+)/g
+  ), match => match[1]));
+  assert.equal(names.size, 9);
+  for (const name of names) {
+    const file = readFileSync('assets/gallery/' + name);
+    assert.ok(file.length > 1000);
+    assert.equal(file[0], name.endsWith('.jpg') ? 0xff : 0x89);
+  }
+  assert.doesNotMatch(html, /<img\b[^>]*\bsrc="https:\/\/raw\.githubusercontent\.com\//);
+});
+
 test('printed intervals match the four published RMSD summaries', () => {
   const page = readFileSync('studies/foldlens/index.html','utf8');
   const cells = [...page.matchAll(/<td>([\d.]+) Å<span class="interval" aria-hidden="true" style="--lo:([\d.]+)%;--hi:([\d.]+)%;--median:([\d.]+)%"/g)];

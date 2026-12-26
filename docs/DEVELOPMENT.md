@@ -35,6 +35,7 @@ assets/
   plume/                      表紙の横・縦画像、曲線、光の描画とメニュー
   flux/                       研究ノートの〈潮〉と従来の〈羽〉の映像・静止画
   opening/                    表示用データ、接写の連番画像、代表作品の図と利用条件
+  gallery/                    詳細展示の画像9点。元のコミットに固定した画像を予備に使う
   fonts/                      DM Sans、Bodoni Moda と各書体の SIL Open Font License
   js/
     opening/                  index.mjs で各場面の移動と履歴を管理
