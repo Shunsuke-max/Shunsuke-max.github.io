@@ -5,8 +5,8 @@ const flight = article.querySelector('#world-flight');
 const separation = article.querySelector('#world-separation');
 const selectors = article.querySelector('.world-nav [role=group]');
 const topic = article.querySelector('.case-lead');
-const intro = article.querySelector('.world-intro');
-const initialCopy = [topic.cloneNode(true), intro.cloneNode(true)];
+const sample = article.querySelector('.time-sample');
+const initialTopic = topic.cloneNode(true);
 
 // The prediction still shows a comparison near the end. Its first play
 // starts at launch, whereas a manually chosen time resumes in place.
@@ -91,29 +91,95 @@ function player(figure, draw, fromBeginning = false) {
   poster.hidden = true;
   scene.hidden = false;
   figure.classList.add('ready');
-  return { pause, refresh: () => show(current) };
+  return { pause, seek, refresh: () => show(current) };
 }
 
 async function startFlight() {
   const { recorder } = await import('./trajectory.mjs');
-  const { draw, hz, last } = await recorder(flight.querySelector('canvas'));
+  const { draw, hz, emergence, last, outcome, locate } = await recorder(flight.querySelector('canvas'));
   const floors = flight.querySelectorAll('[data-floor]');
   const counter = flight.querySelector('.world-count');
-  const error = flight.querySelector('.world-error');
-  let floor = 'soft';
+  const timeline = flight.querySelector('.world-time');
+  const key = flight.querySelector('.world-key span');
+  const sampleFrame = Number(timeline.defaultValue);
+  const sampleLabel = sample?.querySelector('span');
+  const status = article.querySelector('.comparison-status');
+  const relation = {
+    aligned: '予測と球が重なっています',
+    below: '球は予測より下にあります',
+    above: '球は予測より上にあります',
+  };
+  let floor = 'soft', comparing = false, manual = false;
+  timeline.addEventListener('input', () => { manual = true; });
+  function chooseFloor(next) {
+    floor = next;
+    for (const item of floors) item.setAttribute('aria-pressed', item.dataset.floor === floor);
+  }
+  function caption() {
+    if (!sampleLabel) return;
+    const text = !comparing ? '軌道を比べる'
+      : floor === 'soft' ? '学習時の床に戻す' : '弾みにくい床に替える';
+    if (sampleLabel.textContent !== text) sampleLabel.textContent = text;
+  }
+  if (sample) {
+    for (const button of floors) {
+      const name = document.createElement('span');
+      name.textContent = button.textContent;
+      button.replaceChildren(outcome(button.dataset.floor), name);
+    }
+  }
   const controls = player(flight, frame => {
-    const diff = draw(frame, floor);
+    const position = draw(frame, floor);
+    if (sample) {
+      locate(key.parentElement, frame, floor);
+      flight.classList.toggle('emerged', frame >= emergence);
+    }
+    const phase = position ? 'AIの予測' : 'AIが観測中';
+    if (key.textContent !== phase) {
+      key.textContent = phase;
+      key.classList.toggle('observing', !position);
+    }
     const seconds = (frame / hz).toFixed(2);
     counter.textContent = seconds + ' / ' + (last / hz).toFixed(2) + ' s';
-    error.textContent = diff === null ? '観測中' : 'ずれ ' + diff.toFixed(1) + ' cm';
-    return seconds + '秒、' + (floor === 'soft' ? '弾みにくい床' : '学習時と同じ床') + '、' + error.textContent;
+    comparing = frame === sampleFrame;
+    caption();
+    const description = relation[position] || '観測中';
+    return seconds + '秒、' + (floor === 'soft' ? '弾みにくい床' : '学習時と同じ床') + '、' + description;
   }, true);
+
+  function announce() {
+    if (status) status.textContent = flight.querySelector('canvas').getAttribute('aria-label');
+  }
+  if (sample) {
+    flight.addEventListener('leave-flight', () => {
+      caption();
+      status.textContent = '';
+    });
+    sample.hidden = flight.hidden;
+    sample.addEventListener('click', () => {
+      if (comparing) chooseFloor(floor === 'soft' ? 'normal' : 'soft');
+      comparing = true;
+      controls.seek(sampleFrame);
+      if (flight.getBoundingClientRect().bottom > innerHeight) {
+        flight.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+      }
+      flight.dispatchEvent(new Event('sample-time'));
+      announce();
+    });
+  }
   for (const button of floors) {
     button.addEventListener('click', () => {
       controls.pause();
-      floor = button.dataset.floor;
-      for (const item of floors) item.setAttribute('aria-pressed', item === button);
-      controls.refresh();
+      chooseFloor(button.dataset.floor);
+      // A first tap before impact should reveal both paths. Retain the
+      // frame when the visitor has explicitly positioned the scrubber.
+      if (!manual && timeline.valueAsNumber < emergence) {
+        comparing = true;
+        controls.seek(sampleFrame);
+      } else {
+        controls.refresh();
+      }
+      announce();
     });
   }
   return controls;
@@ -178,13 +244,15 @@ for (const button of selectors.querySelectorAll('button')) {
     loaded.get(other)?.then(controls => controls?.pause());
     other.hidden = true;
     panel.hidden = false;
+    if (sample) sample.hidden = panel !== flight || !flight.classList.contains('ready');
     for (const item of selectors.querySelectorAll('button')) item.setAttribute('aria-pressed', item === button);
+    const movie = article.querySelector('.world-nav a');
+    if (sample && movie) movie.hidden = panel === separation;
     if (panel === separation) {
-      topic.replaceChildren('物が重なったとき、', document.createElement('wbr'), 'どこに境界を引くか。');
-      intro.replaceChildren('映像の中で重なる物体を見分けるため、', document.createElement('wbr'), 'モデルに注意機構を加えました。');
+      flight.dispatchEvent(new Event('leave-flight'));
+      topic.replaceChildren('輪の奥に、', document.createElement('wbr'), '球はいくつ？');
     } else {
-      topic.replaceChildren(...initialCopy[0].cloneNode(true).childNodes);
-      intro.replaceChildren(...initialCopy[1].cloneNode(true).childNodes);
+      topic.replaceChildren(...initialTopic.cloneNode(true).childNodes);
     }
     load(panel);
   });

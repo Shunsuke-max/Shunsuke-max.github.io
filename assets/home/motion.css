@@ -41,7 +41,7 @@
   --page: calc(100svh - var(--head));
 }
 .scroll-edition .opening #works {
-  --hold: 68svh;
+  --hold: 96svh;
   position: relative;
 }
 .scroll-edition #works::after,
@@ -66,10 +66,10 @@
     border-color 0.14s;
 }
 .scroll-edition .track[data-track='foldlens'] {
-  --hold: 49svh;
+  --hold: 131svh;
 }
 .scroll-edition .track[data-track='world'] {
-  --hold: 59svh;
+  --hold: 93svh;
 }
 .scroll-edition .track[data-track='speech'] {
   --hold: 84svh;
@@ -87,22 +87,6 @@
 }
 .scroll-edition .story :is(.world-lab, .feature-media, .specimen) {
   transform: translate3d(0, var(--fig-y, 0px), 0);
-}
-.scroll-edition .models {
-  isolation: isolate;
-}
-.scroll-edition .models::after {
-  content: '';
-  position: absolute;
-  z-index: -1;
-  height: 1.5px;
-  inset: auto 0 12px;
-  background: var(--coral);
-  transform: scaleX(var(--ribbon-t, 0));
-  transform-origin: 0% 50%;
-}
-.scroll-edition .models button::after {
-  transition: none;
 }
 .scroll-edition #research {
   position: relative;
@@ -167,7 +151,7 @@
     height: min(36svh, 69vw);
   }
   .scroll-edition .opening #works {
-    --hold: 58svh;
+    --hold: 92svh;
   }
   .scroll-edition .selection {
     display: flex;
@@ -185,10 +169,10 @@
     height: min(33svh, 68vw);
   }
   .scroll-edition .track[data-track='foldlens'] {
-    --hold: 45svh;
+    --hold: 119svh;
   }
   .scroll-edition .track[data-track='world'] {
-    --hold: 51svh;
+    --hold: 98svh;
   }
   .scroll-edition .track[data-track='speech'] {
     --hold: 69svh;
@@ -338,10 +322,6 @@
   .scroll-edition .row b.jp {
     font-size: 3.15vw;
   }
-  .scroll-edition .row small {
-    font-size: clamp(14px, 1.85vw, 19px);
-    margin-top: 0.35em;
-  }
   .scroll-edition .more {
     margin-top: 1.4svh;
     font-size: 1.94vw;
@@ -407,10 +387,6 @@
   .scroll-edition #work-world .exhibit-copy {
     width: 100%;
   }
-  .scroll-edition #work-world .world-intro {
-    margin: 10px 0;
-    font-size: clamp(15px, 1.97vw, 21px);
-  }
   .scroll-edition .story .feature-media {
     width: 100%;
   }
@@ -443,10 +419,6 @@
   }
   .scroll-edition .row b.jp {
     font-size: clamp(17px, 4.8svh, 22px);
-  }
-  .scroll-edition .row small {
-    margin-top: 0.23em;
-    font-size: 12px;
   }
   .scroll-edition .more {
     margin-top: 0;
@@ -517,7 +489,7 @@
     max-width: min(100%, max(265px, (100svh - var(--head) - 150px) * 1.7778));
   }
   .scroll-edition .track[data-track='world'] {
-    --hold: 46svh;
+    --hold: 82svh;
   }
   .scroll-edition .track[data-track='speech'] {
     --hold: 68svh;
@@ -739,6 +711,8 @@
   color: var(--ink);
   border-bottom-color: var(--edge);
 }
+
+html:not(.scroll-edition) .story.fold { position: relative; }
 
 /* Full-width optical view behind the controls of the interactive model. */
 .closeup {

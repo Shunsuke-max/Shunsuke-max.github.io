@@ -30,7 +30,7 @@
 <link rel="stylesheet" href="assets/css/foldlens.css">
 <link rel="stylesheet" href="assets/css/selected.css">
 <link rel="stylesheet" href="assets/css/explore.css?v=2">
-<link rel="stylesheet" href="assets/world/world.css?v=2">
+<link rel="stylesheet" href="assets/world/world.css?v=3">
 <link rel="stylesheet" href="assets/speech/speech.css">
 <link rel="stylesheet" href="assets/plume/cover.css?v=2">
 <script type="module" src="assets/plume/cover.js?v=2"></script>
@@ -277,6 +277,7 @@
               <a href="#work-gci"><span>07</span><strong>GCI World</strong><small>世界各地の受講生に英語で対応する</small></a>
               <a href="#work-morphe"><span>08</span><strong>ひとつの鎖</strong><small>鎖を折りたたみ、2つの印の距離を見る</small></a>
               <a href="#work-molecules"><span>09</span><strong>水への溶けやすさ</strong><small>研究構想</small></a>
+              <a href="./#work-offscript"><span>10</span><strong>Offscript</strong><small>英語で、自分らしい返事を選ぶ</small></a>
               </div>
             </div>
           </nav>
@@ -317,9 +318,10 @@
               </div>
               <div class="image-area">
                 <a id="foldImageLink"
-                  href="https://raw.githubusercontent.com/Shunsuke-max/foldlens-portfolio/13cf73812526f6d3e13dcbf8647dbbb9ecdb18a4/assets/real-af3-case1-workspace.png">
+                  href="assets/gallery/real-af3-case1-workspace.png">
                   <img id="foldImage" class="exhibit-image"
-                    src="https://raw.githubusercontent.com/Shunsuke-max/foldlens-portfolio/13cf73812526f6d3e13dcbf8647dbbb9ecdb18a4/assets/real-af3-case1-workspace.png"
+                    src="assets/gallery/real-af3-case1-workspace.png"
+                    data-original="https://raw.githubusercontent.com/Shunsuke-max/foldlens-portfolio/13cf73812526f6d3e13dcbf8647dbbb9ecdb18a4/assets/real-af3-case1-workspace.png"
                     alt="FoldLensで3D模型の下に予測誤差の分布を表示した画面" loading="lazy" decoding="async">
                 </a>
                 <p class="image-unavailable" hidden>画像を読み込めませんでした。「公開デモを開く」からご覧ください。</p>
@@ -566,14 +568,13 @@
         <article class="exhibit reverse" id="work-world" aria-labelledby="title-world">
           <div class="exhibit-copy">
             <div class="exhibit-index">03 / WORLD MODELS</div>
-            <h3 class="jp" id="title-world">世界モデルと物体分離</h3>
-            <p class="case-lead">見えなくなった球は、<wbr>どこに現れるか。</p>
-            <p class="world-intro">最初の0.3秒間の位置データから、<wbr>続く0.9秒の軌道を予測しました。</p>
+            <h3 class="jp" id="title-world">世界モデル</h3>
+            <p class="case-lead">球は<wbr>どこに現れる？</p>
             <details class="case-note">
-              <summary>実験の条件と評価</summary>
-              <p><strong>軌道予測</strong>　展示用の独立した実験です。4,096通りの投げ方をシミュレーションし、その軌道で小さなニューラルネットを学習させました。入力は球の中心の座標19点です。床の情報は与えていません。</p>
-              <p>投げ方は同じまま、床の反発係数だけを学習時の0.84から0.46に変えました。画面の「ずれ」は、その時点の予測位置とシミュレーション上の位置の距離です。</p>
-              <p>学習に使わなかった512通りで、予測した54時点のずれを平均すると、学習時と同じ床では0.7 cm、弾みにくい床では21.2 cmでした。</p>
+              <summary>実験ノート</summary>
+              <p><strong>軌道予測</strong>　この展示では、球を投げた直後の動きから、その先の軌道をAIが予測します。点線が予測、赤い線がシミュレーションです。</p>
+              <p>投げ方も予測も同じです。床だけを弾みにくくすると、球が点線の下から現れます。</p>
+              <p>4,096通りの投球でモデルを学習させました。入力は最初の0.3秒間の位置だけ。床の情報は与えていません。</p>
               <p><a href="experiments/world/train.py" download>シミュレーションと学習のコード（Python）↓</a></p>
               <p><strong>物体分離</strong>　世界モデル講座ではSTEVEの特徴抽出器を固定し、追加した注意機構だけをPyTorchで学習させました。輪郭の補正は推論時に、画像の特徴と各領域の面積を手がかりに行いました。</p>
               <p>物体ごとのまとまりはFG-ARIで、領域の重なりはmBOで評価しました。設定の選択と評価には同じ動画を使いました。</p>
@@ -593,7 +594,7 @@
               <div class="world-stage">
                 <img width="1280" height="720" loading="lazy" decoding="async" src="assets/world/bounce.webp" alt="弾みにくい床では、柱の後ろで跳ねた球が点線の予測より低い位置に現れます。">
                 <canvas width="1280" height="720" role="img" hidden></canvas>
-                <div class="world-key" aria-hidden="true"><span>予測</span><span>シミュレーション</span></div>
+                <div class="world-key" aria-hidden="true"><span>AIの予測</span><span>シミュレーション</span></div>
               </div>
               <div class="world-controls">
                 <button class="world-play" type="button" aria-label="最初から再生">
@@ -607,7 +608,6 @@
                   <button type="button" data-floor="normal" aria-pressed="false">学習時と同じ床</button>
                   <button type="button" data-floor="soft" aria-pressed="true">弾みにくい床</button>
                 </div>
-                <span class="world-error">ずれ 45.9 cm</span>
               </figcaption>
             </figure>
             <figure id="world-separation" class="world" aria-label="輪と球の物体分離" hidden>
@@ -696,9 +696,10 @@
               </div>
               <div class="figure-card image-area">
                 <a
-                  href="https://raw.githubusercontent.com/Shunsuke-max/vamp721-structural-ensemble/7d3eaae4d82397447d7932f619d0e02bfa501f93/assets/interface_contact_map.png">
+                  href="assets/gallery/interface_contact_map.png">
                   <img class="exhibit-image ensemble-figure"
-                    src="https://raw.githubusercontent.com/Shunsuke-max/vamp721-structural-ensemble/7d3eaae4d82397447d7932f619d0e02bfa501f93/assets/interface_contact_map.png"
+                    src="assets/gallery/interface_contact_map.png"
+                    data-original="https://raw.githubusercontent.com/Shunsuke-max/vamp721-structural-ensemble/7d3eaae4d82397447d7932f619d0e02bfa501f93/assets/interface_contact_map.png"
                     alt="2本の鎖の残基を縦軸と横軸に並べ、各ペアが8件のうち何件で接触したかを色で示した図" loading="lazy" decoding="async">
                 </a>
                 <p class="image-unavailable" hidden>解析リポジトリにも接触頻度の図があります。</p>
@@ -748,6 +749,7 @@
             <div class="exhibit-actions">
               <a class="exhibit-link" href="https://shunsuke-max.github.io/eiken-grade1-speaking/">英語教材を試す ↗</a>
               <a class="secondary-link" href="https://github.com/Shunsuke-max/eiken-grade1-speaking">音声処理の実装 ↗</a>
+              <a class="secondary-link" href="./#work-speech" lang="en">I wonder. → I wander.</a>
             </div>
           </div>
           <div class="exhibit-visual">
@@ -830,7 +832,8 @@
                 <div class="phone-shell">
                   <div class="image-area">
                     <img id="partImage" class="exhibit-image"
-                      src="https://raw.githubusercontent.com/Shunsuke-max/part5-pro-portfolio/eb615a38262dd8bb2e2ebf188849895f87cc43eb/assets/home.jpg"
+                      src="assets/gallery/home.jpg"
+                    data-original="https://raw.githubusercontent.com/Shunsuke-max/part5-pro-portfolio/eb615a38262dd8bb2e2ebf188849895f87cc43eb/assets/home.jpg"
                       alt="Part5 Proのホーム。実力診断、今日の10問、ミス復習を選べます。" loading="lazy" decoding="async">
                     <p class="image-unavailable" hidden>画像を読み込めませんでした。別の画面を選んでください。</p>
                   </div>
@@ -1132,7 +1135,7 @@
   <script defer src="assets/js/flux.js?v=3"></script>
   <script type="module" src="assets/js/opening/index.mjs?v=return"></script>
   <script type="module" src="assets/js/plate.mjs?v=2"></script>
-  <script type="module" src="assets/world/world.mjs?v=2"></script>
+  <script type="module" src="assets/world/world.mjs?v=3"></script>
   <script type="module" src="assets/speech/speech.mjs"></script>
   <script type="module" src="assets/js/chain.mjs?v=2"></script>
   <script defer src="assets/js/exhibition.js?v=2"></script>

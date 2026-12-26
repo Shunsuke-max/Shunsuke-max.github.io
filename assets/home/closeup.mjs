@@ -1,149 +1,239 @@
-import { one, reduce } from './dom.mjs';
-import { path } from '../js/opening/camera.mjs';
-import { frameUrl } from '../js/opening/data.mjs';
-import { lerp, mixList, smooth } from '../js/opening/projection.mjs';
+import { smooth, lerp } from '../js/opening/projection.mjs';
+import { ribbonSurface, sections, cut } from './ribbon-surface.mjs';
 
-// Use the registered overview, close-ups and contours from the full exhibit.
-// Never move the predictions relative to each other or interpolate their geometry.
-export function makeCloseup(model) {
-  const stage = model.closest('.fold');
-  const canvas = document.createElement('canvas');
+// Each trace is the backbone of one prediction. The five curves never
+// interpolate into one another. The camera is the only thing that moves.
+export const ink = ['#c03c20', '#004a51', '#ac5117', '#006c74', '#0a7372'];
+const end = (sections - 1) * 7;
+const offsets = [[.095, -.012], [.050, -.061], [.093, .070], [.023, .149], [.084, -.040]];
+const arrivals = [0, .04, .124, .208, .292];
+
+export const cameras = [
+  { name: 'fold-overview', width: 1760, height: 1120, x: 0, y: 0, span: 88 },
+  { name: 'fold-tip', width: 1980, height: 1287, x: 33, y: -12, span: 30 },
+];
+
+// The build script supersamples the two plates. A missing plate can still
+// be drawn locally from the same mesh without changing the projection.
+export function renderPlate(meshes, { width, height, x, y, span }, scale = 1) {
+  width = Math.round(width * scale);
+  height = Math.round(height * scale);
+  const image = document.createElement('canvas');
+  image.width = width;
+  image.height = height;
+  const zoom = width / span;
+  const ctx = image.getContext('2d');
+  ribbonSurface(meshes)(ctx, { camera: { x, y, zoom } });
+  if (x) {
+    // Feather the edge where the higher-resolution crop meets the overview.
+    ctx.globalCompositeOperation = 'destination-in';
+    for (const [dx, dy] of [[width, 0], [0, height]]) {
+      const g = ctx.createLinearGradient(0, 0, dx, dy);
+      g.addColorStop(0, 'transparent');
+      g.addColorStop(.1, '#000');
+      g.addColorStop(.9, '#000');
+      g.addColorStop(1, 'transparent');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, width, height);
+    }
+  }
+  return image;
+}
+
+function prepare(meshes, camera) {
+  const source = new Image();
+  let image;
+  if (!navigator.connection?.saveData) {
+    source.decoding = 'async';
+    source.src = new URL('./images/' + camera.name + '.webp', import.meta.url).href;
+    source.decode().catch(() => {});
+  }
+  return () => {
+    // Keep one source throughout the gesture, including on a slow connection.
+    image ??= source.complete && source.naturalWidth ? source : renderPlate(meshes, camera, .56);
+    return { ...camera, image, zoom: image.width / camera.span };
+  };
+}
+
+// Reproject the surfaces and the five curves through a shared camera.
+export function makeComparison(canvas, meshes, thumbnail = false) {
   const ctx = canvas.getContext('2d', { alpha: false });
   if (!ctx) return;
+  const [overview, detail] = cameras.map(camera => prepare(meshes, camera));
+  function draw(t, left, top, w, h) {
+    const W = thumbnail ? canvas.width : canvas.clientWidth;
+    const H = thumbnail ? canvas.height : canvas.clientHeight;
+    if (!W || !H) return;
+    const ratio = thumbnail ? 1 : Math.min(Math.max(devicePixelRatio, 1.35), 2.5, 2440 / W, Math.sqrt(2450000 / (W * H)));
+    if (canvas.width !== Math.round(W * ratio) || canvas.height !== Math.round(H * ratio)) {
+      canvas.width = Math.round(W * ratio);
+      canvas.height = Math.round(H * ratio);
+    }
+    ctx.setTransform(canvas.width / W, 0, 0, canvas.height / H, 0, 0);
+    // Settle into the last few percent of the zoom while the five tips
+    // are already legible. The still and the live view end at the same scale.
+    const z = .954 * smooth(.095, .6, t) + .046 * smooth(.48, .94, t);
+    const full = Math.min(w / 87.92, h / 54.87) * .99;
+    const macro = Math.min(w / 18.7, h / 11.6);
+    const zoom = full * Math.pow(macro / full, z);
+    // Keep the same end of the coral chain in view while travelling inwards.
+    const cx = left + w / 2 - (zoom - full) * macro / (macro - full) * 37.08;
+    const cy = top + h / 2 + (zoom - full) * macro / (macro - full) * 12.93;
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(0, 0, W, H);
+    function place(p) {
+      const width = p.image.width * zoom / p.zoom, height = p.image.height * zoom / p.zoom;
+      ctx.drawImage(p.image, cx + p.x * zoom - width / 2, cy + p.y * zoom - height / 2, width, height);
+    }
+    place(overview());
+    if (z > .35) {
+      ctx.globalAlpha = smooth(.35, .73, z);
+      place(detail());
+    }
+    ctx.globalAlpha = 1;
+    const wash = ctx.createLinearGradient(0, top, 0, top + h);
+    wash.addColorStop(0, '#b1f0f1');
+    wash.addColorStop(1, '#f0fcfc');
+    ctx.fillStyle = wash;
+    ctx.globalAlpha = z * .38;
+    ctx.fillRect(0, 0, W, H);
+    ctx.globalAlpha = 1;
+    ctx.lineCap = ctx.lineJoin = 'round';
+    const unit = thumbnail ? 2.9 : Math.min(1.66, Math.max(.93, w / 385));
+    const accent = smooth(.34, .59, t);
+    // Four alternative paths and a fine central seam on the reference
+    // ribbon. Draw from the same section on every chain.
+    for (const [i, model] of meshes.entries()) {
+      const a = i ? smooth(arrivals[i], arrivals[i] + .067, t) : accent;
+      if (!a) continue;
+      const trace = new Path2D();
+      for (let j = cut * 7; j <= end; j += 7) {
+        trace.lineTo(cx + zoom * model[j], cy + zoom * model[j + 1]);
+      }
+      ctx.globalAlpha = a * lerp(.44, .93, z);
+      ctx.strokeStyle = '#fff';
+      ctx.lineWidth = unit * (1.7 + 2.1 * accent);
+      ctx.stroke(trace);
+      ctx.strokeStyle = ink[i];
+      ctx.lineWidth = unit * (.91 + .94 * accent);
+      ctx.stroke(trace);
+    }
+    const tags = thumbnail ? 0 : smooth(.408, .55, t);
+    const r = unit * (2.2 + accent * 2.1);
+    for (const [i, model] of meshes.entries()) {
+      const a = i ? smooth(arrivals[i], arrivals[i] + .067, t) : smooth(0, .046, t);
+      if (!a) continue;
+      const x = cx + model[end] * zoom, y = cy + model[end + 1] * zoom;
+      const [dx, dy] = offsets[i];
+      if (tags) {
+        const u = x + dx * macro * 18.7 * tags, v = y + dy * macro * 18.7 * tags;
+        ctx.globalAlpha = tags;
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.lineTo(u, v);
+        ctx.lineTo(u + 5 * unit, v);
+        ctx.lineWidth = unit * 3.1;
+        ctx.strokeStyle = '#f7fdfd';
+        ctx.stroke();
+        ctx.lineWidth = unit * 1.05;
+        ctx.strokeStyle = ink[i];
+        ctx.stroke();
+        ctx.font = '500 ' + Math.max(13, 13.9 * unit) + 'px monospace';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = '#123f42';
+        ctx.fillText('0' + (i + 1), u + unit * 9, v + unit * .55);
+      }
+      ctx.globalAlpha = a;
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fillStyle = ink[i];
+      ctx.fill();
+      ctx.strokeStyle = '#fff';
+      ctx.lineWidth = unit * 1.6;
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+    if (thumbnail) return;
+    // Mark the same set of endpoints in the overview and in the locator.
+    // The little whole molecule is essential when a single flick skips the zoom.
+    const ring = (ox, oy, k, radius) => {
+      const x = ox + k * 40.25, y = oy - k * 14;
+      ctx.beginPath();
+      ctx.arc(x, y, radius, 0, 2 * Math.PI);
+      ctx.lineWidth = unit * 3.4;
+      ctx.strokeStyle = '#ffffffdf';
+      ctx.stroke();
+      ctx.lineWidth = unit * 1.35;
+      ctx.strokeStyle = ink[0];
+      ctx.stroke();
+    };
+    const spotlight = smooth(.015, .09, t) * (1 - smooth(.21, .37, t));
+    if (spotlight) {
+      ctx.globalAlpha = spotlight;
+      ring(cx, cy, zoom, Math.max(unit * 8, zoom * 4.65));
+      ctx.globalAlpha = 1;
+    }
+    // Full bleed into the margin, with a soft edge under type and controls.
+    function fade(x1, y1, x2, y2) {
+      const g = ctx.createLinearGradient(x1, y1, x2, y2);
+      g.addColorStop(0, '#fdfdfb');
+      g.addColorStop(1, 'rgba(253,253,251,0)');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, W, H);
+    }
+    if (left > .18 * W) {
+      const reading = canvas.parentElement.querySelector('details[open]');
+      fade(left - w * (reading ? .03 : .14), 0, left + w * .10, 0);
+    }
+    if (top) {
+      fade(0, top - h * .045, 0, top + h * .098);
+      fade(0, top + h, 0, top + h * .87);
+    }
+    const inset = smooth(.375, .54, t);
+    if (inset) {
+      const { image } = overview();
+      const size = Math.min(w * .29, h * .43);
+      const x = left + w * .012, y = top + h * .057;
+      ctx.save();
+      ctx.globalAlpha = inset;
+      ctx.globalCompositeOperation = 'multiply';
+      ctx.drawImage(image, x, y, size, size * image.height / image.width);
+      ctx.globalCompositeOperation = 'source-over';
+      ring(x + size / 2, y + size * image.height / (image.width * 2), size / 88, Math.max(5 * unit, size * .065));
+      ctx.restore();
+    }
+  }
+  return draw;
+}
+
+export function makeCloseup(model, meshes) {
+  const stage = model.closest('.fold');
+  const canvas = document.createElement('canvas');
   canvas.className = 'closeup';
   canvas.setAttribute('aria-hidden', 'true');
   stage.append(canvas);
-  const frames = [0, 14, 27, 42, 55, 70, 84];
-  const images = [one('#first')];
-  let ready = false,
-    loading = false,
-    last = '',
-    frame = 0,
-    opacity = 0;
-  const allowed = () => !reduce.matches && !navigator.connection?.saveData;
-  function load() {
-    if (loading || !allowed()) return;
-    loading = true;
-    images[0].loading = 'eager';
-    const jobs = frames.map(async (index, i) => {
-      if (i) {
-        const im = new Image();
-        im.decoding = 'async';
-        im.src = frameUrl(index);
-        images[i] = im;
+  const draw = makeComparison(canvas, meshes);
+  if (!draw) return;
+  let last = '', frame = 0;
+  function scan(t) {
+    const p = Math.min(1, t);
+    if (p || frame) {
+      const bounds = canvas.getBoundingClientRect();
+      const box = model.parentElement.getBoundingClientRect();
+      const x = box.left - bounds.left, y = box.top - bounds.top;
+      const key = [p, bounds.width, bounds.height, box.width, box.height, x.toFixed(2), y.toFixed(2),
+        !!stage.querySelector('details[open]')].join('/');
+      if (last !== key) {
+        last = key;
+        frame = p;
+        if (p) draw(p, x, y, box.width, box.height);
+        const blend = smooth(0, .045, p);
+        canvas.style.opacity = blend;
+        model.style.opacity = 1 - blend;
       }
-      await images[i].decode();
-    });
-    Promise.all(jobs)
-      .then(() => {
-        ready = true;
-        document.dispatchEvent(new Event('morphe-ready'));
-      })
-      .catch(() => {
-        // Retain the five interactive models if any part of the sequence is absent.
-        images.length = 1;
-      });
-  }
-  reduce.addEventListener('change', load);
-  navigator.connection?.addEventListener?.('change', load);
-  load();
-
-  function fade(x, y, x2, y2, paper) {
-    const g = ctx.createLinearGradient(x, y, x2, y2);
-    g.addColorStop(0, 'rgb(' + paper + ')');
-    g.addColorStop(0.27, 'rgba(' + paper + ',.84)');
-    g.addColorStop(1, 'rgba(' + paper + ',0)');
-    ctx.fillStyle = g;
-    // Skip pixels beyond the transparent end of this horizontal or vertical mask.
-    const left = x2 < x ? Math.max(0, Math.floor(x2)) : 0;
-    const top = y2 < y ? Math.max(0, Math.floor(y2)) : 0;
-    const right = x2 > x ? Math.ceil(x2) : canvas.clientWidth + 1;
-    const bottom = y2 > y ? Math.ceil(y2) : canvas.clientHeight + 1;
-    if (right > left && bottom > top) ctx.fillRect(left, top, right - left, bottom - top);
-  }
-
-  function draw(t) {
-    const w = canvas.clientWidth,
-      h = canvas.clientHeight;
-    const view = model.parentElement.getBoundingClientRect();
-    const top = Math.round((view.top - stage.getBoundingClientRect().top) * 100) / 100;
-    const reading = !!one('details[open]', stage);
-    const key = [t, w, h, view.width, view.height, top, reading].join('/');
-    if (key === last || !w || !h) return;
-    last = key;
-    frame = t;
-    const r = Math.min(devicePixelRatio, 2, 2120 / w, Math.sqrt(1920000 / (w * h)));
-    if (canvas.width !== Math.round(w * r) || canvas.height !== Math.round(h * r)) {
-      canvas.width = Math.round(w * r);
-      canvas.height = Math.round(h * r);
     }
-    ctx.setTransform(r, 0, 0, r, 0, 0);
-    const portrait = view.width > w * 0.72;
-    const k = t * 84;
-    const m = Math.floor(k);
-    const [span, ice, u, v] = mixList(path.marks[m], path.marks[Math.ceil(k)], k - m);
-    const bg = [255 - Math.round(34 * ice), 255 - Math.round(5 * ice), 255 - Math.round(4 * ice)].join(',');
-    const shift = smooth(0, 0.4, t);
-    const side = lerp(
-      Math.min(view.width, view.height * 1.48),
-      portrait ? w * 1.29 : Math.min(w * 0.88, h * 1.69),
-      shift
-    );
-    const x = view.left + view.width * 0.5;
-    const y = top + view.height * 0.5 - side * lerp(0.027, 0.115, shift);
-    ctx.fillStyle = 'rgb(' + bg + ')';
-    ctx.fillRect(0, 0, w + 1, h + 1);
-    // Each camera mark contains the field width and the coordinates of
-    // one reference point. Both adjacent frames project it to the same pixel.
-    function project(i, alpha) {
-      const [s, , dx, dy] = path.marks[frames[i]];
-      const width = (side * s) / span;
-      const left = x + u * side - width * (0.5 + dx);
-      const y0 = y + v * side - width * (0.5 + dy);
-      ctx.globalAlpha = alpha;
-      ctx.drawImage(images[i], left, y0, width, width);
-      ctx.globalAlpha = 1;
-      if (!i) return;
-      // A tighter crop projects inside its neighbour. Feather its edge
-      // before compositing the wider view, especially on a narrow screen.
-      const rim = width * 0.09;
-      if (left > -rim) fade(left, 0, left + rim, 0, bg);
-      if (left + width < w + rim) fade(left + width, 0, left + width - rim, 0, bg);
-      if (y0 > -rim) fade(0, y0, 0, y0 + rim, bg);
-      if (y0 + width < h + rim) fade(0, y0 + width, 0, y0 + width - rim, bg);
-    }
-    const j = frames.findIndex((f) => f >= k);
-    project(j, 1);
-    if (j && k < frames[j]) project(j - 1, (frames[j] - k) / (frames[j] - frames[j - 1]));
-    const bottom = top + view.height;
-    // Let the figure grow behind the margins, never behind the labels.
-    if (!portrait) fade(w * (reading ? 0.394 : 0.27), 0, w * 0.525, 0, bg);
-    fade(0, portrait ? top - view.height * (reading ? 0.025 : 0.15) : 0, 0, top + view.height * 0.095, bg);
-    fade(0, bottom + 10, 0, bottom - view.height * lerp(0.034, 0.17, shift), bg);
-    fade(0, 0, 0, h * 0.14, '253,253,251');
-    fade(0, bottom + 40, 0, bottom - view.height * 0.035, '253,253,251');
+    return arrivals.filter(start => p >= start).length;
   }
-
-  function show(value) {
-    if (value === opacity) return;
-    opacity = value;
-    canvas.style.opacity = opacity;
-    model.style.opacity = 1 - opacity;
-  }
-  // Reproject the same frame when the notes change the layout. Keep
-  // a manual model or a deliberately paused zoom exactly as selected.
-  model.reframe = () => {
-    if (opacity) draw(frame);
-  };
-  return {
-    scan(progress, turn) {
-      const active = ready && allowed();
-      show(active ? smooth(0.83, 1, turn) : 0);
-      if (opacity) draw(smooth(0.04, 0.76, progress));
-      return active;
-    },
-    hide() {
-      show(0);
-    },
-  };
+  model.reframe = () => scan(frame);
+  return { scan };
 }

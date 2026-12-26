@@ -1,8 +1,9 @@
 import '../plume/cover.js?v=scroll';
-import '../world/world.mjs?v=scroll';
+import '../world/world.mjs?v=gallery';
 import { one, all, watch } from './dom.mjs';
 import { setupSelection } from './selection.mjs';
 import { markDetail } from './etchings.mjs';
+import { setupOffscript } from './offscript.mjs';
 import { startMotion } from './motion.mjs';
 
 // A link from another page should open on its destination. Keep smooth
@@ -20,6 +21,23 @@ if (location.hash) {
 
 // Reserve room only for a physical scrollbar when a dialog locks the page.
 if (document.documentElement.clientWidth < innerWidth) document.documentElement.classList.add('has-gutter');
+// The pronunciation study is an optional lead-in, never an extra stop on
+// the default route. Once opened, keep its space for back/forward and scroll.
+const speech = one('#work-speech');
+function openSpeech() {
+  if (speech.classList.contains('screening')) return;
+  const next = one('#work-offscript');
+  const before = next.getBoundingClientRect().top;
+  speech.classList.add('screening');
+  // Preserve the reader's position while inserting the film above the link.
+  if (before < innerHeight) scrollBy({ top: next.getBoundingClientRect().top - before, behavior: 'instant' });
+}
+for (const link of all('a[href="#work-speech"]')) {
+  link.addEventListener('click', (e) => {
+    if (!(e.ctrlKey || e.metaKey || e.shiftKey || e.altKey)) openSpeech();
+  });
+}
+setupOffscript();
 startMotion(setupSelection());
 const header = one('.mast'),
   nav = all('.main-nav a');
@@ -28,8 +46,9 @@ function mark() {
   pending = false;
   const y = header.offsetHeight + 45;
   let now = 'home';
-  for (const name of ['works', 'work-foldlens', 'work-world', 'work-speech', 'research', 'all', 'about']) {
-    if (one('#' + name).getBoundingClientRect().top <= y) now = name;
+  for (const name of ['works', 'work-foldlens', 'work-world', 'work-speech', 'work-offscript', 'research', 'all', 'about']) {
+    const rect = one('#' + name).getBoundingClientRect();
+    if (rect.height && rect.top <= y) now = name;
   }
   if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 6) now = 'about';
   if (header.dataset.scene !== now) {
@@ -61,6 +80,7 @@ watch(
       // Keep the original still and link to the expanded view.
     }
     if (!ready) {
+      one('#first').loading = 'eager';
       one('#first').hidden = false;
       one('#structure').hidden = true;
       one('#model-fallback').hidden = false;
@@ -71,12 +91,21 @@ watch(
 );
 function setSpot() {
   const hash = location.hash.slice(1);
-  const remap = { 'more-projects': 'all', main: 'home', speech: 'work-speech', world: 'work-world' };
+  if (hash === 'speech' || hash === 'work-speech') openSpeech();
+  const remap = { 'more-projects': 'all', main: 'home', speech: 'work-speech', offscript: 'work-offscript', world: 'work-world' };
   if (Object.hasOwn(remap, hash)) document.getElementById(remap[hash])?.scrollIntoView();
 }
 addEventListener('hashchange', () => {
+  if (restorePanel()) return;
   for (const x of all('dialog[open]')) x.close();
-  setSpot();
+  const previous = returnSpot;
+  returnSpot = null;
+  if (previous && previous.hash === location.hash) {
+    // Cancel any native smooth scroll to a stale fragment. The reader may
+    // have scrolled from the last linked section all the way to the index.
+    scrollTo({ top: previous.top, behavior: 'instant' });
+    previous.trigger.focus({ preventScroll: true });
+  } else setSpot();
 });
 
 for (const d of all('dialog')) {
@@ -133,9 +162,43 @@ async function setupMini(id) {
   }
 }
 
-function exhibit(id) {
+// Give each short project a shareable location. One visit to the drawer
+// takes one Back action even after stepping through several projects.
+const triggers = all('[data-panel]');
+let returnSpot = null;
+drawer.addEventListener('cancel', e => {
+  if (!history.state?.fromPortfolio) return;
+  e.preventDefault();
+  history.back();
+});
+function restorePanel() {
+  const link = triggers.find(el => location.hash === '#project-' + el.dataset.panel);
+  if (!link) return false;
+  if (!drawer.open) {
+    link.scrollIntoView({ block: 'center', behavior: 'instant' });
+    link.focus({ preventScroll: true });
+  }
+  exhibit(link.dataset.panel, true);
+  return true;
+}
+drawer.addEventListener('close', () => {
+  if (drawer.open || location.hash !== '#project-' + drawer.dataset.current) return;
+  if (history.state?.fromPortfolio) history.back();
+  else history.replaceState(null, '', drawer.dataset.current === 'about-more' ? '#about' : '#all');
+});
+
+function exhibit(id, restoring = false) {
   const item = document.getElementById('panel-' + id);
   if (!item) return;
+  const address = '#project-' + id;
+  if (!restoring) {
+    if (drawer.open) history.replaceState(history.state, '', address);
+    else {
+      returnSpot = { hash: location.hash, top: scrollY, trigger: triggers.find(el => el.dataset.panel === id) };
+      history.pushState({ fromPortfolio: true }, '', address);
+    }
+  }
+  drawer.dataset.current = id;
   one('#player').pause();
   one('.inside', drawer).replaceChildren(item.content.cloneNode(true));
   one('.panel-heading', drawer).id = 'drawerTitle';
@@ -148,12 +211,13 @@ function exhibit(id) {
   if (index >= 0) {
     const next = archive[(index + 1) % archive.length];
     const btn = document.createElement('button');
-    btn.textContent = '次の作品　' + next.querySelector('b').textContent + '　→';
+    btn.textContent = '次の作品　' + next.querySelector('b').firstChild.textContent + '　→';
     btn.onclick = () => {
       if (next.dataset.panel) exhibit(next.dataset.panel);
       else {
+        if (next.hash === '#work-speech') openSpeech();
         drawer.close();
-        next.click();
+        location.replace(next.hash);
       }
     };
     tray.append(btn);
@@ -163,11 +227,11 @@ function exhibit(id) {
   drawer.scrollTop = 0;
   one('.close', drawer).focus({ preventScroll: true });
 }
-all('[data-panel]').forEach((btn) =>
+triggers.forEach((btn) =>
   btn.addEventListener('click', (e) => {
     if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
     e.preventDefault();
     exhibit(btn.dataset.panel);
   })
 );
-setSpot();
+if (!restorePanel()) setSpot();

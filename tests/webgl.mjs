@@ -224,7 +224,13 @@ try {
         });
         throw new Error('Scroll to ' + p + ' stopped at ' + progress + ' on ' + page.url(), {cause:error});
       });
-    await page.waitForTimeout(250);
+    await page.waitForFunction(p => {
+      const current = document.getElementById('design').dataset.renderedProgress;
+      return Math.abs(Number(current) - p) < .001;
+    }, p);
+    // Check an actual rendered position, including two stops in the same
+    // chapter. Let the compositor present it before grabbing the viewport.
+    await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))));
     assert.ok(await page.locator('#design').evaluate(e => e.classList.contains('design-gl')));
   }
   for (const [name, p] of [['noise', .02], ['diffusion-mid', .11], ['ribbon-transition', .27], ['ribbon-final', .36], ['graph', .50]]) {
@@ -245,7 +251,9 @@ try {
       assert.equal(frame.webgl, true, name);
     };
     await checkFrame();
-    await page.screenshot({ path: 'artifacts/screenshots/motion-' + name + '.png' });
+    // Finish CSS transitions only. The scroll-controlled WebGL canvas
+    // remains live, and the same scene must still fill the frame afterwards.
+    await page.screenshot({ animations: 'disabled', path: 'artifacts/screenshots/motion-' + name + '.png' });
     await checkFrame();
   }
   await resizeViewer(1280, 720);
@@ -345,7 +353,15 @@ try {
 
 // A stale parent transform used to leave both labels behind after a scene change.
 async function verifyRing(page) {
-  await page.waitForFunction(() => document.querySelector('#design').dataset.graphLayout === 'full');
+  // Verify the intermediate selection is drawn too. Two quick changes can
+  // otherwise share a frame and leave the previous pair label visible.
+  const waitForPair = samePoint => page.waitForFunction(same => {
+    const d = document.getElementById('design').dataset;
+    const label = document.getElementById('designGraphPairLabel');
+    return d.graphLayout === 'full' && (d.graphPair === d.graphFocus) === same &&
+      (label.getClientRects().length === 0) === same;
+  }, samePoint);
+  await waitForPair(false);
   const ring = page.locator('#designGraphFocusRing');
   const select = page.locator('#designGraphPairSelect');
   const before = await ring.boundingBox();
@@ -359,10 +375,11 @@ async function verifyRing(page) {
     assert.ok(Math.hypot(dx, dy) >= before.width / 2, id + ' overlaps selected point');
   }
   await select.selectOption('7');
+  await waitForPair(true);
   await select.selectOption(selected);
-  await page.waitForFunction(() => document.getElementById('designGraphPairLabel').getClientRects().length > 0);
-  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  await waitForPair(false);
   const after = await ring.boundingBox();
-  assert.ok(Math.hypot(before.x - after.x, before.y - after.y) < 2, 'Ring moved when reselecting the same pair');
+  const shift = Math.hypot(before.x - after.x, before.y - after.y);
+  assert.ok(shift < 2, 'Ring moved ' + shift.toFixed(2) + ' px when reselecting the same pair');
   assert.equal(await page.locator('#designGraphDistance').innerText(), '5.66 Å');
 }

@@ -8,7 +8,9 @@ async function visit(page, selector, fraction) {
     async ([selector, fraction]) => {
       const track = document.querySelector(selector);
       const stage = track.firstElementChild;
-      const start = track.getBoundingClientRect().top + scrollY - parseFloat(getComputedStyle(stage).top);
+      const style = getComputedStyle(stage);
+      const inset = style.position === 'sticky' ? parseFloat(style.top) : document.querySelector('.mast').offsetHeight;
+      const start = track.getBoundingClientRect().top + scrollY - inset;
       scrollTo({ top: start + fraction * (track.offsetHeight - stage.offsetHeight), behavior: 'instant' });
       await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
     },
@@ -19,7 +21,7 @@ async function visit(page, selector, fraction) {
 // A sticky article can be hundreds of pixels inside its track when
 // approached from below. All links should land at the start, either way.
 async function verifyEntries(page) {
-  for (const id of ['work-foldlens', 'work-world', 'work-speech']) {
+  for (const id of ['work-foldlens', 'work-world', 'work-offscript']) {
     for (const source of ['.selection-list', '.catalog']) {
       // Start each trip from the visible list. An automatic scroll during
       // click() can cancel a smooth fragment jump still settling in Chromium.
@@ -38,6 +40,60 @@ async function verifyEntries(page) {
       if (id === 'work-world')
         await page.waitForFunction(() => Number(document.querySelector('#world-flight .world-time').value) < 20);
     }
+  }
+}
+
+async function waitForTrack(page, id) {
+  await page.waitForURL(home + '#' + id);
+  await page.waitForFunction((key) => {
+    const box = document.getElementById(key).getBoundingClientRect();
+    return box.height > 0 && Math.abs(box.top - document.querySelector('.mast').offsetHeight) < 2;
+  }, id);
+}
+
+async function verifyConversation(page) {
+  await visit(page, '#work-offscript', 0);
+  const scene = page.locator('#work-offscript');
+  const options = scene.locator('.continuation:visible');
+  const translations = scene.locator('.gloss:visible');
+  assert.equal(await options.count(), 2);
+  assert.equal(await scene.locator('.exchange-end:visible').count(), 0);
+  assert.ok(await scene.locator('.ramen').evaluate(async (img) => {
+    await img.decode();
+    return img.naturalWidth > 0;
+  }));
+  // Both consequences are visible before a choice. No reading or focus
+  // event should be necessary to make the second reply appear.
+  await page.waitForFunction(() => [...document.querySelectorAll('#options .echo')].every(
+    e => getComputedStyle(e).opacity === '1' && getComputedStyle(e).visibility === 'visible'
+  ));
+  assert.equal(await scene.locator('.echo svg.turn-art:visible').count(), 2);
+  assert.deepEqual(await scene.locator('.echo p[lang=en]').allInnerTexts(), ['Thanks!', 'Friday works!']);
+  assert.equal(await scene.locator('[data-playing]').count(), 0);
+  assert.ok(await scene.locator('.decide').evaluate(e => !e.inert));
+  const stem = scene.locator('.stem');
+  const start = (await stem.boundingBox()).y;
+  const sample = [
+    ['Have fun!', 'Thanks! I’ve been craving ramen all day.'],
+    ['Want to grab ramen on Friday?', 'Friday works! I could eat ramen every day.'],
+  ];
+  for (const [i, [continuation, line]] of sample.entries()) {
+    const button = scene.locator('.continuation').nth(i);
+    await button.focus();
+    if (i) await button.click();
+    else await page.keyboard.press('Enter');
+    assert.equal(await options.count(), 0);
+    assert.equal(await scene.locator('#your-reply [lang=en]:visible').innerText(), continuation);
+    assert.equal(await scene.locator('#sam-reply [lang=en]:visible').innerText(), line);
+    assert.equal(await translations.count(), 0);
+    assert.ok(await scene.locator('.answer').evaluate((el) => document.activeElement === el));
+    assert.ok(Math.abs((await stem.boundingBox()).y - start) < 2, 'Choice keeps the shared phrase still');
+    await page.keyboard.press('Tab');
+    assert.ok(await scene.locator('.retry').evaluate((el) => document.activeElement === el));
+    await page.keyboard.press('Space');
+    assert.ok(await button.evaluate((el) => document.activeElement === el));
+    assert.equal(await options.count(), 2);
+    assert.equal(await translations.count(), 0);
   }
 }
 
@@ -85,8 +141,8 @@ async function verifyFlow(page, width) {
   await page.locator('#all').evaluate((el) => el.scrollIntoView({ behavior: 'instant' }));
   await page.locator('.catalog.illustrated').waitFor();
   const plates = page.locator('#all .engraving');
-  assert.equal(await plates.count(), 9);
-  assert.equal(new Set(await plates.evaluateAll((els) => els.map((el) => el.dataset.form))).size, 9);
+  assert.equal(await plates.count(), 10);
+  assert.equal(new Set(await plates.evaluateAll((els) => els.map((el) => el.dataset.form))).size, 10);
   const link = page.locator('.catalog [data-panel=part5]');
   await link.focus();
   // Exercise the scroll handler after focus even on very fast runners.
@@ -121,11 +177,22 @@ async function verifyStill(browser, viewport) {
   });
   await page.addInitScript(() => Object.defineProperty(navigator.connection, 'saveData', { value: true }));
   try {
-    await page.goto(home + '#work-speech');
+    await page.goto(home + '#work-offscript');
+    await waitForTrack(page, 'work-offscript');
+    assert.ok(await page.locator('#work-speech').isHidden());
+    await page.locator('#friday').click();
+    await page.locator('.catalog [href="#work-speech"]').click();
+    await waitForTrack(page, 'work-speech');
     await page.locator('#screen.diptych').waitFor();
     assert.ok(
       await page.locator('#work-speech').evaluate((el) => el.offsetHeight - el.firstElementChild.offsetHeight <= 1)
     );
+    await page.locator('.to-replies').click();
+    await waitForTrack(page, 'work-offscript');
+    assert.match(await page.locator('#sam-reply [lang=en]:visible').innerText(), /Friday works!/);
+    // Allow the lazy scene to mount before positioning it at its last model.
+    await visit(page, '#work-foldlens', 0);
+    await page.locator('#structure:visible').waitFor();
     await visit(page, '#work-foldlens', 0.98);
     await page.waitForFunction(() => document.querySelector('#modelText').textContent.startsWith('Model 05'));
     assert.deepEqual(fetched, []);
@@ -150,9 +217,15 @@ export async function verifyHome(browser) {
     try {
       await page.goto(home);
       await page.evaluate(() => document.fonts.ready);
+      const premature = await page.evaluate(() => performance.getEntriesByType('resource')
+        .map(r => new URL(r.name).pathname)
+        .filter(p => /opening\/frames|tide\.webp|world\/bounce|home\/audio/.test(p)));
+      assert.deepEqual(premature, [], 'Do not spend the first screen on later exhibits');
       await page.locator('.profile-actions a').click();
       await page.mouse.move(2, 2);
-      assert.equal(new URL(page.url()).hash, '#works');
+      await waitForTrack(page, 'works');
+      await page.waitForFunction(() => document.querySelectorAll('.preview canvas:not([hidden])').length === 3);
+      assert.equal(await page.locator('.selection-list .row small').count(), 0);
       assert.deepEqual(clips, []);
       for (const n of [0, 1, 2, 1, 0]) {
         await visit(page, '#works', n / 2);
@@ -176,11 +249,18 @@ export async function verifyHome(browser) {
       assert.ok(first > (await selectionTop(0.82)) + 5);
       assert.ok(Math.abs(first - (await selectionTop(0.18))) < 1);
       await page.locator('.selection-list .row').last().focus();
-      assert.match(await page.locator('.row.chosen').innerText(), /English Expressions/);
+      assert.match(await page.locator('.row.chosen').innerText(), /Offscript/);
+      await visit(page, '#work-foldlens', 0);
+      await page.locator('#structure:visible').waitFor();
+      for (const [step, count] of [[.075, 2], [.14, 3], [.205, 4], [.32, 5]]) {
+        await visit(page, '#work-foldlens', step);
+        await page.waitForFunction(n => document.querySelectorAll('[data-model].traced').length === n, count);
+        assert.equal(await page.locator('[data-model][aria-pressed=true]').count(), count);
+      }
       await visit(page, '[data-track=foldlens]', 0.99);
       await page.locator('#structure:visible').waitFor();
       await page.waitForFunction(() => document.querySelectorAll('[data-model][aria-pressed=true]').length === 5);
-      assert.match(await page.locator('#modelText').innerText(), /重ね合わせ/);
+      assert.match(await page.locator('#modelText').innerText(), /5つの構造予測/);
       const closeup = page.locator('.closeup');
       assert.equal(await closeup.evaluate((el) => getComputedStyle(el).opacity), '1');
       const snapshot = () =>
@@ -203,10 +283,20 @@ export async function verifyHome(browser) {
       await page.locator('#world-flight.ready').waitFor();
       await page.waitForFunction(() => Number(document.querySelector('#world-flight .world-time').value) < 25);
       await page.locator('[data-floor=normal]').click();
+      assert.equal(await page.locator('#prediction-time').inputValue(), '54');
+      await page.locator('[data-floor=soft]').click();
+      assert.match(await page.locator('#prediction-time').getAttribute('aria-valuetext'), /予測より下/);
+      await page.locator('[data-floor=normal]').click();
       await visit(page, '[data-track=world]', 0.9);
       assert.equal(await page.locator('[data-floor=normal]').getAttribute('aria-pressed'), 'true');
       await page.waitForFunction(() => Number(document.querySelector('#world-flight .world-time').value) > 50);
+      await verifyConversation(page);
+      assert.deepEqual(clips, [], 'The main route never loads the optional film');
       const speech = '[data-track=speech]';
+      assert.ok(await page.locator(speech).isHidden());
+      await page.locator('.off-actions summary').click();
+      await page.locator('.off-actions [href="#work-speech"]').click();
+      await waitForTrack(page, 'work-speech');
       await visit(page, speech, 0.9);
       const film = page.locator('#player');
       const playable = await film.evaluate((el) => !!el.canPlayType('video/mp4; codecs="avc1.42E01E, mp4a.40.2"'));
@@ -234,6 +324,10 @@ export async function verifyHome(browser) {
         await visit(page, speech, 0.08);
         await page.waitForFunction(() => document.querySelector('#player').currentTime < 3);
       }
+      await page.locator('.to-replies').click();
+      await waitForTrack(page, 'work-offscript');
+      assert.ok(await film.evaluate((el) => el.paused && el.muted));
+      await page.locator('.off-actions summary').click();
       await verifyEntries(page);
       await verifyFlow(page, viewport.width);
       await page.locator('a[data-panel=morphe]').click();
@@ -243,7 +337,17 @@ export async function verifyHome(browser) {
       await page.locator('#sculpt').waitFor({ state: 'hidden' });
       await page.locator('.thread').waitFor({ state: 'hidden' });
       assert.equal(await page.locator('.seam:visible').count(), 0);
-      assert.equal(await closeup.evaluate((el) => getComputedStyle(el).opacity), '0');
+      await verifyConversation(page);
+      // Reduced motion uses a static view of the five tips, with no
+      // sticky travel, so the difference is still visible on first visit.
+      await visit(page, '#work-foldlens', 0);
+      assert.equal(await closeup.evaluate((el) => getComputedStyle(el).opacity), '1');
+      assert.equal(await page.locator('[data-model].traced').count(), 5);
+      assert.notEqual(await page.locator('.story.fold').evaluate(e => getComputedStyle(e).position), 'sticky');
+      const still = await snapshot();
+      await page.evaluate(() => scrollBy({ top: 96, behavior: 'instant' }));
+      await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))));
+      assert.equal(await snapshot(), still);
       assert.notEqual(await page.locator('.selection').evaluate((el) => getComputedStyle(el).position), 'sticky');
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
       await page.goto(home + '#foldlens-compare');

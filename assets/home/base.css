@@ -289,3 +289,39 @@ video {
   padding: 1rem 4vw;
   text-decoration: underline;
 }
+
+/* The last frame should still read correctly when the top of the stage
+   has already passed behind the navigation bar. */
+.world :is(.world-key,.key).at-ball {
+  position:absolute;
+  display:block;
+  inset:0;
+  pointer-events:none;
+  font-weight:500;
+}
+.world :is(.world-key,.key).at-ball span {
+  position:absolute;
+  white-space:nowrap;
+  text-shadow:0 0 4px #f8fffc;
+  left:clamp(calc(65.5% + 4.2em),var(--x),calc(97.5% - 4.2em));
+  font-size:clamp(10px,3.45cqw,14px);
+  transform:translateX(-50%);
+}
+.world :is(.world-key,.key).at-ball span::before { display:none; }
+.world :is(.world-key,.key).at-ball span:first-child { bottom:calc(100% - var(--ring)); }
+.world :is(.world-key,.key).at-ball span:last-child { top:min(89%,var(--ball)); }
+
+.branch .echo { position:relative; }
+.branch .turn-art {
+  position:absolute;
+  width:clamp(64px,20vw,116px);
+  height:auto;
+  right:1.5em;
+  top:30%;
+  transform:translateY(-55%);
+  pointer-events:none;
+}
+@media (max-width:380px) {
+  .branch .turn-art { right:.65em; }
+}
+.branch:has(button[aria-expanded=true]) .turn-art { display:none; }

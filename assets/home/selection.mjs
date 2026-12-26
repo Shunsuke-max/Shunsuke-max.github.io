@@ -28,10 +28,15 @@ export function setupSelection() {
       paintShape(pose);
     }
   }
-  // The three local renders remain visible until a full frame is ready.
-  let mounting = false;
+  // Keep the knot visible until the first rendered frame is ready.
+  // The two alternate stills are only needed when WebGL is unavailable.
+  function useStills() {
+    plinth.classList.remove('drawing');
+    plinth.classList.add('stills');
+  }
+  let mounting = false, near = false;
   async function mountSurface() {
-    if (mounting || loom || reduce.matches) return;
+    if (mounting || loom || !near || reduce.matches || navigator.connection?.saveData) return;
     mounting = true;
     try {
       const [{ createSilk }, runs] = await Promise.all([
@@ -40,10 +45,11 @@ export function setupSelection() {
       ]);
       if (reduce.matches) return;
       loom = createSilk(sculpture, runs.observed.concat(runs.soft));
-      fillCanvas();
+      if (loom) fillCanvas();
+      else useStills();
     } catch {
       loom = null;
-      plinth.classList.remove('drawing');
+      useStills();
     } finally {
       mounting = false;
     }
@@ -51,15 +57,34 @@ export function setupSelection() {
   sculpture.addEventListener('webglcontextlost', (e) => {
     e.preventDefault();
     loom = null;
-    plinth.classList.remove('drawing');
+    useStills();
   });
   sculpture.addEventListener('webglcontextrestored', mountSurface);
+  // Native lazy loading can still request the next screen immediately.
+  // Start its still on approach, or as soon as the reader aims at Work.
+  let prepared = false;
+  function prime() {
+    if (prepared) return;
+    prepared = true;
+    plinth.classList.add('primed');
+    if (reduce.matches || navigator.connection?.saveData) return;
+    import('./previews.mjs').then(({ previews }) => previews(rows)).catch(() => {
+      // Each link has its own still and works without a motion preview.
+    });
+  }
+  for (const link of all('a[href="#works"]')) {
+    for (const event of ['pointerenter', 'pointerdown', 'focus']) {
+      link.addEventListener(event, prime, { once: true });
+    }
+  }
   watch(
     plinth,
     () => {
-      if (!reduce.matches) mountSurface();
+      prime();
+      near = true;
+      mountSurface();
     },
-    '525px'
+    '110px'
   );
   if ('ResizeObserver' in window) new ResizeObserver(fillCanvas).observe(sculpture);
   function seekShape(t, animate) {
@@ -117,12 +142,13 @@ export function setupSelection() {
     if (reduce.matches) {
       plinth.classList.remove('drawing');
       pose = goalShape = 0;
-    } else {
+    } else if (!navigator.connection?.saveData) {
       mountSurface();
       fillCanvas();
     }
   }
   reduce.addEventListener('change', still);
+  navigator.connection?.addEventListener?.('change', mountSurface);
   function follow(p) {
     if (hoverAt !== null && Math.abs(scrollY - hoverAt) < 24) return;
     const manualRelease = hoverAt !== null;
@@ -131,9 +157,9 @@ export function setupSelection() {
     // font-driven layout shift does not move the viewer past the intended pose.
     const n = p * 2,
       lo = Math.floor(n),
-      fraction = Math.min(1, Math.max(0, (n - lo - (lo === 0 ? 0.1 : 0.2)) / 0.7)),
+      fraction = Math.min(1, Math.max(0, (n - lo - (lo === 0 ? 0.06 : 0.32)) / 0.62)),
       dest = lo + fraction * fraction * (3 - 2 * fraction),
-      hit = Math.round(n);
+      hit = Math.round(dest);
     if (manualRelease || dest !== goalShape || !rows[hit].classList.contains('chosen'))
       choose(hit, dest, !manualRelease);
   }

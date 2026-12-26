@@ -138,6 +138,12 @@ import { profiles, point } from './paths.mjs';
     surface.dataset.state = active ? 'playing' : on ? 'held' : 'paused';
     button.classList.toggle('playing', on);
     button.setAttribute('aria-label',on?'〈羽〉の光の動きを一時停止':'〈羽〉の光の動きを再生');
+    const caption = button.querySelector('.light-caption');
+    if (caption) {
+      caption.textContent = on ? '光を止める' : '光を動かす';
+      button.title = on ? '羽の光を止める' : '羽に沿って光を動かす';
+      button.setAttribute('aria-label', caption.textContent + '（表紙の羽）');
+    }
     button.hidden=!loaded;
   }
   function updatePlate(){

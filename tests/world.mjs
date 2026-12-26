@@ -4,20 +4,21 @@ export async function verifyWorld(page) {
   const flight = page.locator('#world-flight');
   await flight.scrollIntoViewIfNeeded();
   const flightTime = flight.locator('.world-time');
-  const error = flight.locator('.world-error');
+  const description = () => flightTime.getAttribute('aria-valuetext');
+  assert.doesNotMatch(await page.locator('#work-world').textContent(), /\d\s*cm|センチ/);
   await flightTime.waitFor({ state: 'visible' });
   assert.equal(await flightTime.inputValue(), '54');
-  assert.equal(await error.textContent(), 'ずれ 45.9 cm');
+  assert.match(await description(), /弾みにくい床.*予測より下/);
   await flight.locator('[data-floor=normal]').press('Enter');
   assert.equal(await flightTime.inputValue(), '54');
-  assert.equal(await error.textContent(), 'ずれ 0.2 cm');
+  assert.match(await description(), /学習時と同じ床.*重な/);
   await flight.getByRole('button', { name: '最初から再生' }).click();
   await page.waitForFunction(() => document.querySelector('#world-flight .world-time').valueAsNumber < 40);
   await flightTime.press('Home');
-  assert.equal(await error.textContent(), '観測中');
+  assert.match(await description(), /観測中/);
   await flightTime.fill('54');
   await flight.locator('[data-floor=soft]').click();
-  assert.equal(await error.textContent(), 'ずれ 45.9 cm');
+  assert.match(await description(), /弾みにくい床.*予測より下/);
   assert.equal(await flight.evaluate(el => el.scrollWidth <= el.clientWidth + 1), true);
 
   await page.locator('[aria-controls="world-separation"]').click();
@@ -75,6 +76,6 @@ export async function verifyWorld(page) {
   assert.equal(await figure.evaluate(el => el.scrollWidth <= el.clientWidth + 1), true);
   await page.locator('[aria-controls="world-flight"]').click();
   assert.equal(await flightTime.inputValue(), '54');
-  assert.equal(await error.textContent(), 'ずれ 45.9 cm');
-  assert.match(await page.locator('#work-world .case-lead').innerText(), /どこに現れるか/);
+  assert.match(await description(), /弾みにくい床.*予測より下/);
+  assert.match(await page.locator('#work-world .case-lead').innerText(), /どこに現れる/);
 }

@@ -44,6 +44,9 @@ test('the project index covers the portfolio exactly once, in reading order', ()
   const groups = [...html.matchAll(/<nav class="work-list"[^>]*>([\s\S]*?)<\/nav>/g)].map(m => m[1]);
   assert.deepEqual(groups.map(s => s.match(/href="#work-/g)?.length), [4, 5]);
   const index = groups.join('\n');
+  // The tenth exhibit lives on the homepage; the nine local entries still map 1:1.
+  assert.equal((index.match(/href="\.\/#work-offscript"/g) || []).length, 1);
+  assert.equal((index.match(/<a\b/g) || []).length, 10);
   const targets = [...index.matchAll(/href="#(work-[^"]+)"/g)].map(m => m[1]);
   const projects = [...html.matchAll(/<article [^>]*id="(work-[^"]+)"/g)].map(m => m[1]);
   assert.deepEqual(targets, projects);
@@ -145,6 +148,20 @@ test('all article paths, fragment return links, published images and sitemap ent
   const gallery=readFileSync('assets/js/exhibition.js','utf8');
   assert.equal(new Set((html+gallery).match(/https:\/\/raw\.githubusercontent\.com\/Shunsuke-max\/[\w-]+\/[a-f0-9]{40}\/assets\/[\w.-]+/g)).size,9);
   assert.doesNotMatch(html+gallery, /raw\.githubusercontent\.com\/[^"]+\/main\//);
+});
+
+test('all nine pinned gallery originals have local copies, including the other tabs', () => {
+  const gallery = readFileSync('assets/js/exhibition.js', 'utf8');
+  const names = new Set(Array.from((html + gallery).matchAll(
+    /https:\/\/raw\.githubusercontent\.com\/Shunsuke-max\/[\w-]+\/[a-f0-9]{40}\/assets\/([\w.-]+)/g
+  ), match => match[1]));
+  assert.equal(names.size, 9);
+  for (const name of names) {
+    const file = readFileSync('assets/gallery/' + name);
+    assert.ok(file.length > 1000);
+    assert.equal(file[0], name.endsWith('.jpg') ? 0xff : 0x89);
+  }
+  assert.doesNotMatch(html, /<img\b[^>]*\bsrc="https:\/\/raw\.githubusercontent\.com\//);
 });
 
 test('printed intervals match the four published RMSD summaries', () => {
