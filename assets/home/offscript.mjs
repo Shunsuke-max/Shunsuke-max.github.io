@@ -46,11 +46,18 @@ export function setupOffscript() {
     }
   });
 
-  function select(button) {
-    if (choices.inert) return;
+  // Keep a common opening so the visitor can compare just the intent.
+  const alternate = one('.alternate', result);
+  alternate.hidden = false;
+  alternate.addEventListener('click', () => {
+    select(turns.find(t => t.button !== picked).button, true);
+  });
+  function select(button, switchEnding = false) {
+    if (choices.inert && !switchEnding) return;
     stop();
     recall.hidden = true;
     picked = button;
+    alternate.textContent = picked.dataset.voice === 'a' ? '金曜に誘ってみる' : '送り出してみる';
     for (const turn of turns) turn.you.inert = turn.sam.inert = turn.button !== button;
     choices.inert = true;
     result.inert = false;

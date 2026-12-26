@@ -41,7 +41,8 @@ export function makeCloseup(model) {
       })
       .catch(() => {
         // Retain the five interactive models if any part of the sequence is absent.
-        images.length = 1;
+        // Keep a usable final frame for a manual close-up.
+        if (images[6] && !images[6].naturalWidth) images[6] = null;
       });
   }
   reduce.addEventListener('change', load);
@@ -135,7 +136,21 @@ export function makeCloseup(model) {
   model.reframe = () => {
     if (opacity) draw(frame);
   };
+  // A deliberate request needs only the last frame, even with reduced
+  // motion or data saving. A failed image leaves the model interactive.
   return {
+    async prepareDetail() {
+      if (ready) return;
+      const i = frames.length - 1;
+      const im = images[i] || new Image();
+      if (!im.src) im.src = frameUrl(frames[i]);
+      await im.decode();
+      images[i] = im;
+    },
+    detail() {
+      draw(1);
+      show(1);
+    },
     scan(progress, turn) {
       const active = ready && allowed();
       show(active ? smooth(0.83, 1, turn) : 0);

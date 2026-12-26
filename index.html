@@ -26,6 +26,7 @@
 <link rel="stylesheet" href="assets/home/motion.css">
 <link rel="stylesheet" href="assets/home/offscript.css">
 <link rel="stylesheet" href="assets/home/interaction.css">
+<link rel="stylesheet" href="assets/home/first-visit.css">
 <script>
   // Bookmarks to the original interactive exhibits, including FoldLens camera stops.
   function followExhibit() {
@@ -62,9 +63,9 @@ if ('IntersectionObserver' in window) {
 <div class="opening">
 <header class="mast" data-section="intro">
 <div class="mast-wrap"><span id="course" aria-hidden="true"></span>
-<div class="brand"><a class="logo" href="#home" aria-label="Morphē トップ"><img width="47" height="32" alt="" src="assets/pleat.svg">Morphē</a><span class="signature">Shunsuke Asai</span></div>
+<div class="brand"><a class="logo" href="#home" aria-label="Morphē トップ"><img width="47" height="32" alt="" src="assets/pleat.svg">Morphē</a><span class="signature"><span lang="en">Shunsuke Asai</span><span class="maker">薬学生・開発者</span></span></div>
 <nav class="main-nav" id="site-nav" aria-label="メインナビゲーション">
-<a href="#works">作品</a><a href="#research">研究ノート</a><a href="explore.html#designJourney">3D展示</a><a href="#about">自己紹介</a><a class="github" href="https://github.com/Shunsuke-max" target="_blank" rel="noopener">GitHub <svg class="arrow up" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 20 4M5 4h15v15"/></svg></a><a href="en/" lang="en" hreflang="en" aria-label="English summary">EN</a>
+<a href="#works">作品</a><a href="#research">研究ノート</a><a href="explore.html#designJourney">3D展示</a><a href="#about">自己紹介</a><a class="github" href="https://github.com/Shunsuke-max" target="_blank" rel="noopener">GitHub <svg class="arrow up" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 20 4M5 4h15v15"/></svg></a><a href="en/" lang="en" hreflang="en" aria-label="English version">EN</a>
 </nav><button class="plume-menu" type="button" aria-label="メニューを開く" aria-expanded="false" aria-controls="site-nav" hidden></button>
 </div></header>
 <main id="main">
@@ -82,11 +83,12 @@ if ('IntersectionObserver' in window) {
    <a href="#works" data-way="works">作品を見る<span class="plume-arrow" aria-hidden="true"></span></a>
   </div>
  </div>
- <button class="flux-control" type="button" hidden aria-controls="plume-light" aria-label="〈羽〉の光の動きを再生">
+ <button class="flux-control" type="button" hidden aria-controls="plume-light" aria-label="〈羽〉の光の動きを再生" title="羽に沿って光を動かす">
   <svg aria-hidden="true" viewBox="0 0 24 24">
    <path class="flux-play" d="M7 4.5 19 12 7 19.5Z"/>
    <path class="flux-pause" d="M7 4.5h3.35v15H7zm6.65 0H17v15h-3.35z"/>
   </svg>
+  <span class="light-caption" aria-hidden="true">光を動かす</span>
  </button>
 </section>
 <section id="works" class="tinted" aria-labelledby="works-title">
@@ -99,11 +101,13 @@ if ('IntersectionObserver' in window) {
 <img src="assets/home/images/rebound.webp" class="plate" alt="" loading="lazy" width="1320" height="1135">
 <img src="assets/home/images/voice.webp" class="plate" alt="" loading="lazy" width="1320" height="1135">
 <canvas id="sculpt" width="1320" height="1135"></canvas>
-</div></div>
+</div>
+<p class="plate-caption" hidden><span class="plate-index">01</span><span class="plate-meaning">2本の鎖をイメージした結び目</span></p>
+</div>
 <nav aria-label="代表作品の一覧" class="selection-list">
-<a href="#work-foldlens" class="row chosen"><span class="number">01</span><span><b>FoldLens</b><small>同じタンパク質の構造予測を5つ重ねる</small></span><svg class="arrow down" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20m-9-9 9 9 9-9"/></svg></a>
-<a href="#work-world" class="row"><span class="number">03</span><span><b class="jp">世界モデルと物体分離</b><small>床の弾み方を変えて、予測のずれを見る</small></span><svg class="arrow down" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20m-9-9 9 9 9-9"/></svg></a>
-<a href="#work-offscript" class="row"><span class="number">10</span><span><b>Offscript</b><small>誘いを断ったあと、英語でどう続ける？</small></span><svg class="arrow down" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20m-9-9 9 9 9-9"/></svg></a>
+<a href="#work-foldlens" class="row chosen"><svg class="work-mark" width="24" height="24" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 7 12 2l9 5-9 5z M3 12l9 5 9-5 M3 17l9 5 9-5"/></svg><span><b>FoldLens</b><small>タンパク質の予測を重ねて、違いを探す</small></span><svg class="arrow down" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20m-9-9 9 9 9-9"/></svg></a>
+<a href="#work-world" class="row"><svg class="work-mark" width="24" height="24" aria-hidden="true" viewBox="0 0 24 24"><path d="M2 6q5.5-9 10 13 4-13 10-6 M8 20h9"/></svg><span><b class="jp">世界モデルと物体分離</b><small>床が変わっても、AIの予測は当たる？</small></span><svg class="arrow down" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20m-9-9 9 9 9-9"/></svg></a>
+<a href="#work-offscript" class="row"><svg class="work-mark" width="24" height="24" aria-hidden="true" viewBox="0 0 24 24"><path d="M2 10v4 M6 7v10 M10 2v20 M14 8v8 M18 5v14 M22 10v4"/></svg><span><b>Offscript</b><small>「行けない」のあと、英語で何を伝える？</small></span><svg class="arrow down" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20m-9-9 9 9 9-9"/></svg></a>
 <a class="under more" href="#all">すべての作品と活動を見る <span class="count">全10件</span><svg class="arrow down" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1v21m-9-9 9 9 9-9"/></svg></a>
 </nav>
 </div></div>
@@ -111,22 +115,27 @@ if ('IntersectionObserver' in window) {
 <section class="featured wrap" aria-label="作品の詳細">
 <div class="track" id="work-foldlens" data-track="foldlens"><article class="story fold" aria-labelledby="title-fold">
 <div class="text">
-<div class="label"><span>01</span> Structural AI</div>
+<div class="label"><span lang="en">Structural AI</span> <span class="credit">構造ビューアの開発</span></div>
 <h2 id="title-fold">FoldLens</h2>
 <p class="case-lead">5つの予測は、どこまで重なる？</p>
-<div class="choices"><a href="https://shunsuke-max.github.io/foldlens-portfolio/?case=vamp721" class="under" target="_blank" rel="noopener">FoldLensを開く <svg class="arrow up" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 20 4M5 4h15v15"/></svg></a>
-<details class="case-note"><summary>比較の方法と結果</summary>
+<p class="observation" id="fold-observation">同じタンパク質をAIで5回予測。<br>重ねて回せるビューアをつくりました。</p>
+<div class="choices">
+<button type="button" id="inspect-difference" class="under" hidden aria-controls="structure" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7.2"/><path d="M15.4 15.4 22 22M6.5 10h7"/><path class="lens-plus" d="M10 6.5v7"/></svg><span>違いを拡大</span></button>
+<a href="https://shunsuke-max.github.io/foldlens-portfolio/?case=vamp721" class="under" target="_blank" rel="noopener">デモを開く <svg class="arrow up" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 20 4M5 4h15v15"/></svg></a>
+<details class="case-note"><summary>方法と結果</summary>
+<p class="editor-note">別々の角度で見ると、向きの差まで形の差に見えます。そこで、5つの予測を同じ角度で回せるようにしました。太いリボンが選択中の予測、細い線がほかの4つです。</p>
 <p>AlphaFold 3で同じ2本の鎖を5回予測しました。青緑はPICALM1a、珊瑚色はVAMP721です。</p>
-<p>5つの予測すべてで、2本の鎖はほぼ同じ場所で接していました。接触する原子の組み合わせの一致率は85〜91%でした。</p><p>01に対する02〜05の全体のずれ（RMSD）は順に0.90、0.41、0.48、0.73 Åです。これは予測同士の比較です。実際の結合は、この一致だけでは確かめられません。</p>
-<a href="explore.html#foldlens">5つの予測を重ねて見る →</a><br>
-<a href="studies/foldlens/" target="_blank" rel="noopener">研究ノートを読む ↗</a>
+<p>5つの予測すべてで、2本の鎖はほぼ同じ場所で接していました。接触する原子の組み合わせの一致率は85〜91%でした。</p><p>01に対する02〜05の全体のずれ（RMSD）は順に0.90、0.41、0.48、0.73 Åです。1 Åは0.1ナノメートルです。これは予測同士の比較です。実際の結合は、この一致だけでは確かめられません。</p>
+<a href="explore.html#foldlens">3D展示で追う →</a><br>
+<a href="studies/foldlens/" target="_blank" rel="noopener">研究ノートを読む ↗</a><br>
+<a href="https://github.com/Shunsuke-max/foldlens-core" target="_blank" rel="noopener">比較コードとテスト ↗</a>
 </details></div>
 </div>
 <div class="specimen">
 <div class="specimen-view">
 <img src="assets/opening/frames/v00.webp" width="2400" height="2400" loading="lazy" alt="PICALM1aの構造に沿う珊瑚色のVAMP721。最初の構造予測。" id="first">
 <a id="model-fallback" href="explore.html#work-foldlens">比較結果を見る →</a>
-<canvas id="structure" tabindex="0" role="img" aria-label="構造の模型。ドラッグか矢印キーで回転、Homeで向きを戻す" hidden></canvas>
+<canvas id="structure" tabindex="0" role="img" aria-describedby="fold-observation" aria-label="構造の模型。ドラッグか矢印キーで回転、Homeで向きを戻す" hidden></canvas>
 </div>
 <div class="spechelp" hidden><span id="modelText">Model 01 · 基準</span><span>ドラッグで回転</span>
 <button id="overlay" type="button" aria-pressed="false" aria-controls="structure">
@@ -134,22 +143,23 @@ if ('IntersectionObserver' in window) {
 </button>
 <button id="reset" type="button">向きを戻す <span aria-hidden="true">↺</span></button></div>
 </div>
-<div class="models" hidden role="group" aria-label="同じ角度から構造予測を比べる">
-<button type="button" data-model="0" aria-label="モデル01、比較の基準" aria-pressed="true">01</button><button type="button" data-model="1" aria-label="モデル02、基準からの全体RMSD 0.90 Å" aria-pressed="false">02</button><button type="button" data-model="2" aria-label="モデル03、基準からの全体RMSD 0.41 Å" aria-pressed="false">03</button><button type="button" data-model="3" aria-label="モデル04、基準からの全体RMSD 0.48 Å" aria-pressed="false">04</button><button type="button" data-model="4" aria-label="モデル05、基準からの全体RMSD 0.73 Å" aria-pressed="false">05</button>
+<div class="models" hidden role="group" aria-label="モデル01を基準にした形全体のずれ。小さいほど似ています">
+<button type="button" data-model="0" aria-label="モデル01、比較の基準" aria-pressed="true"><span>01</span><span class="model-value" aria-hidden="true">基準</span></button><button type="button" data-model="1" aria-label="モデル02、基準からの全体RMSD 0.90 Å" aria-pressed="false"><span>02</span><span class="model-value" aria-hidden="true">0.90 Å</span></button><button type="button" data-model="2" aria-label="モデル03、基準からの全体RMSD 0.41 Å" aria-pressed="false"><span>03</span><span class="model-value" aria-hidden="true">0.41 Å</span></button><button type="button" data-model="3" aria-label="モデル04、基準からの全体RMSD 0.48 Å" aria-pressed="false"><span>04</span><span class="model-value" aria-hidden="true">0.48 Å</span></button><button type="button" data-model="4" aria-label="モデル05、基準からの全体RMSD 0.73 Å" aria-pressed="false"><span>05</span><span class="model-value" aria-hidden="true">0.73 Å</span></button>
 </div>
 </article></div>
 <div class="track" id="work-world" data-track="world"><article class="story worldstory" aria-labelledby="title-world">
           <div class="exhibit-copy">
-            <div class="label"><span>03</span> WORLD MODELS</div>
+            <div class="label"><span lang="en">World models</span> <span class="credit">モデルの学習と検証</span></div>
             <h2 id="title-world">世界モデルと物体分離</h2>
-            <p class="case-lead">見えなくなった球は、<wbr>どこに現れるか。</p>
-            <p class="world-intro">最初の0.3秒の動きから、<wbr>続く0.9秒の軌道を予測しました。</p>
-            <button type="button" class="under time-sample" aria-controls="prediction-time" hidden>0.90秒の位置を比べる
+            <p class="case-lead">見えなくなった球は、<wbr>どこに現れる？</p>
+            <p class="world-intro">AIが見たのは最初の0.3秒だけ。<wbr>床の弾み方は教えていません。</p>
+            <button type="button" class="under time-sample" aria-controls="prediction-time" hidden><span>0.90秒の位置を比べる</span>
               <svg class="arrow" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 12h18M15 6l6 6-6 6"/></svg>
             </button>
             <span class="comparison-status" role="status"></span>
             <details class="case-note">
               <summary>実験の条件と評価</summary>
+              <p class="editor-note">床だけを変えたら、どこで予測が外れるか。球の投げ方とAIへの入力をそろえ、同じ予測を2種類の床で検証しました。画面の値は1回の投球の、その瞬間のずれです。</p>
               <p><strong>軌道予測</strong>　展示用の独立した実験です。4,096通りの投げ方をシミュレーションし、その軌道で小さなニューラルネットを学習させました。入力は球の中心の座標19点です。床の情報は与えていません。床を切り替えても、点線の予測は同じです。</p>
               <p>投げ方は同じまま、床の反発係数だけを学習時の0.84から0.46に変えました。画面の「ずれ」は、その時点の予測位置とシミュレーション上の位置の距離です。</p>
               <p>学習に使わなかった512通りで、予測した54時点のずれを平均すると、学習時と同じ床では0.7 cm、弾みにくい床では21.2 cmでした。</p>
@@ -166,7 +176,7 @@ if ('IntersectionObserver' in window) {
                 <button type="button" aria-controls="world-flight" aria-pressed="true">軌道予測</button>
                 <button type="button" aria-controls="world-separation" aria-pressed="false">物体分離</button>
               </div>
-              <a href="assets/world/forecast.mp4" target="_blank" rel="noopener" aria-label="軌道予測の動画を新しいタブで見る（14秒）">予測の動画 ↗</a>
+              <a href="assets/world/forecast.mp4" target="_blank" rel="noopener" aria-label="軌道予測の動画を新しいタブで見る（14秒）">軌道の動画 ↗</a>
             </div>
             <figure id="world-flight" data-scroll-player class="world" aria-label="球の軌道予測とシミュレーションの比較">
               <div class="world-stage">
@@ -263,7 +273,7 @@ if ('IntersectionObserver' in window) {
 <div class="track" id="work-offscript" data-track="offscript">
 <article class="story offscript" aria-labelledby="title-offscript">
   <div class="off-intro">
-    <div class="label"><span>10</span> Product design</div>
+    <div class="label"><span lang="en">Product design</span> <span class="credit">英会話の試作</span></div>
     <h2 id="title-offscript" lang="en">Offscript</h2>
     <p class="case-lead"><span>日本語なら、<br>ここで終わらないのに<i>。</i></span><span>英語でも、<br>自分らしく<i>。</i></span></p>
   </div>
@@ -306,11 +316,12 @@ if ('IntersectionObserver' in window) {
           <p class="speaker" id="sam-label" lang="en">Sam</p>
           <div id="sam-reply"></div>
         </div>
-        <div class="reply-tools"><button type="button" class="retry"><svg class="arrow" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9 9 0 1 1 1 7"/></svg>別の返事を試す</button>
+        <div class="reply-tools"><button type="button" class="retry"><svg class="arrow" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9 9 0 1 1 1 7"/></svg>選び直す</button>
           <button class="listen" type="button" data-listen="dialogue" hidden>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z M16 9q3 3 0 6 M19 6q6 6 0 12"/><path d="M8 6v12m8-12v12"/></svg>
             <span>会話を聞く</span>
           </button>
+          <button type="button" class="alternate" hidden></button>
         </div>
       </div>
     </div>
@@ -319,9 +330,10 @@ if ('IntersectionObserver' in window) {
     <p class="voice-error" role="status"></p>
   </div>
   <div class="choices off-actions">
-    <a class="under" href="https://shunsuke-max.github.io/offscript-lp/" target="_blank" rel="noopener">Offscriptを開く <svg class="arrow up" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 20 4M5 4h15v15"/></svg></a>
+    <a class="under" href="https://shunsuke-max.github.io/offscript-lp/" target="_blank" rel="noopener">Offscriptの紹介 <svg class="arrow up" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 20 4M5 4h15v15"/></svg></a>
     <details class="case-note">
       <summary>この会話を作った理由</summary>
+      <p class="editor-note">どちらも自然な返事です。採点の代わりに、次のひと言で相手の返事が変わる会話をつくりました。</p>
       <p>僕なら「今日は無理だけど、金曜ならどう？」と誘い返したい。英語で「I can’t tonight.」まで言えても、それだけだと「また一緒に行きたい」が伝わらない。</p>
       <p>「楽しんできて！」と送り出したい日もある。どちらを選んでも、そのひと言に友達が返事をくれる。そんな一往復に「英語でも、自分らしく。」を込めました。</p>
       <p>代表作品の一覧で、Offscriptに合わせると現れる波。その幅には、金曜に誘い返す台詞の声の強弱を使っています。</p>
@@ -337,32 +349,32 @@ if ('IntersectionObserver' in window) {
 <div class="label"><span>研究ノート</span>Research notes</div>
 <h2 id="notesTitle">AIの予測を、<br><span>どう確かめるか。</span></h2>
 <div class="papers">
-<a class="under" href="studies/foldlens/" target="_blank" rel="noopener">5つの予測はどこまで重なるか <svg class="arrow up" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 20 4M5 4h15v15"/></svg></a>
-<a class="under" href="studies/ensemble/" target="_blank" rel="noopener">標準検査の後に見つかった衝突 <svg class="arrow up" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 20 4M5 4h15v15"/></svg></a>
+<a class="under" href="studies/foldlens/" target="_blank" rel="noopener">5つの構造予測を重ねてわかったこと <svg class="arrow up" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 20 4M5 4h15v15"/></svg></a>
+<a class="under" href="studies/ensemble/" target="_blank" rel="noopener">検査を通った8件のうち、2件で衝突 <svg class="arrow up" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 20 4M5 4h15v15"/></svg></a>
 </div></div>
 </section>
 <section class="wrap directory" id="all" aria-labelledby="allTitle">
-<div><h2 id="allTitle" class="title">All<br><span>works</span></h2><p>作品と活動</p></div>
-<nav class="catalog" aria-label="全10件の作品と活動"><a href="#work-foldlens"><span class="number">01</span><b>FoldLens</b><svg class="arrow down" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20m-9-9 9 9 9-9"/></svg></a>
-<a href="explore.html#work-design" data-panel="design" aria-haspopup="dialog"><span class="number">02</span><b>タンパク質設計</b><svg class="arrow right" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h20m-9-9 9 9-9 9"/></svg></a>
-<a href="#work-world"><span class="number">03</span><b>世界モデルと物体分離</b><svg class="arrow down" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20m-9-9 9 9 9-9"/></svg></a>
-<a href="explore.html#work-ensemble" data-panel="ensemble" aria-haspopup="dialog"><span class="number">04</span><b>BioEmu-2</b><svg class="arrow right" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h20m-9-9 9 9-9 9"/></svg></a>
-<a href="#work-speech"><span class="number">05</span><b>English Expressions</b><svg class="arrow down" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20m-9-9 9 9 9-9"/></svg></a>
-<a href="explore.html#work-part5" data-panel="part5" aria-haspopup="dialog"><span class="number">06</span><b>Part5 Pro</b><svg class="arrow right" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h20m-9-9 9 9-9 9"/></svg></a>
-<a href="explore.html#work-gci" data-panel="gci" aria-haspopup="dialog"><span class="number">07</span><b>GCI World</b><svg class="arrow right" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h20m-9-9 9 9-9 9"/></svg></a>
-<a href="explore.html#work-morphe" data-panel="morphe" aria-haspopup="dialog"><span class="number">08</span><b>ひとつの鎖</b><svg class="arrow right" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h20m-9-9 9 9-9 9"/></svg></a>
-<a href="explore.html#work-molecules" data-panel="molecules" aria-haspopup="dialog"><span class="number">09</span><b>水への溶けやすさ</b><svg class="arrow right" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h20m-9-9 9 9-9 9"/></svg></a>
-<a href="#work-offscript"><span class="number">10</span><b>Offscript</b><svg class="arrow down" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20m-9-9 9 9 9-9"/></svg></a></nav>
+<div><h2 id="allTitle" class="title">All<br><span>works</span></h2><p>作品と活動<span class="size-count">全10件</span></p></div>
+<nav class="catalog" aria-label="全10件の作品と活動"><a href="#work-foldlens"><span class="number">01</span><b>FoldLens<small>タンパク質の構造を比べるツール</small></b><svg class="arrow down" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20m-9-9 9 9 9-9"/></svg></a>
+<a href="explore.html#work-design" data-panel="design" aria-haspopup="dialog"><span class="number">02</span><b>タンパク質設計<small>コンペへの取り組み</small></b><svg class="arrow right" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h20m-9-9 9 9-9 9"/></svg></a>
+<a href="#work-world"><span class="number">03</span><b>世界モデルと物体分離<small>球の軌道予測と映像の解析</small></b><svg class="arrow down" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20m-9-9 9 9 9-9"/></svg></a>
+<a href="explore.html#work-ensemble" data-panel="ensemble" aria-haspopup="dialog"><span class="number">04</span><b>BioEmu-2<small>生成した構造の検証</small></b><svg class="arrow right" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h20m-9-9 9 9-9 9"/></svg></a>
+<a href="#work-speech"><span class="number">05</span><b>English Expressions<small>録音して試す発音教材</small></b><svg class="arrow down" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20m-9-9 9 9 9-9"/></svg></a>
+<a href="explore.html#work-part5" data-panel="part5" aria-haspopup="dialog"><span class="number">06</span><b>Part5 Pro<small>TOEICの復習用iPhoneアプリ</small></b><svg class="arrow right" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h20m-9-9 9 9-9 9"/></svg></a>
+<a href="explore.html#work-gci" data-panel="gci" aria-haspopup="dialog"><span class="number">07</span><b>GCI World<small>データサイエンス講座のTA</small></b><svg class="arrow right" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h20m-9-9 9 9-9 9"/></svg></a>
+<a href="explore.html#work-morphe" data-panel="morphe" aria-haspopup="dialog"><span class="number">08</span><b>ひとつの鎖<small>折りたたみを試せる3D展示</small></b><svg class="arrow right" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h20m-9-9 9 9-9 9"/></svg></a>
+<a href="explore.html#work-molecules" data-panel="molecules" aria-haspopup="dialog"><span class="number">09</span><b>水への溶けやすさ<small>研究構想</small></b><svg class="arrow right" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h20m-9-9 9 9-9 9"/></svg></a>
+<a href="#work-offscript"><span class="number">10</span><b>Offscript<small>英会話の試作</small></b><svg class="arrow down" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20m-9-9 9 9 9-9"/></svg></a></nav>
 </section>
 <section id="about" aria-labelledby="aboutTitle">
 <div class="wrap profile-end">
 <div><h2 id="aboutTitle" lang="en">Shunsuke Asai</h2><p>浅井 駿佑</p>
-<p class="bio">タンパク質の形と働きを研究する薬学生です。<br><span>予測の違いをこの目で見たい。</span><span>英語でも自分らしく話したい。</span><br>そんなとき、自分で試せる道具をつくります。</p>
-<div class="bio-links"><a class="under" href="https://github.com/Shunsuke-max" target="_blank" rel="noopener">GitHub <svg class="arrow up" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 20 4M5 4h15v15"/></svg></a><button class="under" data-panel="about-more">活動分野 <svg class="arrow right" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h20M13 3l9 9-9 9"/></svg></button></div></div>
+<p class="bio">タンパク質の形と働きを研究する薬学生です。<br>「この5つの形、本当に同じだろうか」<br>ここからFoldLensをつくりました。</p>
+<div class="bio-links"><a class="under" href="https://github.com/Shunsuke-max" target="_blank" rel="noopener">GitHub <svg class="arrow up" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 20 4M5 4h15v15"/></svg></a><button class="under" data-panel="about-more">研究・開発・教育 <svg class="arrow right" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h20M13 3l9 9-9 9"/></svg></button></div></div>
 <div class="loop" aria-hidden="true"><canvas id="wreath" width="1180" height="800"></canvas></div></div>
 </section>
 </main>
-<footer><div class="wrap end"><a href="#home" class="logo"><img width="44" height="30" src="assets/pleat.svg" alt="">Morphē</a><a href="https://github.com/Shunsuke-max/Shunsuke-max.github.io" class="source" target="_blank" rel="noopener">公開版のコード <svg class="arrow up" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 20 4M5 4h15v15"/></svg></a><a href="#home" class="to-top">トップへ <svg class="arrow down" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1v21m-9-9 9 9 9-9"/></svg></a></div></footer>
+<footer><div class="wrap end"><a href="#home" class="logo"><img width="44" height="30" src="assets/pleat.svg" alt="">Morphē</a><a href="https://github.com/Shunsuke-max/Shunsuke-max.github.io" class="source" target="_blank" rel="noopener">サイトのコード <svg class="arrow up" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 20 4M5 4h15v15"/></svg></a><a href="#home" class="to-top">トップへ <svg class="arrow down" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1v21m-9-9 9 9 9-9"/></svg></a></div></footer>
 </div>
 <dialog id="drawer" aria-label="作品と活動の詳細"><div class="drawer-head"><span></span><button type="button" class="close" aria-label="閉じる">閉じる <span aria-hidden="true">×</span></button></div>
 <div class="inside"></div><div class="nextlink"></div></dialog>
@@ -379,7 +391,7 @@ if ('IntersectionObserver' in window) {
 <p>TOEIC Part 5の短文穴埋め問題を練習するiPhoneアプリです。開発版では、間違えた問題を復習リストに自動で追加します。</p></div>
 <img src="assets/home/images/part5.jpg" width="368" height="800" alt="Part5 Proのホーム画面。今日の10問とミス復習の入り口。"></div><a class="under" target="_blank" rel="noopener" href="explore.html#work-part5">復習の流れを見る <svg class="arrow up" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 20 4M5 4h15v15"/></svg></a><a class="under" target="_blank" rel="noopener" href="https://apps.apple.com/jp/app/part5-pro/id6748593708">App Store <svg class="arrow up" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 20 4M5 4h15v15"/></svg></a></template>
 <template id="panel-gci" data-name="07 / 10"><h2 class="panel-heading">GCI World</h2><p class="case-lead">自分の街では、何時が締め切り？</p>
-<p>東京大学の松尾・岩澤研究室が英語で開講するデータサイエンス講座で、TAとして受講生の質問に答え、ガイドの編集やライブクイズの運営を担当しています。</p>
+<p>東京大学の松尾・岩澤研究室が英語で開講するデータサイエンス講座で、TAとして受講生の質問に答え、ガイドの編集やライブクイズの運営を担当しました。</p>
 <figure class="clock"><figcaption>同じ瞬間の現地時刻　<span>例</span></figcaption><div>
 <div><b>Bogotá</b><strong>20:00</strong><small>前日</small></div>
 <div><b>UTC</b><strong>01:00</strong><small>当日</small></div>
@@ -394,7 +406,7 @@ if ('IntersectionObserver' in window) {
 <p>学習に使った分子とは形が大きく異なる分子を対象に、2つの方法で溶解度の予測精度を比べる計画です。</p>
 <div class="methods"><div><b>01　XGBoost</b><strong>人が特徴を選ぶ</strong><p>分子の性質や特定の構造の有無を数値にして予測します。</p></div>
 <div><b>02　GNN</b><strong>モデルが特徴を学ぶ</strong><p>原子を点、結合を線で表し、グラフニューラルネットワークに分子の特徴を学習させます。</p></div></div><a class="under" target="_blank" rel="noopener" href="explore.html#work-molecules">研究構想を読む <svg class="arrow up" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 20 4M5 4h15v15"/></svg></a></template>
-<template id="panel-about-more" data-name="Shunsuke Asai"><h2 class="panel-heading">浅井 駿佑</h2><div class="stats"><div><span>計算生物学</span><span>Pythonで原子同士の衝突を検査</span></div><div><span>機械学習</span><span>物体分離モデルに注意機構を追加</span></div><div><span>開発</span><span>FoldLensに構造比較とAI対話を実装</span></div><div><span>教育</span><span>英語での講座運営と受講生支援</span></div></div><a class="under" target="_blank" rel="noopener" href="https://github.com/Shunsuke-max">GitHub <svg class="arrow up" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 20 4M5 4h15v15"/></svg></a></template>
+<template id="panel-about-more" data-name="Shunsuke Asai"><h2 class="panel-heading">浅井 駿佑</h2><p class="editor-note">研究では予測のずれを、英語ではひと言の違いを、手を動かして確かめられるように。ここでは制作や運営で自分が担当したことをまとめています。</p><div class="stats"><div><span>計算生物学</span><span><a href="studies/ensemble/">Pythonで構造の衝突を検査 →</a></span></div><div><span>機械学習</span><span><a href="#work-world">物体分離モデルに注意機構を追加 →</a></span></div><div><span>開発</span><span><a href="#work-foldlens">FoldLensに構造比較とAI対話を実装 →</a></span></div><div><span>教育</span><span>英語での講座運営と受講生支援</span></div></div><a class="under" target="_blank" rel="noopener" href="https://github.com/Shunsuke-max">GitHub <svg class="arrow up" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 20 4M5 4h15v15"/></svg></a></template>
 
 </body>
 </html>

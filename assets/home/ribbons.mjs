@@ -36,6 +36,14 @@ export async function makeRibbons() {
   const legend = document.querySelector('#modelText');
   const lead = document.querySelector('.fold .case-lead');
   const initial = lead.textContent;
+  const observation = document.querySelector('#fold-observation');
+  const original = observation.cloneNode(true);
+  const lens = document.querySelector('#inspect-difference');
+  let requested = 0;
+  function dropPending() {
+    requested++;
+    lens.removeAttribute('aria-busy');
+  }
   const overlay = document.querySelector('#overlay');
   // The scroll close-up is a sequence of stills. In manual comparison,
   // the solid model and all four traces share one camera and one scale.
@@ -45,7 +53,13 @@ export async function makeRibbons() {
     overlay.setAttribute('aria-pressed', layered);
     overlay.title = layered ? '選択した予測だけを表示' : '5つの予測を重ねたまま回転できます';
     overlay.querySelector('.layer-label').textContent = stacked ? '全体で比較' : layered ? '1つに戻す' : '5つを重ねる';
-    lead.textContent = stacked || layered ? '細い線は、残り4つの予測。' : initial;
+    lens.setAttribute('aria-pressed', stacked);
+    lens.querySelector('span').textContent = stacked ? '全体に戻す' : '違いを拡大';
+    lead.textContent = stacked ? '重ねても、線が少しはみ出す。'
+      : layered ? '細い線は、残り4つの予測。' : initial;
+    if (stacked) observation.textContent = '珊瑚色のリボンの縁に注目。細い4本の線が、ほかの予測です。';
+    else if (id || layered) observation.textContent = '下の数値は01と比べた形全体のずれ。小さいほど、形がよく似ています。';
+    else observation.replaceChildren(...original.cloneNode(true).childNodes);
     legend.classList.toggle('show-gesture', !stacked && id === 0);
     const label = 'Model 0' + (id + 1);
     legend.textContent = stacked
@@ -301,6 +315,7 @@ export async function makeRibbons() {
     else schedule();
   };
   c.takeOver = () => {
+    dropPending();
     closeup?.hide();
     if (stacked) {
       stacked = false;
@@ -314,15 +329,42 @@ export async function makeRibbons() {
     }
   };
   c.release = () => {
-    if (!layered) return;
+    if (lens.hasAttribute('aria-busy')) dropPending();
+    if (!layered && !stacked) return;
+    c.takeOver();
     layered = false;
     previousPhase = '';
     readout();
     schedule();
   };
+  if (closeup) {
+    lens.hidden = false;
+    lens.addEventListener('click', async () => {
+      if (stacked) {
+        c.takeOver();
+        schedule();
+        return;
+      }
+      const ticket = ++requested;
+      lens.setAttribute('aria-busy', 'true');
+      try {
+        await closeup.prepareDetail();
+        if (ticket !== requested) return;
+        // Preserve the model, angle and overlay for the return trip.
+        stacked = true;
+        readout();
+        closeup.detail();
+      } catch {
+        if (ticket === requested) observation.textContent = '拡大画像を読み込めません。下の「5つを重ねる」で全体を比較できます。';
+      } finally {
+        if (ticket === requested) lens.removeAttribute('aria-busy');
+      }
+    });
+  }
   overlay.addEventListener('click', () => {
+    const hadCloseup = stacked;
     c.takeOver();
-    layered = !layered;
+    layered = hadCloseup || !layered;
     readout();
     schedule();
   });
@@ -368,7 +410,10 @@ export async function makeRibbons() {
     } else return;
     e.preventDefault();
   });
-  new ResizeObserver(schedule).observe(c.parentElement);
+  new ResizeObserver(() => {
+    if (stacked) c.reframe?.();
+    schedule();
+  }).observe(c.parentElement);
   setModel(0);
   document.dispatchEvent(new Event('morphe-ready'));
   return true;

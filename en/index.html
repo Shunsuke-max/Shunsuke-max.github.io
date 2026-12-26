@@ -4,52 +4,108 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Shunsuke Asai | Research and software · Morphē</title>
-<meta name="description" content="I study pharmacy and build tools that let you explore protein shapes. Try overlaying five predictions or folding a chain to see where two distant points end up.">
+<meta name="description" content="Three interactive studies by Shunsuke Asai, a pharmacy student and developer. Compare protein shapes, test a trajectory prediction and try two ways of answering a friend.">
 <link rel="canonical" href="https://shunsuke-max.github.io/en/">
 <link rel="alternate" hreflang="ja" href="https://shunsuke-max.github.io/">
 <link rel="alternate" hreflang="en" href="https://shunsuke-max.github.io/en/">
 <meta property="og:title" content="Shunsuke Asai | Research and software · Morphē">
-<meta property="og:description" content="I study pharmacy and build tools that let you explore protein shapes. Try overlaying five predictions or folding a chain to see where two distant points end up.">
+<meta property="og:description" content="Three interactive studies by Shunsuke Asai, a pharmacy student and developer. Compare protein shapes, test a trajectory prediction and try two ways of answering a friend.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://shunsuke-max.github.io/en/">
 <meta property="og:image" content="https://shunsuke-max.github.io/assets/plume/plume-wide.webp">
 <meta property="og:image:alt" content="A coral thread curling into a translucent teal plume.">
 <link rel="icon" href="../assets/morphe-favicon.png">
-<link rel="stylesheet" href="../assets/css/base.css">
-<link rel="stylesheet" href="../assets/css/study.css">
-<script type="module" src="../assets/home/engraving.mjs"></script>
+<link rel="stylesheet" href="../assets/home/base.css">
+<link rel="stylesheet" href="folio.css">
+<script type="module" src="folio.mjs"></script>
 </head>
 <body>
-<header class="reading-head"><a class="wordmark" href="../">Morphē</a><a href="../#works" lang="ja">← 日本語版へ</a></header>
+<a class="skip" href="#studies">Skip to selected work</a>
+<header>
+  <a class="logo" href="../"><img src="../assets/pleat.svg" width="47" height="32" alt="">Morphē</a>
+  <nav aria-label="Main"><a href="#studies">Work</a><a href="https://github.com/Shunsuke-max">GitHub ↗</a><a lang="ja" href="../">日本語</a></nav>
+</header>
 <main>
-  <p class="label" lang="en">Morphē / Portfolio<canvas width="420" height="240" aria-hidden="true" data-form="about-more"></canvas></p>
-  <h1>Shunsuke Asai</h1>
-  <p class="intro">I study pharmacy and build tools that let you explore protein shapes. Try overlaying five predictions or folding a chain to see where two distant points end up.</p>
-<section>
-    <h2>Selected work</h2>
-    <h3><a href="../#work-foldlens">FoldLens</a></h3>
-    <p>I built FoldLens to compare the shapes that AI predicts for the same proteins. Overlay the five predictions, then rotate them together. Watch where the thin lines separate at the end of the coral ribbon.</p>
-    <p><a href="../studies/foldlens/">Read the comparison (Japanese)</a> · <a href="https://github.com/Shunsuke-max/foldlens-core">Code and tests ↗</a> · <a href="https://shunsuke-max.github.io/foldlens-portfolio/">Demo with recorded replies ↗</a></p>
-    <h3><a href="../#work-world">Predicting motion and separating objects</a></h3>
-    <p>Where will a ball reappear after it bounces out of sight? I trained a model on one floor, then tried a less bouncy one. At 0.90 seconds the same prediction misses by 0.2 cm on the first floor and 45.9 cm on the second. In a separate course project, I worked on distinguishing overlapping objects in video.</p>
-    <h3><a href="../#work-offscript">Offscript</a></h3>
-    <p>How do you turn down a dinner invitation and still show you’d like to meet? I designed a short conversation where you choose what comes after “I can’t tonight.” Hide the English options, try saying your own line, then listen to how your friend responds to each choice.</p>
+  <section class="intro" aria-labelledby="name">
+    <div>
+      <p class="label">Pharmacy student &amp; developer</p>
+      <h1 id="name">Shunsuke Asai</h1>
+      <p>I study how proteins move and what they do. When five predictions looked almost identical, I built a tool to see where they differed.</p>
+      <a href="#studies" class="under">Try three projects ↓</a>
+    </div>
+    <img src="../assets/home/images/knot.webp" alt="" width="1320" height="1135">
   </section>
-  <section>
-    <h2>More research and experiments</h2>
-    <h3><a href="../explore.html#chain">A single chain</a></h3>
-    <p>Follow the two red beads as you fold the chain. The final shape comes from an experimental structure. The motion is illustrative.</p>
-    <h3><a href="../explore.html#work-design">Protein design</a></h3>
-    <p>I connected three AI models to compare my designs with their predicted shapes. Some candidates faced a different direction in the prediction.</p>
-    <h3><a href="../studies/ensemble/">Checking AI-generated shapes</a></h3>
-    <p>All eight shapes passed the standard check. When I measured the gaps between atoms on different chains, I found two shapes where atoms came too close.</p>
-  </section>
-  <section>
-    <h2>Software and teaching</h2>
-    <p>I built <a href="../#work-speech">a pronunciation tool</a> and published <a href="../explore.html#work-part5">an iPhone app for English practice</a>. I also help students around the world as a <a href="../explore.html#work-gci">GCI World teaching assistant</a>.</p>
-    <p><a href="../exhibition/">Explore the full 3D exhibition in Japanese →</a></p>
+  <div id="studies">
+    <article id="fold">
+      <div class="story">
+        <p class="label">Structural AI / Viewer development</p>
+        <h2>FoldLens</h2>
+        <p class="question">Where do five predictions disagree?</p>
+        <p>Rotating five separate models made it hard to tell a change in shape from a change in angle. I put them in one view. Look for fine lines along the coral ribbon.</p>
+        <p>The predictions agree on 85–91% of the atom contacts in these comparisons. Agreement alone can’t tell us whether the proteins bind in a cell.</p>
+        <div class="links"><a href="../#work-foldlens">Rotate the models (JP) →</a><a href="https://github.com/Shunsuke-max/foldlens-core">Code &amp; tests ↗</a></div>
+      </div>
+      <figure>
+        <div class="plate fold">
+          <img id="full" loading="lazy" width="2400" height="2400" src="../assets/opening/frames/v00.webp" alt="A coral ribbon crossing a larger teal protein.">
+          <img id="zoomed" loading="lazy" width="2400" height="2400" src="../assets/opening/frames/v84.webp" alt="Four thin lines diverge from the coral ribbon in the overlay." hidden>
+        </div>
+        <figcaption><button hidden id="zoom" aria-pressed="false" aria-controls="full zoomed">Compare up close</button><span id="model-state" role="status">Reference model</span></figcaption>
+      </figure>
+    </article>
+    <article id="motion">
+      <div class="story">
+        <p class="label">Machine learning / Prediction</p>
+        <h2>Out of sight</h2>
+        <p class="question">What if the floor changes while the ball is out of view?</p>
+        <p>I trained a model to predict the next 0.9 seconds of motion from the first 0.3 seconds. It never saw how bouncy the floor was. Switch floors to test the same prediction against two simulations.</p>
+        <p>Across 512 held-out throws, the average error rose from 0.7 to 21.2 cm. The figure shows one throw at 0.90 seconds. The dashed circle is the prediction.</p>
+        <div class="links"><a href="../#work-world">Scrub the full trajectory (JP) →</a><a href="../experiments/world/train.py" download>Python source ↓</a></div>
+      </div>
+      <figure>
+        <div class="plate world">
+          <img loading="lazy" id="poster" width="1280" height="720" src="../assets/world/bounce.webp" alt="A ball bounces lower than its predicted path behind a pillar.">
+          <canvas id="flight" width="1280" height="720" role="img" aria-label="A recorded throw with its predicted position" hidden></canvas>
+        </div>
+        <figcaption><button hidden id="floor">Use the training floor</button><span id="error" role="status">Less bounce · 45.9 cm error</span></figcaption>
+      </figure>
+    </article>
+    <article id="offscript">
+      <div class="story">
+        <p class="label">Product design / Conversation prototype</p>
+        <h2>Offscript</h2>
+        <p class="question">How do you say no and still make plans?</p>
+        <p>In Japanese, I’d ask if Friday works. In English, I sometimes stop at “I can’t tonight.” I designed a short conversation where the follow-up changes what a friend says next.</p>
+        <div class="links"><a href="../#work-offscript">Hear both conversations (JP) →</a><a href="https://shunsuke-max.github.io/offscript-lp/">Project page (JP) ↗</a></div>
+      </div>
+      <div class="dialogue">
+        <img src="../assets/home/images/ramen.webp" width="720" height="540" alt="" loading="lazy">
+        <p class="label">Sam</p>
+        <p>Hey, we’re heading out for ramen tonight. You in?</p>
+        <p class="label">You</p><p class="lead">I can’t tonight.</p>
+        <div hidden id="responses" role="group" aria-label="Choose your next line">
+          <button aria-pressed="false" data-answer="Thanks! I’ve been craving ramen all day.">Have fun!</button>
+          <button aria-pressed="false" data-answer="Friday works! I could eat ramen every day.">Want to grab ramen on Friday?</button>
+        </div>
+        <p class="ending" role="status"></p>
+      </div>
+    </article>
+  </div>
+  <section id="more">
+    <h2>Further work</h2>
+    <p>These studies, tools and teaching notes are in Japanese.</p>
+    <nav aria-label="Further work">
+      <a href="../studies/foldlens/">Comparing five structural predictions</a>
+      <a href="../studies/ensemble/">Finding clashes after a standard quality check</a>
+      <a href="../explore.html#chain">Folding a chain by hand</a>
+      <a href="../explore.html#work-design">Protein design challenge</a>
+      <a href="../#work-speech">English pronunciation practice</a>
+      <a href="../explore.html#work-part5">Part5 Pro for iPhone</a>
+      <a href="../explore.html#work-gci">Teaching assistant at GCI World</a>
+      <a href="../exhibition/">Full 3D exhibition</a>
+    </nav>
   </section>
 </main>
-<footer class="footer"><a href="../#about" lang="ja">← ポートフォリオに戻る</a><a href="https://github.com/Shunsuke-max">Shunsuke Asai ↗</a></footer>
+<footer><a href="../#about" lang="ja">日本語版へ</a><a href="https://github.com/Shunsuke-max">Shunsuke Asai on GitHub ↗</a></footer>
 </body>
 </html>

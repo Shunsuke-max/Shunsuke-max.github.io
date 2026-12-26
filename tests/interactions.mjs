@@ -52,6 +52,17 @@ export async function verifyInteractions(browser) {
     assert.equal(await page.locator('#overlay').getAttribute('aria-pressed'), 'false');
     assert.equal(await page.locator('[data-model][aria-pressed=true]').count(), 1);
 
+    const lens = page.locator('#inspect-difference');
+    await lens.press('Enter');
+    await page.locator('#inspect-difference[aria-pressed=true]').waitFor();
+    await lens.click();
+    assert.match(await canvas.getAttribute('aria-label'), /Model 03/);
+    await lens.click();
+    await page.locator('#inspect-difference[aria-pressed=true]').waitFor();
+    await page.locator('[data-model="4"]').press('Enter');
+    assert.equal(await lens.getAttribute('aria-pressed'), 'false');
+    assert.match(await canvas.getAttribute('aria-label'), /Model 05/);
+
     await page.setViewportSize({ width: 320, height: 568 });
     await page.locator('#work-world').evaluate(el => el.scrollIntoView({ behavior: 'instant' }));
     await page.locator('.time-sample').click();
@@ -60,6 +71,11 @@ export async function verifyInteractions(browser) {
     assert.equal(await time.inputValue(), '54');
     assert.deepEqual(await deltas.allTextContents(), ['0.2 cm', '45.9 cm']);
     assert.ok(await deltas.last().evaluate(el => el.getBoundingClientRect().bottom <= innerHeight + 1));
+    await page.locator('.time-sample').click();
+    assert.equal(await time.inputValue(), '54');
+    assert.equal(await page.locator('[data-floor=normal]').getAttribute('aria-pressed'), 'true');
+    await page.locator('.time-sample').click();
+    assert.equal(await page.locator('[data-floor=soft]').getAttribute('aria-pressed'), 'true');
     await page.locator('[data-floor=normal]').click();
     assert.match(await time.getAttribute('aria-valuetext'), /0\.90秒.*0\.2 cm/);
     await time.press('Home');
@@ -78,6 +94,12 @@ export async function verifyInteractions(browser) {
     assert.equal(voices.size, 0);
     await choice.press('Enter');
     assert.equal(voices.size, 0, 'Choosing a reply never starts playback');
+    const alternate = page.locator('.alternate');
+    await alternate.click();
+    assert.equal(await page.locator('#your-reply [lang=en]:visible').innerText(), 'Have fun!');
+    await alternate.click();
+    assert.match(await page.locator('#your-reply [lang=en]:visible').innerText(), /Friday/);
+    assert.equal(voices.size, 0);
     const listen = page.locator('[data-listen=dialogue]');
     const sam = page.waitForRequest(r => r.url().endsWith('/decline-reply-b.mp3'));
     await listen.click();
@@ -94,6 +116,31 @@ export async function verifyInteractions(browser) {
     await page.waitForFunction(() => !document.querySelector('.conversation').dataset.turn);
     assert.equal(await page.locator('.voice-error').textContent(), '');
     assert.equal(voices.size, 5);
+    await page.locator('#all').evaluate(el => el.scrollIntoView({ behavior: 'instant' }));
+    const partFive = page.locator('[data-panel=part5]');
+    await partFive.click();
+    assert.ok(page.url().endsWith('#project-part5'));
+    await page.locator('#drawer .nextlink button').click();
+    assert.ok(page.url().endsWith('#project-gci'));
+    await page.goBack();
+    await page.locator('#drawer').waitFor({ state: 'hidden' });
+    assert.ok(await partFive.evaluate(el => document.activeElement === el));
+    await page.goForward();
+    await page.locator('#drawer[open][data-current=gci]').waitFor();
+    await page.keyboard.press('Escape');
+    await page.waitForURL(home + '#work-foldlens');
+    await page.goto(home + 'en/');
+    await page.locator('#zoom').click();
+    await page.locator('#zoomed').waitFor();
+    await page.locator('#zoom').click();
+    assert.ok(await page.locator('#full').isVisible());
+    await page.locator('#motion').scrollIntoViewIfNeeded();
+    await page.locator('#floor').click();
+    assert.match(await page.locator('#error').innerText(), /0\.2 cm/);
+    await page.locator('#floor').click();
+    assert.match(await page.locator('#error').innerText(), /45\.9 cm/);
+    await page.locator('#responses button').last().click();
+    assert.match(await page.locator('.ending').textContent(), /Friday/);
     assert.deepEqual(errors, []);
   } finally {
     await page.close();

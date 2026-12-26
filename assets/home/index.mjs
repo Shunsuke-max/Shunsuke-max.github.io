@@ -96,6 +96,7 @@ function setSpot() {
   if (Object.hasOwn(remap, hash)) document.getElementById(remap[hash])?.scrollIntoView();
 }
 addEventListener('hashchange', () => {
+  if (restorePanel()) return;
   for (const x of all('dialog[open]')) x.close();
   setSpot();
 });
@@ -154,9 +155,34 @@ async function setupMini(id) {
   }
 }
 
-function exhibit(id) {
+// Give each short project a shareable location. One visit to the drawer
+// takes one Back action even after stepping through several projects.
+const triggers = all('[data-panel]');
+function restorePanel() {
+  const link = triggers.find(el => location.hash === '#project-' + el.dataset.panel);
+  if (!link) return false;
+  if (!drawer.open) {
+    link.scrollIntoView({ block: 'center', behavior: 'instant' });
+    link.focus({ preventScroll: true });
+  }
+  exhibit(link.dataset.panel, true);
+  return true;
+}
+drawer.addEventListener('close', () => {
+  if (drawer.open || location.hash !== '#project-' + drawer.dataset.current) return;
+  if (history.state?.fromPortfolio) history.back();
+  else history.replaceState(null, '', drawer.dataset.current === 'about-more' ? '#about' : '#all');
+});
+
+function exhibit(id, restoring = false) {
   const item = document.getElementById('panel-' + id);
   if (!item) return;
+  const address = '#project-' + id;
+  if (!restoring) {
+    if (drawer.open) history.replaceState(history.state, '', address);
+    else history.pushState({ fromPortfolio: true }, '', address);
+  }
+  drawer.dataset.current = id;
   one('#player').pause();
   one('.inside', drawer).replaceChildren(item.content.cloneNode(true));
   one('.panel-heading', drawer).id = 'drawerTitle';
@@ -169,12 +195,13 @@ function exhibit(id) {
   if (index >= 0) {
     const next = archive[(index + 1) % archive.length];
     const btn = document.createElement('button');
-    btn.textContent = '次の作品　' + next.querySelector('b').textContent + '　→';
+    btn.textContent = '次の作品　' + next.querySelector('b').firstChild.textContent + '　→';
     btn.onclick = () => {
       if (next.dataset.panel) exhibit(next.dataset.panel);
       else {
+        if (next.hash === '#work-speech') openSpeech();
         drawer.close();
-        next.click();
+        location.replace(next.hash);
       }
     };
     tray.append(btn);
@@ -184,11 +211,11 @@ function exhibit(id) {
   drawer.scrollTop = 0;
   one('.close', drawer).focus({ preventScroll: true });
 }
-all('[data-panel]').forEach((btn) =>
+triggers.forEach((btn) =>
   btn.addEventListener('click', (e) => {
     if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
     e.preventDefault();
     exhibit(btn.dataset.panel);
   })
 );
-setSpot();
+if (!restorePanel()) setSpot();

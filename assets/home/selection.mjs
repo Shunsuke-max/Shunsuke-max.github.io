@@ -4,6 +4,20 @@ export function setupSelection() {
     rows = all('.selection-list .row'),
     sculpture = one('#sculpt'),
     plinth = one('.plates');
+  const caption = one('.plate-caption', plinth);
+  const captions = [
+    ['Knot', '2本の鎖をイメージした結び目'],
+    ['Arc', 'シミュレーションで球が弾んだ軌道'],
+    ['Voice', '金曜に誘い返す声の強弱'],
+  ];
+  function credit(i) {
+    if (caption.dataset.work === String(i)) return;
+    caption.hidden = false;
+    caption.dataset.work = String(i);
+    one('.plate-index', caption).textContent = captions[i][0];
+    one('.plate-meaning', caption).textContent = captions[i][1];
+  }
+  credit(0);
   let loom = null,
     pose = 0,
     goalShape = 0,
@@ -100,6 +114,7 @@ export function setupSelection() {
   function choose(i, dest = i, natural = false) {
     panels.forEach((v, j) => v.classList.toggle('selected', i === j));
     rows.forEach((v, j) => v.classList.toggle('chosen', i === j));
+    credit(i);
     seekShape(dest, !natural);
   }
   let lastPointer = null;

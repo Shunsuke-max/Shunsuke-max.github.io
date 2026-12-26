@@ -14,7 +14,8 @@ export function makeThread(track) {
     svg.append(p);
     return p;
   });
-  const selection = one('.selection'),
+  const header = one('.mast'),
+    selection = one('.selection'),
     view = one('.specimen-view');
   let height = 1;
   function layout() {
@@ -72,7 +73,10 @@ export function makeThread(track) {
   function follow(local) {
     const t = 1 + local / height;
     selection.classList.toggle('departing', t > 0.08);
-    const alpha = smooth(0, 0.17, t) * (1 - smooth(0.81, 0.97, t));
+    // Short screens shift the pinned article up. End the flourish before it
+    // can cross the credit or the heading, regardless of that sticky inset.
+    const room = track.getBoundingClientRect().top - header.offsetHeight;
+    const alpha = smooth(0, 0.17, t) * (1 - smooth(0.81, 0.97, t)) * smooth(8, 98, room);
     svg.style.opacity = alpha;
     if (!alpha) return;
     const tail = smooth(0.4, 1.14, t);

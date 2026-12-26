@@ -1,0 +1,168 @@
+/* Preserve the cover plate and its single invitation. Put the byline in the mast. */
+.signature { display: inline-flex; align-items: baseline; white-space: nowrap; }
+.maker {
+  margin-left: .88em;
+  font: 400 .8em/1.35 var(--body);
+  color: var(--muted);
+  letter-spacing: .025em;
+}
+.light-caption { font-size: 13px; letter-spacing: .04em; margin-left: 12px; }
+#home .flux-control:hover .light-caption { text-decoration: underline; text-underline-offset: .33em; }
+@media(min-width:761px) and (max-width:1090px) {
+  .opening .mast[data-section=intro] .signature { display: grid; align-content: center; gap: .15em; }
+  .maker { margin: 0; font-size: 11px; }
+}
+@media(max-width:760px) {
+  .maker { font-size: 1em; letter-spacing: 0; margin-left: .62em; }
+  .opening .mast:not([data-section=fold]) .signature { display:inline-flex; }
+  .light-caption { display:none }
+}
+@media(max-width:374px) {
+  .opening .mast:not([data-section=fold]) .mast-wrap { gap: .8vw; }
+  .opening .mast:not([data-section=fold]) .main-nav { gap: 2.3vw; }
+  .signature .maker { font-size: 10px; }
+}
+@media(max-width:344px) { .opening .mast .signature { gap: .35em; } .signature .maker { font-size:10px; margin-left:0; } }
+@media(max-width:309px), (max-height:460px) { .signature .maker { display: none; } }
+
+/* Each object has a source. Its caption follows the same state as its row. */
+.work-mark {
+  height: .78em;
+  width: .78em;
+  font-size: clamp(25px, 2.3vw, 46px);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.65;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  align-self: baseline;
+}
+.row.chosen .work-mark { stroke-width:2; }
+#works .plates .art-frame { bottom: 7%; }
+.plate-caption {
+  display:flex;
+  align-items: baseline;
+  justify-content:center;
+  position:absolute;
+  inset:auto 0 6%;
+  font: 400 clamp(13px, 1.03vw, 18px)/1.5 var(--body);
+  color:var(--muted);
+  pointer-events:none;
+}
+.plate-index {
+  text-transform: uppercase;
+  letter-spacing:.09em;
+  margin-right:1em;
+  font:.85em/1.3 var(--mono);
+  color:var(--accent);
+}
+.plate-index::after { content: '/'; margin-left: 1em; color:var(--muted); }
+@media(max-width:760px), (max-aspect-ratio: 19/20) {
+  .plate-caption { bottom: 5%; font-size:clamp(12px,3.2vw,15px); }
+  #works .plates .art-frame { bottom: 9%; }
+}
+@media(max-width:760px) {
+  .row .work-mark { width:19px; height:19px; align-self:center; margin-top:-.86em; }
+  .row small { word-break:normal; text-wrap:pretty; }
+}
+@media(max-height:520px) { .plate-caption { font-size:11px; bottom: 0; } }
+
+/* The maker's part in the project is present before the expanded note. */
+.story .label .credit {
+  font:400 clamp(12px, .97vw, 17px)/1.5 var(--body);
+  color:var(--muted);
+  letter-spacing:.04em;
+  margin-left:-.36em;
+}
+.story .credit::before { content:'/'; margin-right:1.1em; color:var(--muted); }
+.observation {
+  grid-column:1;
+  margin-top:1em;
+  color:var(--muted);
+  font-size: clamp(14px, 1.16vw, 21px);
+  line-height:1.8;
+  max-width: 23em;
+  min-height:3.6em;
+  text-wrap:pretty;
+  overflow-wrap:anywhere;
+}
+.fold .choices { margin-top:clamp(12px,1.5vw,26px); gap: .32em; }
+#inspect-difference {
+  font-size:clamp(15px,1.15vw,20px);
+  color:var(--accent);
+  gap:.68em;
+  min-height:44px;
+  white-space:nowrap;
+}
+#inspect-difference[aria-pressed=true] { color:var(--warm); }
+#inspect-difference svg { width:1.25em; height:1.25em; fill:none; stroke:currentColor; stroke-width:1.6; }
+#inspect-difference[aria-pressed=true] .lens-plus { display:none; }
+#inspect-difference[aria-busy] svg { opacity:.45; }
+.fold .models button { gap:.41em; min-height:48px; padding:0 0 6px; }
+.models button .model-value {
+  font:400 clamp(13px,1.04vw,19px)/1.35 var(--mono);
+  color:var(--muted);
+  letter-spacing:-.025em;
+  white-space:nowrap;
+}
+.models button[aria-pressed=true] .model-value { color:currentColor; }
+.editor-note { margin-block: 1.15em; }
+.case-note a, .stats a { text-underline-offset:.28em; }
+#drawer .stats a { color: var(--accent); }
+#drawer .stats a:hover { text-decoration:underline; }
+#work-world .world-intro { max-width: 27em; text-wrap:pretty; }
+#work-world .time-sample { color: var(--accent); }
+.reply-tools .alternate {
+  font-size:1em;
+  min-height:44px;
+  color:var(--accent);
+  border-bottom:1px solid var(--line);
+}
+.reply-tools .alternate:hover { color:var(--warm); border-color:currentColor; }
+.reply-tools .alternate[hidden], .plate-caption[hidden], #inspect-difference[hidden] { display:none; }
+.story .reply-tools { flex-wrap:wrap; gap: 0 clamp(12px,2vw,36px); }
+@media(max-width:760px) {
+  .story .label { gap: 1.26em; }
+  .story .label .credit { font-size:12px; }
+  .story .label .credit::before { margin-right:.9em; }
+  .fold .observation { margin-top:.44em; line-height:1.65; min-height:3.3em; }
+  .fold .choices { margin-top:.35em; justify-content:space-between; gap: 0 6px; }
+  .fold .choices :is(.under, summary), #inspect-difference { font-size:clamp(12px,3.48vw,15px); gap:.45em; }
+  .fold .choices details[open] { margin-top:0; }
+  .fold .models button { gap:5px; }
+  .models button .model-value { font-size:clamp(11px,3vw,14px); }
+  .story .reply-tools { justify-content:space-between; gap:0 4px; font-size:clamp(12px,3.33vw,15px); }
+  .story .reply-tools .listen,.story .reply-tools .retry { font-size:inherit; gap:.35em; }
+}
+@media(max-width:359px) {
+  .story .label .credit { letter-spacing:0; font-size:11px; }
+  .fold .choices { gap:0 3px; }
+  .story .reply-tools .retry svg { display:none; }
+}
+@media(min-width:761px) and (max-aspect-ratio:19/20) {
+  .fold .text .choices { grid-row:1/5; }
+}
+/* The archive can be scanned without opening ten separate panels. */
+.catalog b small {
+  display:block;
+  margin-top:.38em;
+  font:400 clamp(13px,1.03vw,18px)/1.5 var(--body);
+  letter-spacing:.02em;
+  color:var(--muted);
+}
+.directory .size-count { font-size:.72em; color:var(--muted); margin-left:1.2em; }
+.catalog a:focus-visible, .row:focus-visible { outline-offset: -2px; }
+.profile-end .bio { max-width:30em; text-wrap:pretty; }
+@media(max-width:760px) {
+  .catalog.illustrated a, .catalog a { padding-block:13px; }
+  .catalog b small { font-size:clamp(12px,3.2vw,15px); letter-spacing:0; }
+  .directory .size-count { display:none; }
+  .profile-end .bio { text-wrap:pretty; }
+}
+
+/* Keep one floor's error clear of the next floor's selector. */
+@container (min-width:548px) {
+  #world-flight .floors { grid-template-columns:repeat(2,minmax(0,1fr)); gap:1.6em; }
+  #world-flight .floors button { grid-template-columns:1em auto 7ch; column-gap:.6em; }
+  #world-flight .delta { white-space:nowrap; }
+}

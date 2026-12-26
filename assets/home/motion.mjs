@@ -112,7 +112,10 @@ export function startMotion(selection) {
   // A selection survives small scroll adjustments. Resume on deliberate
   // vertical travel, without swallowing native gestures or changing floors.
   function engage(sec) {
-    if (reduce.matches) return;
+    if (reduce.matches) {
+      if (sec.i === 1) fold.takeOver?.();
+      return;
+    }
     sec.lock = true;
     sec.manualY = scrollY;
     if (sec.i === 1) {
@@ -163,7 +166,10 @@ export function startMotion(selection) {
   specimen.stage.addEventListener(
     'click',
     (e) => {
-      if (e.target.closest('button')) engage(specimen);
+      if (e.target.closest('#inspect-difference')) {
+        specimen.lock = true;
+        specimen.manualY = scrollY;
+      } else if (e.target.closest('button')) engage(specimen);
     },
     true
   );
