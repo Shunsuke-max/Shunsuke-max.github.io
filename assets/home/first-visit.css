@@ -38,6 +38,7 @@
   align-self: baseline;
 }
 .row.chosen .work-mark { stroke-width:2; }
+.stage-art #works .plates:not(.primed) .plate { display:none; }
 #works .plates .art-frame { bottom: 7%; }
 .plate-caption {
   display:flex;

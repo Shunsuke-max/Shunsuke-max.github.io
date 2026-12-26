@@ -74,9 +74,18 @@ export function setupSelection() {
     useStills();
   });
   sculpture.addEventListener('webglcontextrestored', mountSurface);
+  // Native lazy loading can still request the next screen immediately.
+  // Start its still on approach, or as soon as the reader aims at Work.
+  const prime = () => plinth.classList.add('primed');
+  for (const link of all('a[href="#works"]')) {
+    for (const event of ['pointerenter', 'pointerdown', 'focus']) {
+      link.addEventListener(event, prime, { once: true });
+    }
+  }
   watch(
     plinth,
     () => {
+      prime();
       near = true;
       mountSurface();
     },

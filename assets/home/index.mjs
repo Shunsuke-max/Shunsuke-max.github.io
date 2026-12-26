@@ -98,7 +98,14 @@ function setSpot() {
 addEventListener('hashchange', () => {
   if (restorePanel()) return;
   for (const x of all('dialog[open]')) x.close();
-  setSpot();
+  const previous = returnSpot;
+  returnSpot = null;
+  if (previous && previous.hash === location.hash) {
+    // Cancel any native smooth scroll to a stale fragment. The reader may
+    // have scrolled from the last linked section all the way to the index.
+    scrollTo({ top: previous.top, behavior: 'instant' });
+    previous.trigger.focus({ preventScroll: true });
+  } else setSpot();
 });
 
 for (const d of all('dialog')) {
@@ -158,6 +165,12 @@ async function setupMini(id) {
 // Give each short project a shareable location. One visit to the drawer
 // takes one Back action even after stepping through several projects.
 const triggers = all('[data-panel]');
+let returnSpot = null;
+drawer.addEventListener('cancel', e => {
+  if (!history.state?.fromPortfolio) return;
+  e.preventDefault();
+  history.back();
+});
 function restorePanel() {
   const link = triggers.find(el => location.hash === '#project-' + el.dataset.panel);
   if (!link) return false;
@@ -180,7 +193,10 @@ function exhibit(id, restoring = false) {
   const address = '#project-' + id;
   if (!restoring) {
     if (drawer.open) history.replaceState(history.state, '', address);
-    else history.pushState({ fromPortfolio: true }, '', address);
+    else {
+      returnSpot = { hash: location.hash, top: scrollY, trigger: triggers.find(el => el.dataset.panel === id) };
+      history.pushState({ fromPortfolio: true }, '', address);
+    }
   }
   drawer.dataset.current = id;
   one('#player').pause();
