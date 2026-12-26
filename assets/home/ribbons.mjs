@@ -13,7 +13,12 @@ export async function makeRibbons() {
     cut = 2473;
   const selectors = Array.from(document.querySelectorAll('[data-model]'));
   const values = selectors.map((b) => b.getAttribute('aria-label').split('、').at(-1));
-  const dirs = new Float32Array(N * 7);
+  if (input.length !== selectors.length * N * 7) return false;
+  const meshes = selectors.map((_, k) => {
+    const start = k * N * 7;
+    return Float32Array.from(input.subarray(start, start + N * 7),
+      (v, j) => v / (j % 7 < 3 ? 620 : j % 7 < 6 ? 16000 : 30000));
+  });
   const pos = new Float32Array(N * 7),
     norm = new Float32Array(3 * N),
     sun = [-0.4, -0.6, 0.71];
@@ -31,21 +36,23 @@ export async function makeRibbons() {
   const legend = document.querySelector('#modelText');
   const lead = document.querySelector('.fold .case-lead');
   const initial = lead.textContent;
-  let stacked = false;
+  const overlay = document.querySelector('#overlay');
+  // The scroll close-up is a sequence of stills. In manual comparison,
+  // the solid model and all four traces share one camera and one scale.
+  let stacked = false, layered = false;
   function readout() {
     selectors.forEach((btn, i) => btn.setAttribute('aria-pressed', stacked || i === id));
-    lead.textContent = stacked ? '細い線は、残り4つの予測。' : initial;
+    overlay.setAttribute('aria-pressed', layered);
+    lead.textContent = stacked || layered ? '細い線は、残り4つの予測。' : initial;
     const label = 'Model 0' + (id + 1);
     legend.textContent = stacked
       ? '01–05 · 重ね合わせ'
       : label + ' · ' + (id ? 'RMSD ' + values[id].split('RMSD ')[1] : '基準');
-    const description = stacked ? '太いリボンはモデル01。細い線は残り4つの予測' : label + '。' + values[id];
+    const description = stacked ? '太いリボンはモデル01。細い線は残り4つの予測' : label + '。' + values[id] + (layered ? '。細い線は残り4つの予測' : '');
     c.setAttribute('aria-label', description + '。ドラッグまたは矢印で回転。Homeで向きを戻す。');
   }
   function setModel(index) {
     id = index;
-    for (let k = 0; k < dirs.length; k++)
-      dirs[k] = input[id * dirs.length + k] / (k % 7 < 3 ? 620 : k % 7 < 6 ? 16000 : 30000);
     readout();
     schedule();
   }
@@ -73,6 +80,7 @@ export async function makeRibbons() {
       ca = Math.cos(a),
       sb = Math.sin(b),
       cb = Math.cos(b);
+    const dirs = meshes[id];
     let mx = 43,
       my = 26.9;
     for (let i = 0; i < N; i++) {
@@ -89,6 +97,16 @@ export async function makeRibbons() {
       pos[t + 6] = dirs[t + 6];
       mx = Math.max(mx, Math.abs(pos[t]) + 2.3);
       my = Math.max(my, Math.abs(pos[t + 1]) + 2.3);
+    }
+    if (layered) {
+      for (const model of meshes) {
+        if (model === dirs) continue;
+        for (let j = 0; j < model.length; j += 7) {
+          const x = model[j], y = model[j + 1], z = model[j + 2];
+          mx = Math.max(mx, Math.abs(ca * x + sa * z) + 2.3);
+          my = Math.max(my, Math.abs(cb * y - sb * (-sa * x + ca * z)) + 2.3);
+        }
+      }
     }
     const zoom = Math.min(W / (2 * mx), H / (2 * my)) * 0.99;
     for (let i = 0; i < N; i++) {
@@ -188,6 +206,40 @@ export async function makeRibbons() {
       r0 = tmp;
     }
     ctx.putImageData(img, 0, 0);
+    if (layered) {
+      ctx.save();
+      ctx.lineWidth = Math.max(1, scale * 0.85);
+      ctx.lineJoin = ctx.lineCap = 'round';
+      for (const model of meshes) {
+        if (model === dirs) continue;
+        for (const [start, end, colour] of [[0, cut, '#00666087'], [cut, N, '#dd412bc4']]) {
+          // Draw the two edges of each ribbon. Break the path at occluded
+          // points, and never connect the end of a chain to the next one.
+          ctx.beginPath();
+          for (const side of [-1, 1]) {
+            let visible = false;
+            for (let j = start * 7; j < end * 7; j += 7) {
+              const x = model[j] + side * model[j + 3];
+              const y = model[j + 1] + side * model[j + 4];
+              const z = model[j + 2] + side * model[j + 5];
+              const zz = -sa * x + ca * z;
+              const X = W / 2 + zoom * (ca * x + sa * z);
+              const Y = H / 2 + zoom * (cb * y - sb * zz);
+              if (sb * y + cb * zz < zbuf[Math.round(Y) * W + Math.round(X)]) {
+                visible = false;
+                continue;
+              }
+              if (visible) ctx.lineTo(X, Y);
+              else ctx.moveTo(X, Y);
+              visible = true;
+            }
+          }
+          ctx.strokeStyle = colour;
+          ctx.stroke();
+        }
+      }
+      ctx.restore();
+    }
     // Trace both chains at their projected coordinates before the surface reaches them.
     if (reveal < 1) {
       const front = (1.54 * reveal - 0.26) * W;
@@ -227,6 +279,7 @@ export async function makeRibbons() {
   let reveal = 1,
     previousPhase = '';
   c.scan = (model, phase, progress = 0) => {
+    if (layered) return;
     const focus = closeup?.scan(progress, phase);
     if (focus) model = 0;
     const compare = focus && progress >= 0.2;
@@ -257,7 +310,21 @@ export async function makeRibbons() {
       schedule();
     }
   };
-  document.dispatchEvent(new Event('morphe-ready'));
+  c.release = () => {
+    if (!layered) return;
+    layered = false;
+    previousPhase = '';
+    readout();
+    schedule();
+  };
+  overlay.addEventListener('click', () => {
+    c.takeOver();
+    layered = !layered;
+    readout();
+    schedule();
+  });
+  document.querySelector('#model-fallback').hidden = true;
+  document.querySelector('.spechelp').hidden = document.querySelector('.models').hidden = false;
   const reset = () => {
     a = b = 0;
     schedule();
@@ -300,5 +367,6 @@ export async function makeRibbons() {
   });
   new ResizeObserver(schedule).observe(c.parentElement);
   setModel(0);
+  document.dispatchEvent(new Event('morphe-ready'));
   return true;
 }

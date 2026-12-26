@@ -106,7 +106,7 @@
   min-width: 56px;
   margin: 0 6px;
   accent-color: var(--accent);
-  background: linear-gradient(to right, var(--accent) var(--played), var(--line-strong) 0) center / 100% 3px no-repeat;
+  background: linear-gradient(to right, var(--accent) var(--played), var(--line-strong, var(--line)) 0) center / 100% 3px no-repeat;
 }
 .world-time::-webkit-slider-thumb {
   appearance: none;

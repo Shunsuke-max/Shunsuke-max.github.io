@@ -729,7 +729,12 @@ function draw(now) {
         buttons[step].style.setProperty('--step-progress', clamp((now - autoplayStepStart) / dur).toFixed(3));
     }
     const g = geometry(pausedAt ?? now);
+    // In manual exploration, the same scroll position should always show
+    // the same angle. Only explicit playback turns the camera with time.
+    const playing = autoplay || pausedAt !== null;
     const clock = (pausedAt ?? now) - timeOffset;
+    const yaw = motion.matches ? 0 : playing ? .16 * Math.sin(clock * .00035) : .16 * Math.sin(local * Math.PI);
+    const orbitPhase = motion.matches ? 0 : playing ? clock * .00012 : .48 * ease(local);
     if (step === 0) {
         const tVal = Math.max(0, 1 - g.u / .90);
         if (scrubProgress === null) scrub.value = String(Math.round(100 * (1 - tVal)));
@@ -742,7 +747,10 @@ function draw(now) {
     stage.dataset.siteOnly = String(g.siteOnly);
     stage.dataset.fitVisible=String(step===0&&real&&fitMode);
     stage.dataset.atomicZoom=String(step===1&&real&&atomicZoom);
-    const autoAngle = step === 0 && real ? targetSiteYaw + (motion.matches || g.siteOnly || fitMode ? 0 : .16 * Math.sin(clock * .00035)) : step === 2 ? graphAngle : step === 1 && real && atomicMode === 'local' ? atomicAngle + (motion.matches ? 0 : .16 * Math.sin(clock * .00035)) : .52 + (motion.matches ? 0 : clock * .00012);
+    const autoAngle = step === 0 && real ? targetSiteYaw + (g.siteOnly || fitMode ? 0 : yaw)
+        : step === 2 ? graphAngle
+        : step === 1 && real && atomicMode === 'local' ? atomicAngle + yaw
+        : .52 + orbitPhase;
     const angle = manualAngle ?? autoAngle;
     renderedAngle = angle;
     if (gl) { try { gl.draw(g, angle); stage.classList.add('design-gl'); } catch { gl.dispose(); gl = null; stage.classList.remove('design-gl'); } }
@@ -787,7 +795,13 @@ function draw(now) {
         if (step === 2) graphLabelPositions(project);
         if (step === 1 && real && g.ribbon > .94) { const q = detailAtoms.map(project); for (const [i, j] of detailBonds) { if (!visibleAtomic(detailAtoms[i]) || !visibleAtomic(detailAtoms[j])) continue; ctx.strokeStyle = detailAtoms[i].chain === 'B' ? '#708798' : '#8a989b'; ctx.lineWidth = atomicMode === 'local' ? 2.4 : 1.3; ctx.beginPath(); ctx.moveTo(q[i].x, q[i].y); ctx.lineTo(q[j].x, q[j].y); ctx.stroke(); } if (atomicMode === 'local') { ctx.setLineDash([4, 4]); ctx.strokeStyle = '#f2cc84'; ctx.lineWidth = 1.6; for (const [i, j] of interfaceContacts) { ctx.beginPath(); ctx.moveTo(q[i].x, q[i].y); ctx.lineTo(q[j].x, q[j].y); ctx.stroke(); } ctx.setLineDash([]); } q.map((pt, i) => ({ ...pt, i })).filter(pt => visibleAtomic(detailAtoms[pt.i])).sort((a, b) => b.z - a.z).forEach(pt => { const at = detailAtoms[pt.i]; ctx.fillStyle = (at.chain === 'B' ? targetElementColors : elementColors)[at.element]; ctx.beginPath(); ctx.arc(pt.x, pt.y, (atomicMode === 'local' ? 3.5 : 2.5) * (at.element === 'S' ? 1.25 : 1) * pt.k, 0, Math.PI * 2); ctx.fill(); }); }
     }
-    if (!motion.matches && pausedAt === null && (step !== 2 || graphMessage || graphTransition < 1 || autoplay)) raf = requestAnimationFrame(draw);
+    // Publish the position only after submitting the draw. A chapter change
+    // updates the DOM earlier than its WebGL frame, especially on slow GPUs.
+    const position = progress.toFixed(5);
+    if (stage.dataset.renderedProgress !== position) stage.dataset.renderedProgress = position;
+    const introPlaying = step === 0 && local < .02 && scrubProgress === null && !inspectSite && !fitMode && g.u < .90;
+    const graphPlaying = step === 2 && (graphMessage || graphTransition < 1);
+    if (!motion.matches && pausedAt === null && (autoplay || introPlaying || graphPlaying)) schedule();
 }
 function schedule() { if (visible && !raf) raf = requestAnimationFrame(draw); }
 
@@ -956,7 +970,7 @@ function initGL(T) {
         updateSidechain();
     }
 
-    function resize() { renderer.setSize(width, height, false); camera.aspect = width / height; camera.updateProjectionMatrix(); }
+    function resize() { if (renderer.getPixelRatio() !== dpr) renderer.setPixelRatio(dpr); renderer.setSize(width, height, false); camera.aspect = width / height; camera.updateProjectionMatrix(); }
 
     function render(g, angle) {
         const portrait = mobileLayout.matches;
@@ -1023,7 +1037,7 @@ function initGL(T) {
         if (ribbon) { ribbon.visible = (step === 1 || step === 2 || step === 4) && g.ribbon > .02; ribbonMat.opacity = step === 1 ? g.ribbon * (atomicMode === 'all' ? .18 : .40) : step === 2 ? (.14 + .24 * (1 - graphTransition)) : g.ribbon; ribbonMat.depthWrite = step !== 1 && step !== 2 && g.ribbon > .85; }
         const showDetail = step === 1 && g.ribbon > .94 || step === 2 && graphFromAtoms && graphTransition < 1;
         atomMat.transparent = step === 2; bondMat.transparent = step === 2; atomMat.opacity = step === 2 ? 1 - graphTransition : 1; bondMat.opacity = atomMat.opacity; atomMat.depthWrite = step !== 2; bondMat.depthWrite = step !== 2;
-        if (atomDetail) { updateAtomicMeshes(); atomDetail.visible = showDetail; }
+        if (atomDetail) { if (showDetail) updateAtomicMeshes(); atomDetail.visible = showDetail; }
         if (bondDetail) bondDetail.visible = showDetail;
         if (polarLines) polarLines.visible = step === 1 && g.ribbon > .94 && atomicMode === 'local';
         sidechainGroup.visible = step === 3 && real;

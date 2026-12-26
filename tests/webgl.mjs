@@ -224,7 +224,13 @@ try {
         });
         throw new Error('Scroll to ' + p + ' stopped at ' + progress + ' on ' + page.url(), {cause:error});
       });
-    await page.waitForTimeout(250);
+    await page.waitForFunction(p => {
+      const current = document.getElementById('design').dataset.renderedProgress;
+      return Math.abs(Number(current) - p) < .001;
+    }, p);
+    // Check an actual rendered position, including two stops in the same
+    // chapter. Let the compositor present it before grabbing the viewport.
+    await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))));
     assert.ok(await page.locator('#design').evaluate(e => e.classList.contains('design-gl')));
   }
   for (const [name, p] of [['noise', .02], ['diffusion-mid', .11], ['ribbon-transition', .27], ['ribbon-final', .36], ['graph', .50]]) {
@@ -245,7 +251,9 @@ try {
       assert.equal(frame.webgl, true, name);
     };
     await checkFrame();
-    await page.screenshot({ path: 'artifacts/screenshots/motion-' + name + '.png' });
+    // Finish CSS transitions only. The scroll-controlled WebGL canvas
+    // remains live, and the same scene must still fill the frame afterwards.
+    await page.screenshot({ animations: 'disabled', path: 'artifacts/screenshots/motion-' + name + '.png' });
     await checkFrame();
   }
   await resizeViewer(1280, 720);

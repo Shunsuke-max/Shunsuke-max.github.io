@@ -6,6 +6,7 @@ const separation = article.querySelector('#world-separation');
 const selectors = article.querySelector('.world-nav [role=group]');
 const topic = article.querySelector('.case-lead');
 const intro = article.querySelector('.world-intro');
+const sample = article.querySelector('.time-sample');
 const initialCopy = [topic.cloneNode(true), intro.cloneNode(true)];
 
 // The prediction still shows a comparison near the end. Its first play
@@ -91,23 +92,44 @@ function player(figure, draw, fromBeginning = false) {
   poster.hidden = true;
   scene.hidden = false;
   figure.classList.add('ready');
-  return { pause, refresh: () => show(current) };
+  return { pause, seek, refresh: () => show(current) };
 }
 
 async function startFlight() {
   const { recorder } = await import('./trajectory.mjs');
-  const { draw, hz, last } = await recorder(flight.querySelector('canvas'));
+  const { draw, errorAt, hz, last } = await recorder(flight.querySelector('canvas'));
   const floors = flight.querySelectorAll('[data-floor]');
   const counter = flight.querySelector('.world-count');
   const error = flight.querySelector('.world-error');
+  const deltas = Array.from(floors, b => [b.dataset.floor, b.querySelector('.delta')]);
   let floor = 'soft';
   const controls = player(flight, frame => {
     const diff = draw(frame, floor);
     const seconds = (frame / hz).toFixed(2);
     counter.textContent = seconds + ' / ' + (last / hz).toFixed(2) + ' s';
-    error.textContent = diff === null ? '観測中' : 'ずれ ' + diff.toFixed(1) + ' cm';
-    return seconds + '秒、' + (floor === 'soft' ? '弾みにくい床' : '学習時と同じ床') + '、' + error.textContent;
+    const description = diff === null ? '観測中' : 'ずれ ' + diff.toFixed(1) + ' cm';
+    if (sample) {
+      error.textContent = diff === null ? '観測中' : '予測とのずれ';
+      for (const [name, label] of deltas) {
+        const value = errorAt(frame, name);
+        label.textContent = value === null ? '—' : value.toFixed(1) + ' cm';
+      }
+    } else error.textContent = description;
+    return seconds + '秒、' + (floor === 'soft' ? '弾みにくい床' : '学習時と同じ床') + '、' + description;
   }, true);
+  if (sample) {
+    sample.hidden = flight.hidden;
+    sample.addEventListener('click', () => {
+      controls.seek(Number(flight.querySelector('.world-time').defaultValue));
+      if (flight.getBoundingClientRect().bottom > innerHeight) {
+        flight.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+      }
+      flight.dispatchEvent(new Event('sample-time'));
+      const status = article.querySelector('.comparison-status');
+      status.textContent = '0.90秒でのずれ。学習時と同じ床で' + deltas[0][1].textContent
+        + '、弾みにくい床で' + deltas[1][1].textContent;
+    });
+  }
   for (const button of floors) {
     button.addEventListener('click', () => {
       controls.pause();
@@ -178,6 +200,7 @@ for (const button of selectors.querySelectorAll('button')) {
     loaded.get(other)?.then(controls => controls?.pause());
     other.hidden = true;
     panel.hidden = false;
+    if (sample) sample.hidden = panel !== flight || !flight.classList.contains('ready');
     for (const item of selectors.querySelectorAll('button')) item.setAttribute('aria-pressed', item === button);
     if (panel === separation) {
       topic.replaceChildren('物が重なったとき、', document.createElement('wbr'), 'どこに境界を引くか。');

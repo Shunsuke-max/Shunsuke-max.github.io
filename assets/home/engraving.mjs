@@ -49,6 +49,11 @@ const forms = {
       r = 1 - f * f;
     return [55 * r * sin(u) * (1 - 0.53 * cos(u)) + 30 * f + 13 * cos(u), -62 * cos(u) + 7 * f * sin(u)];
   },
+  // Two voices share a beginning, then curl away from one another.
+  '#work-offscript': (t, f) => {
+    const u = t * tau;
+    return [112 * cos(u) + 12 * f * sin(2 * u), 38 * sin(2 * u + 0.52 * f) + 13 * f - 17 * cos(u)];
+  },
   'about-more': (t, f) => {
     const u = tau * t;
     return [(86 + f * 21) * cos(u), (34 + f * 15) * sin(u) - 26 * cos(u) + 9 * sin(2 * u + f)];

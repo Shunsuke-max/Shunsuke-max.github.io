@@ -44,6 +44,9 @@ test('the project index covers the portfolio exactly once, in reading order', ()
   const groups = [...html.matchAll(/<nav class="work-list"[^>]*>([\s\S]*?)<\/nav>/g)].map(m => m[1]);
   assert.deepEqual(groups.map(s => s.match(/href="#work-/g)?.length), [4, 5]);
   const index = groups.join('\n');
+  // The tenth exhibit lives on the homepage; the nine local entries still map 1:1.
+  assert.equal((index.match(/href="\.\/#work-offscript"/g) || []).length, 1);
+  assert.equal((index.match(/<a\b/g) || []).length, 10);
   const targets = [...index.matchAll(/href="#(work-[^"]+)"/g)].map(m => m[1]);
   const projects = [...html.matchAll(/<article [^>]*id="(work-[^"]+)"/g)].map(m => m[1]);
   assert.deepEqual(targets, projects);

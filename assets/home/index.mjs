@@ -3,6 +3,7 @@ import '../world/world.mjs?v=scroll';
 import { one, all, watch } from './dom.mjs';
 import { setupSelection } from './selection.mjs';
 import { markDetail } from './etchings.mjs';
+import { setupOffscript } from './offscript.mjs';
 import { startMotion } from './motion.mjs';
 
 // A link from another page should open on its destination. Keep smooth
@@ -20,6 +21,23 @@ if (location.hash) {
 
 // Reserve room only for a physical scrollbar when a dialog locks the page.
 if (document.documentElement.clientWidth < innerWidth) document.documentElement.classList.add('has-gutter');
+// The pronunciation study is an optional lead-in, never an extra stop on
+// the default route. Once opened, keep its space for back/forward and scroll.
+const speech = one('#work-speech');
+function openSpeech() {
+  if (speech.classList.contains('screening')) return;
+  const next = one('#work-offscript');
+  const before = next.getBoundingClientRect().top;
+  speech.classList.add('screening');
+  // Preserve the reader's position while inserting the film above the link.
+  if (before < innerHeight) scrollBy({ top: next.getBoundingClientRect().top - before, behavior: 'instant' });
+}
+for (const link of all('a[href="#work-speech"]')) {
+  link.addEventListener('click', (e) => {
+    if (!(e.ctrlKey || e.metaKey || e.shiftKey || e.altKey)) openSpeech();
+  });
+}
+setupOffscript();
 startMotion(setupSelection());
 const header = one('.mast'),
   nav = all('.main-nav a');
@@ -28,8 +46,9 @@ function mark() {
   pending = false;
   const y = header.offsetHeight + 45;
   let now = 'home';
-  for (const name of ['works', 'work-foldlens', 'work-world', 'work-speech', 'research', 'all', 'about']) {
-    if (one('#' + name).getBoundingClientRect().top <= y) now = name;
+  for (const name of ['works', 'work-foldlens', 'work-world', 'work-speech', 'work-offscript', 'research', 'all', 'about']) {
+    const rect = one('#' + name).getBoundingClientRect();
+    if (rect.height && rect.top <= y) now = name;
   }
   if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 6) now = 'about';
   if (header.dataset.scene !== now) {
@@ -71,7 +90,8 @@ watch(
 );
 function setSpot() {
   const hash = location.hash.slice(1);
-  const remap = { 'more-projects': 'all', main: 'home', speech: 'work-speech', world: 'work-world' };
+  if (hash === 'speech' || hash === 'work-speech') openSpeech();
+  const remap = { 'more-projects': 'all', main: 'home', speech: 'work-speech', offscript: 'work-offscript', world: 'work-world' };
   if (Object.hasOwn(remap, hash)) document.getElementById(remap[hash])?.scrollIntoView();
 }
 addEventListener('hashchange', () => {

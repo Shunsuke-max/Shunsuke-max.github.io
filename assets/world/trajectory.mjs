@@ -109,9 +109,13 @@ export async function recorder(canvas) {
     path(ctx, predicted, cutoff, predicted.length - 1, true);
     ctx.restore();
     target(ctx, predicted[frame], radius + .009);
+    return errorAt(frame, floor);
+  }
+  function errorAt(frame, floor) {
+    if (frame < cutoff) return null;
     const [px, pz] = frame === cutoff ? observed[frame] : forecast[frame - cutoff - 1];
     const [ax, az] = frame === cutoff ? observed[frame] : data[floor][frame - cutoff - 1];
     return Math.hypot(px - ax, pz - az) * 100;
   }
-  return { draw, hz, cutoff, last: predicted.length - 1 };
+  return { draw, errorAt, hz, cutoff, last: predicted.length - 1 };
 }

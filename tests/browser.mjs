@@ -1,3 +1,4 @@
+import { verifyInteractions } from './interactions.mjs';
 import { verifyHome } from './home.mjs';
 import { verifySpeech } from './speech.mjs';
 import { verifyWorld } from './world.mjs';
@@ -9,6 +10,7 @@ import assert from 'node:assert/strict';
 const browser=await chromium.launch({headless:true});
 try{
   await verifyHome(browser);
+  await verifyInteractions(browser);
   for(const viewport of [{width:1440,height:900},{width:390,height:844}]){
     const page=await browser.newPage({viewport,reducedMotion:'reduce'});
     const errors=[];

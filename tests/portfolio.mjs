@@ -112,7 +112,8 @@ export async function verifyPortfolio(browser) {
       assert.deepEqual(await readCaptions(), initial, 'Captions after returning to the first example');
       assert.equal(await page.locator('#work-design .proposal').count(), 0);
       await page.locator('#work-design .back-index').click();
-      const items = await page.locator('.work-list a').all();
+      assert.equal(await page.locator('.work-list a[href="./#work-offscript"]').count(), 1);
+      const items = await page.locator('.work-list a[href^="#work-"]').all();
       assert.equal(items.length, 9);
       for (const item of items) {
         const href = await item.getAttribute('href');
@@ -218,7 +219,7 @@ export async function verifyPortfolio(browser) {
       assert.equal(resources.filter(url => url.endsWith('8znl-ab.pdb')).length, 1);
       await page.locator('#designNext').click();
       await page.waitForURL('http://127.0.0.1:4173/#all');
-      assert.equal(await page.locator('#all .catalog a').count(), 9);
+      assert.equal(await page.locator('#all .catalog a').count(), 10);
       await page.waitForFunction(() => Math.abs(document.querySelector('#all').getBoundingClientRect().top -
         document.querySelector('.mast').getBoundingClientRect().bottom) < 2);
       await page.goBack();
