@@ -59,6 +59,14 @@ export async function verifyInteractions(browser) {
     assert.match(await canvas.getAttribute('aria-label'), /Model 03/);
     await lens.click();
     await page.locator('#inspect-difference[aria-pressed=true]').waitFor();
+    const overlay = page.locator('#overlay');
+    for (let i = 0; i < 2; i++) {
+      await overlay.click();
+      assert.equal(await overlay.getAttribute('aria-pressed'), 'true', 'Compare the full view with all traces');
+      assert.equal(await lens.getAttribute('aria-pressed'), 'false');
+      await lens.click();
+      await page.locator('#inspect-difference[aria-pressed=true]').waitFor();
+    }
     await page.locator('[data-model="4"]').press('Enter');
     assert.equal(await lens.getAttribute('aria-pressed'), 'false');
     assert.match(await canvas.getAttribute('aria-label'), /Model 05/);

@@ -166,7 +166,9 @@ export function startMotion(selection) {
   specimen.stage.addEventListener(
     'click',
     (e) => {
-      if (e.target.closest('#inspect-difference')) {
+      // The zoom and overlay controls read the prior view before dismissing it.
+      if (e.target.closest('#inspect-difference, #overlay')) {
+        set(specimen.stage, '--ribbon-t', '0');
         specimen.lock = true;
         specimen.manualY = scrollY;
       } else if (e.target.closest('button')) engage(specimen);
