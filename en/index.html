@@ -30,20 +30,22 @@
     <div>
       <p class="label">Pharmacy student &amp; developer</p>
       <h1 id="name">Shunsuke Asai</h1>
-      <p>I study how proteins move and what they do. When five predictions looked almost identical, I built a tool to see where they differed.</p>
-      <a href="#studies" class="under">Try three projects ↓</a>
+      <p>I study how proteins move.</p>
+      <a href="#studies" class="under">Selected work ↓</a>
     </div>
     <img src="../assets/home/images/knot.webp" alt="" width="1320" height="1135">
   </section>
   <div id="studies">
     <article id="fold">
       <div class="story">
-        <p class="label">Structural AI / Viewer development</p>
+        <p class="label">Protein structure viewer</p>
         <h2>FoldLens</h2>
-        <p class="question">Where do five predictions disagree?</p>
-        <p>Rotating five separate models made it hard to tell a change in shape from a change in angle. I put them in one view. Look for fine lines along the coral ribbon.</p>
-        <p>The predictions agree on 85–91% of the atom contacts in these comparisons. Agreement alone can’t tell us whether the proteins bind in a cell.</p>
-        <div class="links"><a href="../#work-foldlens">Rotate the models (JP) →</a><a href="https://github.com/Shunsuke-max/foldlens-core">Code &amp; tests ↗</a></div>
+        <details><summary>Field notes</summary>
+          <p>I put five predictions of the same protein pair in one view. They share a camera, so you can see where the shapes diverge as you turn them.</p>
+          <p>Agreement on atomic contacts ranged from 85% to 91%. Whether the proteins bind in a cell is a separate question.</p>
+          <a href="https://github.com/Shunsuke-max/foldlens-core">Code and tests ↗</a>
+        </details>
+        <div class="links"><a href="../#work-foldlens">Rotate the models (JP) →</a></div>
       </div>
       <figure>
         <div class="plate fold">
@@ -55,27 +57,28 @@
     </article>
     <article id="motion">
       <div class="story">
-        <p class="label">Machine learning / Prediction</p>
+        <p class="label">World models</p>
         <h2>Out of sight</h2>
-        <p class="question">What if the floor changes while the ball is out of view?</p>
-        <p>I trained a model to predict the next 0.9 seconds of motion from the first 0.3 seconds. It never saw how bouncy the floor was. Switch floors to test the same prediction against two simulations.</p>
-        <p>Across 512 held-out throws, the average error rose from 0.7 to 21.2 cm. The figure shows one throw at 0.90 seconds. The dashed circle is the prediction.</p>
-        <div class="links"><a href="../#work-world">Scrub the full trajectory (JP) →</a><a href="../experiments/world/train.py" download>Python source ↓</a></div>
+        <p class="question">Where will the ball reappear?</p>
+        <details><summary>Field notes</summary>
+          <p>The dashed line shows the model’s prediction. I gave it the first part of the throw, before the bounce. When you switch floors, the ball follows a different path. The prediction stays put.</p>
+          <a href="../experiments/world/train.py" download>Python source ↓</a>
+        </details>
+        <div class="links"><a href="../#work-world">Play the full scene (JP) →</a></div>
       </div>
       <figure>
         <div class="plate world">
           <img loading="lazy" id="poster" width="1280" height="720" src="../assets/world/bounce.webp" alt="A ball bounces lower than its predicted path behind a pillar.">
+          <span class="key" aria-hidden="true"><span>AI prediction</span><span>Simulation</span></span>
           <canvas id="flight" width="1280" height="720" role="img" aria-label="A recorded throw with its predicted position" hidden></canvas>
         </div>
-        <figcaption><button hidden id="floor">Use the training floor</button><span id="error" role="status">Less bounce · 45.9 cm error</span></figcaption>
+        <figcaption><button hidden id="floor">Use the training floor</button><span id="floor-state" role="status">Less bounce</span></figcaption>
       </figure>
     </article>
     <article id="offscript">
       <div class="story">
-        <p class="label">Product design / Conversation prototype</p>
+        <p class="label">Conversation prototype</p>
         <h2>Offscript</h2>
-        <p class="question">How do you say no and still make plans?</p>
-        <p>In Japanese, I’d ask if Friday works. In English, I sometimes stop at “I can’t tonight.” I designed a short conversation where the follow-up changes what a friend says next.</p>
         <div class="links"><a href="../#work-offscript">Hear both conversations (JP) →</a><a href="https://shunsuke-max.github.io/offscript-lp/">Project page (JP) ↗</a></div>
       </div>
       <div class="dialogue">
@@ -92,8 +95,7 @@
     </article>
   </div>
   <section id="more">
-    <h2>Further work</h2>
-    <p>These studies, tools and teaching notes are in Japanese.</p>
+    <h2>Further work <small>(JP)</small></h2>
     <nav aria-label="Further work">
       <a href="../studies/foldlens/">Comparing five structural predictions</a>
       <a href="../studies/ensemble/">Finding clashes after a standard quality check</a>
@@ -107,7 +109,6 @@
   </section>
   <section id="contact" aria-labelledby="write">
     <h2 id="write">Get in touch</h2>
-    <p>Have a question about a project or an idea for working together?</p>
     <a class="under" href="https://docs.google.com/forms/d/e/1FAIpQLSdE7t4FTX84jgNgSh0lGZENuQBlib1rZUSDEam6EMQ78kNbLQ/viewform" target="_blank" rel="noopener noreferrer">Contact Shunsuke <small>Google Forms</small><span aria-hidden="true">↗</span></a>
   </section>
 </main>

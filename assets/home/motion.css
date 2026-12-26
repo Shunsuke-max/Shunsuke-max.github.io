@@ -338,10 +338,6 @@
   .scroll-edition .row b.jp {
     font-size: 3.15vw;
   }
-  .scroll-edition .row small {
-    font-size: clamp(14px, 1.85vw, 19px);
-    margin-top: 0.35em;
-  }
   .scroll-edition .more {
     margin-top: 1.4svh;
     font-size: 1.94vw;
@@ -407,10 +403,6 @@
   .scroll-edition #work-world .exhibit-copy {
     width: 100%;
   }
-  .scroll-edition #work-world .world-intro {
-    margin: 10px 0;
-    font-size: clamp(15px, 1.97vw, 21px);
-  }
   .scroll-edition .story .feature-media {
     width: 100%;
   }
@@ -443,10 +435,6 @@
   }
   .scroll-edition .row b.jp {
     font-size: clamp(17px, 4.8svh, 22px);
-  }
-  .scroll-edition .row small {
-    margin-top: 0.23em;
-    font-size: 12px;
   }
   .scroll-edition .more {
     margin-top: 0;

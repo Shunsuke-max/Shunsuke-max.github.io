@@ -67,3 +67,27 @@ button[aria-pressed=true], a:hover,button:hover { color:var(--warm); }
 #contact a:hover { color:var(--warm); }
 #contact small { font-size:.72em; color:var(--muted); }
 @media(max-width:425px) {header nav a[href*="github.com"] { display:none; }}
+
+.story details { font-size:.92em; margin-block-start:1.25em; }
+.story summary { cursor:pointer; display:inline-flex; align-items:center; min-height:44px; gap:1em; }
+.story summary::after { content:'+'; color:var(--accent); }
+.story details[open] summary::after { content:'−'; }
+.story details a { text-decoration:underline; text-underline-offset:.25em; }
+.story .links { margin-top:.25em; }
+#more small { font-size:.4em; letter-spacing:0; }
+@media (max-width:760px) {
+  article,article:nth-of-type(even) { gap:1.65em; }
+  .story :is(h2,.question) { margin-bottom:.18em; }
+  .story details { margin-top:.55em; }
+  .story .links { margin-top:0; }
+}
+
+.world .key {
+  position:absolute; inset:5% 4% auto auto; z-index:1;
+  display:flex; gap:1.2em; font-size:clamp(11px,1vw,16px);
+}
+.key span { display:flex; align-items:center; gap:.42em; }
+.key span::before {
+  content:''; width:.86em; height:.86em; border:2px dashed var(--ink); border-radius:50%;
+}
+.key span + span::before { background:#d7451d; border:0; }

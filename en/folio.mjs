@@ -32,19 +32,45 @@ async function startFlight() {
   let floor = 'soft';
   const toggle = find('floor');
   function show() {
-    const distance = draw(Math.round(hz * .9), floor, true);
+    draw(Math.round(hz * .9), floor);
     const label = floor === 'soft' ? 'Less bounce' : 'Training floor';
     toggle.textContent = floor === 'soft' ? 'Use the training floor' : 'Reduce the bounce';
-    find('error').textContent = label + ' · ' + distance.toFixed(1) + ' cm error';
-    canvas.setAttribute('aria-label', 'At 0.90 seconds. ' + find('error').textContent);
+    find('floor-state').textContent = label;
+    canvas.setAttribute('aria-label', floor === 'soft'
+      ? 'The ball emerges below the dashed prediction.'
+      : 'The ball overlaps the dashed prediction.');
   }
   show();
   toggle.hidden = canvas.hidden = false;
   find('poster').hidden = true;
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  let frame, observer;
+  function stop() {
+    observer?.disconnect();
+    cancelAnimationFrame(frame);
+    show();
+  }
   toggle.addEventListener('click', () => {
     floor = floor === 'soft' ? 'normal' : 'soft';
-    show();
+    stop();
   });
+  if (!motion.matches && !navigator.connection?.saveData && 'IntersectionObserver' in window) {
+    let played = false;
+    observer = new IntersectionObserver(([entry]) => {
+      if (played) return stop();
+      if (entry.intersectionRatio < .6) return;
+      played = true;
+      const start = performance.now();
+      function advance(now) {
+        const t = Math.max(0, (now - start) / 2200);
+        if (t >= 1 || document.hidden || motion.matches) return stop();
+        draw(Math.round(hz * .9 * t), floor);
+        frame = requestAnimationFrame(advance);
+      }
+      frame = requestAnimationFrame(advance);
+    }, { threshold: .6 });
+    observer.observe(canvas);
+  }
 }
 if ('IntersectionObserver' in window) {
   const near = new IntersectionObserver(entries => {

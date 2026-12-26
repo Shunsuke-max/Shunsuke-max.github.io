@@ -55,7 +55,7 @@ async function verifyConversation(page) {
   await visit(page, '#work-offscript', 0);
   const scene = page.locator('#work-offscript');
   const options = scene.locator('.continuation:visible');
-  const recap = scene.locator('.case-lead > span:visible');
+  const translations = scene.locator('.gloss:visible');
   assert.equal(await options.count(), 2);
   assert.equal(await scene.locator('.exchange-end:visible').count(), 0);
   assert.ok(await scene.locator('.ramen').evaluate(async (img) => {
@@ -76,7 +76,7 @@ async function verifyConversation(page) {
     assert.equal(await options.count(), 0);
     assert.equal(await scene.locator('#your-reply [lang=en]:visible').innerText(), continuation);
     assert.equal(await scene.locator('#sam-reply [lang=en]:visible').innerText(), line);
-    assert.match(await recap.innerText(), /自分らしく/);
+    assert.equal(await translations.count(), 0);
     assert.ok(await scene.locator('.answer').evaluate((el) => document.activeElement === el));
     assert.ok(Math.abs((await stem.boundingBox()).y - start) < 2, 'Choice keeps the shared phrase still');
     await page.keyboard.press('Tab');
@@ -84,7 +84,7 @@ async function verifyConversation(page) {
     await page.keyboard.press('Space');
     assert.ok(await button.evaluate((el) => document.activeElement === el));
     assert.equal(await options.count(), 2);
-    assert.match(await recap.innerText(), /日本語なら/);
+    assert.equal(await translations.count(), 0);
   }
 }
 
@@ -215,6 +215,8 @@ export async function verifyHome(browser) {
       await page.locator('.profile-actions a').click();
       await page.mouse.move(2, 2);
       await waitForTrack(page, 'works');
+      await page.waitForFunction(() => document.querySelectorAll('.preview canvas:not([hidden])').length === 3);
+      assert.equal(await page.locator('.selection-list .row small').count(), 0);
       assert.deepEqual(clips, []);
       for (const n of [0, 1, 2, 1, 0]) {
         await visit(page, '#works', n / 2);
@@ -264,6 +266,10 @@ export async function verifyHome(browser) {
       await visit(page, '[data-track=world]', 0.1);
       await page.locator('#world-flight.ready').waitFor();
       await page.waitForFunction(() => Number(document.querySelector('#world-flight .world-time').value) < 25);
+      await page.locator('[data-floor=normal]').click();
+      assert.equal(await page.locator('#prediction-time').inputValue(), '54');
+      await page.locator('[data-floor=soft]').click();
+      assert.match(await page.locator('#prediction-time').getAttribute('aria-valuetext'), /予測より下/);
       await page.locator('[data-floor=normal]').click();
       await visit(page, '[data-track=world]', 0.9);
       assert.equal(await page.locator('[data-floor=normal]').getAttribute('aria-pressed'), 'true');

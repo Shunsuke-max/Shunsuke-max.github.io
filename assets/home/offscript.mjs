@@ -31,14 +31,19 @@ export function setupOffscript() {
   let picked;
   const recall = one('#recall');
   const options = one('#options');
-  const question = one('#reply-question');
-  const original = question.textContent;
+  const glosses = one('#glosses');
+  const conversation = one('#dialogue');
+  glosses.hidden = false;
+  conversation.classList.add('english');
+  glosses.addEventListener('click', () => {
+    const english = conversation.classList.toggle('english');
+    glosses.setAttribute('aria-pressed', !english);
+  });
   const stop = setupVoice(() => picked?.dataset.voice);
   recall.hidden = false;
   recall.addEventListener('click', () => {
     const hidden = options.classList.toggle('recalling');
-    recall.textContent = hidden ? '選択肢の英語を表示' : '選択肢の英語を隠す';
-    question.textContent = hidden ? '声に出してから、返事を選ぼう。' : original;
+    recall.textContent = hidden ? '英語を表示' : '英語を隠す';
     for (const { button } of turns) {
       const phrase = one('[lang=en]', button).id;
       // aria-labelledby would otherwise include the visually hidden clue.

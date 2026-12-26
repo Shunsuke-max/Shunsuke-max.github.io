@@ -5,9 +5,8 @@ const flight = article.querySelector('#world-flight');
 const separation = article.querySelector('#world-separation');
 const selectors = article.querySelector('.world-nav [role=group]');
 const topic = article.querySelector('.case-lead');
-const intro = article.querySelector('.world-intro');
 const sample = article.querySelector('.time-sample');
-const initialCopy = [topic.cloneNode(true), intro.cloneNode(true)];
+const initialTopic = topic.textContent;
 
 // The prediction still shows a comparison near the end. Its first play
 // starts at launch, whereas a manually chosen time resumes in place.
@@ -97,52 +96,54 @@ function player(figure, draw, fromBeginning = false) {
 
 async function startFlight() {
   const { recorder } = await import('./trajectory.mjs');
-  const { draw, errorAt, hz, last } = await recorder(flight.querySelector('canvas'));
+  const { draw, hz, emergence, last } = await recorder(flight.querySelector('canvas'));
   const floors = flight.querySelectorAll('[data-floor]');
   const counter = flight.querySelector('.world-count');
-  const error = flight.querySelector('.world-error');
-  const deltas = Array.from(floors, b => [b.dataset.floor, b.querySelector('.delta')]);
-  let floor = 'soft';
+  const timeline = flight.querySelector('.world-time');
+  const key = flight.querySelector('.world-key span');
+  const sampleFrame = Number(timeline.defaultValue);
   const sampleLabel = sample?.querySelector('span');
-  const sampleFrame = Number(flight.querySelector('.world-time').defaultValue);
-  let comparing = false;
-  const caption = () => {
-    if (!sampleLabel) return;
-    const text = !comparing ? '0.90秒の位置を比べる'
-      : floor === 'soft' ? '学習時の床に戻す' : '弾みにくい床に替える';
-    if (sampleLabel.textContent === text) return;
-    sampleLabel.textContent = text;
-    if (!comparing) intro.replaceChildren(...initialCopy[1].cloneNode(true).childNodes);
-    else {
-      const first = floor === 'soft' ? '床を替えると、球は低く弾みます。' : '元の床では、予測と球が重なります。';
-      intro.replaceChildren(first, document.createElement('wbr'), 'AIへの入力はどちらも同じです。');
-    }
+  const status = article.querySelector('.comparison-status');
+  const relation = {
+    aligned: '予測と球が重なっています',
+    below: '球は予測より下にあります',
+    above: '球は予測より上にあります',
   };
+  let floor = 'soft', comparing = false, manual = false;
+  timeline.addEventListener('input', () => { manual = true; });
   function chooseFloor(next) {
     floor = next;
     for (const item of floors) item.setAttribute('aria-pressed', item.dataset.floor === floor);
   }
+  function caption() {
+    if (!sampleLabel) return;
+    const text = !comparing ? '軌道を比べる'
+      : floor === 'soft' ? '学習時の床に戻す' : '弾みにくい床に替える';
+    if (sampleLabel.textContent !== text) sampleLabel.textContent = text;
+  }
   const controls = player(flight, frame => {
-    const diff = draw(frame, floor, comparing && frame === sampleFrame);
+    const position = draw(frame, floor);
+    const phase = position ? 'AIの予測' : 'AIが観測中';
+    if (key.textContent !== phase) {
+      key.textContent = phase;
+      key.classList.toggle('observing', !position);
+    }
     const seconds = (frame / hz).toFixed(2);
     counter.textContent = seconds + ' / ' + (last / hz).toFixed(2) + ' s';
-    const description = diff === null ? '観測中' : 'ずれ ' + diff.toFixed(1) + ' cm';
-    if (sample) {
-      if (frame !== sampleFrame) comparing = false;
-      caption();
-      error.textContent = diff === null ? '観測中' : '予測とのずれ';
-      for (const [name, label] of deltas) {
-        const value = errorAt(frame, name);
-        label.textContent = value === null ? '—' : value.toFixed(1) + ' cm';
-      }
-    } else error.textContent = description;
+    if (frame !== sampleFrame) comparing = false;
+    caption();
+    const description = relation[position] || '観測中';
     return seconds + '秒、' + (floor === 'soft' ? '弾みにくい床' : '学習時と同じ床') + '、' + description;
   }, true);
+
+  function announce() {
+    if (status) status.textContent = flight.querySelector('canvas').getAttribute('aria-label');
+  }
   if (sample) {
     flight.addEventListener('leave-flight', () => {
       comparing = false;
-      sampleLabel.textContent = '0.90秒の位置を比べる';
-      article.querySelector('.comparison-status').textContent = '';
+      caption();
+      status.textContent = '';
     });
     sample.hidden = flight.hidden;
     sample.addEventListener('click', () => {
@@ -153,17 +154,22 @@ async function startFlight() {
         flight.scrollIntoView({ block: 'nearest', behavior: 'instant' });
       }
       flight.dispatchEvent(new Event('sample-time'));
-      const status = article.querySelector('.comparison-status');
-      status.textContent = (floor === 'soft' ? '弾みにくい床' : '学習時と同じ床') + 'を表示中。0.90秒でのずれ。学習時と同じ床で' + deltas[0][1].textContent
-        + '、弾みにくい床で' + deltas[1][1].textContent;
+      announce();
     });
   }
   for (const button of floors) {
     button.addEventListener('click', () => {
       controls.pause();
       chooseFloor(button.dataset.floor);
-      if (sample) article.querySelector('.comparison-status').textContent = '';
-      controls.refresh();
+      // A first tap before impact should reveal both paths. Retain the
+      // frame when the visitor has explicitly positioned the scrubber.
+      if (!manual && timeline.valueAsNumber < emergence) {
+        comparing = true;
+        controls.seek(sampleFrame);
+      } else {
+        controls.refresh();
+      }
+      announce();
     });
   }
   return controls;
@@ -234,11 +240,9 @@ for (const button of selectors.querySelectorAll('button')) {
     if (sample && movie) movie.hidden = panel === separation;
     if (panel === separation) {
       flight.dispatchEvent(new Event('leave-flight'));
-      topic.replaceChildren('物が重なったとき、', document.createElement('wbr'), 'どこに境界を引くか。');
-      intro.replaceChildren('映像の中で重なる物体を見分けるため、', document.createElement('wbr'), 'モデルに注意機構を加えました。');
+      topic.textContent = '輪の奥に、球はいくつ？';
     } else {
-      topic.replaceChildren(...initialCopy[0].cloneNode(true).childNodes);
-      intro.replaceChildren(...initialCopy[1].cloneNode(true).childNodes);
+      topic.textContent = initialTopic;
     }
     load(panel);
   });

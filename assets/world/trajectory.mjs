@@ -75,7 +75,7 @@ export async function recorder(canvas) {
   wash.addColorStop(.52, '#deece9');
   wash.addColorStop(1, '#bad7d5');
 
-  function draw(frame, floor, compare = false) {
+  function draw(frame, floor) {
     const points = paths[floor];
     const [x, y] = points[frame];
     ctx.fillStyle = wash;
@@ -106,41 +106,17 @@ export async function recorder(canvas) {
     ctx.moveTo(predicted[frame][0] + radius, predicted[frame][1]);
     ctx.arc(...predicted[frame], radius, 0, 2 * Math.PI);
     ctx.clip('evenodd');
-    path(ctx, predicted, cutoff, compare ? frame : predicted.length - 1, true);
+    path(ctx, predicted, cutoff, predicted.length - 1, true);
     ctx.restore();
     target(ctx, predicted[frame], radius + .009);
-    const distance = errorAt(frame, floor);
-    // Bracket the two centres only on the selected example. The distance
-    // is measured in the trajectory data, not in projected screen pixels.
-    if (compare && floor === 'soft') {
-      const [px, py] = predicted[frame];
-      const edge = Math.max(px, x) + radius + .043;
-      const mid = (py + y) / 2;
-      ctx.save();
-      ctx.strokeStyle = ink;
-      ctx.lineWidth = .005;
-      ctx.beginPath();
-      ctx.moveTo(px + radius + .023, py);
-      ctx.lineTo(edge + .014, py);
-      ctx.moveTo(edge, py);
-      ctx.lineTo(edge, y);
-      ctx.moveTo(x + radius + .023, y);
-      ctx.lineTo(edge + .014, y);
-      ctx.stroke();
-      ctx.fillStyle = ink;
-      ctx.textBaseline = 'middle';
-      ctx.font = '500 44px DM, sans-serif';
-      ctx.scale(1 / 720, 1 / 720);
-      ctx.fillText(distance.toFixed(1) + ' cm', (edge + .035) * 720, mid * 720, 238);
-      ctx.restore();
-    }
-    return distance;
+    // Describe the same visual relationship that is visible on screen.
+    const gap = y - predicted[frame][1];
+    if (Math.abs(gap) < radius * .25) return 'aligned';
+    return gap > 0 ? 'below' : 'above';
   }
-  function errorAt(frame, floor) {
-    if (frame < cutoff) return null;
-    const [px, pz] = frame === cutoff ? observed[frame] : forecast[frame - cutoff - 1];
-    const [ax, az] = frame === cutoff ? observed[frame] : data[floor][frame - cutoff - 1];
-    return Math.hypot(px - ax, pz - az) * 100;
-  }
-  return { draw, errorAt, hz, cutoff, last: predicted.length - 1 };
+  // The recorded runs share the same approach. Only a rebound can
+  // reveal a change of floor, and the pillar initially hides the ball.
+  const emergence = paths.soft.findIndex(([x, y], i) =>
+    x > .224 + radius && Math.abs(y - paths.normal[i][1]) > radius);
+  return { draw, hz, cutoff, emergence, last: predicted.length - 1 };
 }

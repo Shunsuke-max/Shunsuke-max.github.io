@@ -30,7 +30,7 @@
 <link rel="stylesheet" href="assets/css/foldlens.css">
 <link rel="stylesheet" href="assets/css/selected.css">
 <link rel="stylesheet" href="assets/css/explore.css?v=2">
-<link rel="stylesheet" href="assets/world/world.css?v=2">
+<link rel="stylesheet" href="assets/world/world.css?v=3">
 <link rel="stylesheet" href="assets/speech/speech.css">
 <link rel="stylesheet" href="assets/plume/cover.css?v=2">
 <script type="module" src="assets/plume/cover.js?v=2"></script>
@@ -567,14 +567,13 @@
         <article class="exhibit reverse" id="work-world" aria-labelledby="title-world">
           <div class="exhibit-copy">
             <div class="exhibit-index">03 / WORLD MODELS</div>
-            <h3 class="jp" id="title-world">世界モデルと物体分離</h3>
-            <p class="case-lead">見えなくなった球は、<wbr>どこに現れるか。</p>
-            <p class="world-intro">最初の0.3秒間の位置データから、<wbr>続く0.9秒の軌道を予測しました。</p>
+            <h3 class="jp" id="title-world">世界モデル</h3>
+            <p class="case-lead">球はどこに現れる？</p>
             <details class="case-note">
-              <summary>実験の条件と評価</summary>
-              <p><strong>軌道予測</strong>　展示用の独立した実験です。4,096通りの投げ方をシミュレーションし、その軌道で小さなニューラルネットを学習させました。入力は球の中心の座標19点です。床の情報は与えていません。</p>
-              <p>投げ方は同じまま、床の反発係数だけを学習時の0.84から0.46に変えました。画面の「ずれ」は、その時点の予測位置とシミュレーション上の位置の距離です。</p>
-              <p>学習に使わなかった512通りで、予測した54時点のずれを平均すると、学習時と同じ床では0.7 cm、弾みにくい床では21.2 cmでした。</p>
+              <summary>実験ノート</summary>
+              <p><strong>軌道予測</strong>　この展示では、球を投げた直後の動きから、その先の軌道をAIが予測します。点線が予測、赤い線がシミュレーションです。</p>
+              <p>投げ方も予測も同じです。床だけを弾みにくくすると、球が点線の下から現れます。</p>
+              <p>4,096通りの投球でモデルを学習させました。入力は最初の0.3秒間の位置だけ。床の情報は与えていません。</p>
               <p><a href="experiments/world/train.py" download>シミュレーションと学習のコード（Python）↓</a></p>
               <p><strong>物体分離</strong>　世界モデル講座ではSTEVEの特徴抽出器を固定し、追加した注意機構だけをPyTorchで学習させました。輪郭の補正は推論時に、画像の特徴と各領域の面積を手がかりに行いました。</p>
               <p>物体ごとのまとまりはFG-ARIで、領域の重なりはmBOで評価しました。設定の選択と評価には同じ動画を使いました。</p>
@@ -594,7 +593,7 @@
               <div class="world-stage">
                 <img width="1280" height="720" loading="lazy" decoding="async" src="assets/world/bounce.webp" alt="弾みにくい床では、柱の後ろで跳ねた球が点線の予測より低い位置に現れます。">
                 <canvas width="1280" height="720" role="img" hidden></canvas>
-                <div class="world-key" aria-hidden="true"><span>予測</span><span>シミュレーション</span></div>
+                <div class="world-key" aria-hidden="true"><span>AIの予測</span><span>シミュレーション</span></div>
               </div>
               <div class="world-controls">
                 <button class="world-play" type="button" aria-label="最初から再生">
@@ -608,7 +607,6 @@
                   <button type="button" data-floor="normal" aria-pressed="false">学習時と同じ床</button>
                   <button type="button" data-floor="soft" aria-pressed="true">弾みにくい床</button>
                 </div>
-                <span class="world-error">ずれ 45.9 cm</span>
               </figcaption>
             </figure>
             <figure id="world-separation" class="world" aria-label="輪と球の物体分離" hidden>
@@ -1134,7 +1132,7 @@
   <script defer src="assets/js/flux.js?v=3"></script>
   <script type="module" src="assets/js/opening/index.mjs?v=return"></script>
   <script type="module" src="assets/js/plate.mjs?v=2"></script>
-  <script type="module" src="assets/world/world.mjs?v=2"></script>
+  <script type="module" src="assets/world/world.mjs?v=3"></script>
   <script type="module" src="assets/speech/speech.mjs"></script>
   <script type="module" src="assets/js/chain.mjs?v=2"></script>
   <script defer src="assets/js/exhibition.js?v=2"></script>

@@ -43,25 +43,9 @@ body:has(#work-speech:target, #work-offscript:target) .mast:not([data-scene]) {
   font-size: clamp(56px, 6vw, 126px);
   margin: 0.52em 0 0.38em -0.055em;
 }
-#work-offscript .case-lead {
-  font-size: clamp(20px, 2.02vw, 38px);
-  line-height: 1.49;
-  letter-spacing: 0;
-}
-.off-intro .case-lead {
-  display: grid;
-}
-.off-intro .case-lead > span {
-  grid-area: 1 / 1;
-}
-.off-intro .case-lead i,
 .stem span {
   color: var(--coral);
   font-style: normal;
-}
-.offscript:not(:has(.decide[inert])) .case-lead > span:last-child,
-.offscript:has(.decide[inert]) .case-lead > span:first-child {
-  visibility: hidden;
 }
 .off-actions {
   grid-area: actions;
@@ -111,8 +95,7 @@ body:has(#work-speech:target, #work-offscript:target) .mast:not([data-scene]) {
   margin-block: 0.33em 0.32em;
   text-wrap: pretty;
 }
-.gloss,
-.situation {
+.gloss {
   display: block;
   font-size: var(--gloss);
   line-height: 1.53;
@@ -149,12 +132,6 @@ body:has(#work-speech:target, #work-offscript:target) .mast:not([data-scene]) {
   text-wrap: balance;
 }
 #your-reply .gloss span {
-  display: inline-block;
-}
-.situation {
-  margin-block-end: clamp(19px, 2.15vw, 47px);
-}
-#reply-question {
   display: inline-block;
 }
 .continuation {
@@ -224,12 +201,6 @@ body:has(#work-speech:target, #work-offscript:target) .mast:not([data-scene]) {
   .stem span {
     opacity: calc(1 - var(--reply, 0) * 0.6);
   }
-  .offscript:has(.decide[inert]) .case-lead > span:last-child {
-    animation: offscript-tagline 0.4s var(--ease) both;
-  }
-  @keyframes offscript-tagline {
-    from { opacity: 0; transform: translateY(0.2em); }
-  }
   .exchange-end:not([inert]) #your-reply [lang=en] {
     animation: underline 0.42s var(--ease) both;
   }
@@ -247,9 +218,6 @@ body:has(#work-speech:target, #work-offscript:target) .mast:not([data-scene]) {
   #work-offscript .offscript {
     --reply-size: clamp(20px, 2.63vw, 25px);
     --gloss: clamp(14px, 1.55vw, 16px);
-  }
-  #work-offscript .case-lead {
-    font-size: clamp(17px, 2.19vw, 21px);
   }
   .ramen {
     width: 41%;
@@ -276,13 +244,6 @@ body:has(#work-speech:target, #work-offscript:target) .mast:not([data-scene]) {
   .off-intro h2 {
     font-size: clamp(47px, 13.4vw, 80px);
     margin-block: 0.22em 0.23em;
-  }
-  #work-offscript .case-lead {
-    font-size: clamp(16px, 4.54vw, 26px);
-    word-break: normal;
-  }
-  .off-intro br {
-    display: none;
   }
   .off-actions {
     display: grid;
@@ -325,9 +286,6 @@ body:has(#work-speech:target, #work-offscript:target) .mast:not([data-scene]) {
     font-size: clamp(37px, 10.3vw, 66px);
     margin-bottom: 0.2em;
   }
-  .situation {
-    margin-block-end: 1.06em;
-  }
   .continuation {
     padding-block: 0.55em;
   }
@@ -347,9 +305,6 @@ body:has(#work-speech:target, #work-offscript:target) .mast:not([data-scene]) {
   }
   .your-line {
     margin-top: 12px;
-  }
-  .situation {
-    margin-bottom: 0.62em;
   }
   .continuation {
     padding-block: 0.39em;
@@ -412,12 +367,6 @@ body:has(#work-speech:target, #work-offscript:target) .mast:not([data-scene]) {
     font-size: 34px;
     margin-bottom: 0.12em;
   }
-  .situation {
-    margin-bottom: 8px;
-  }
-  .situation br {
-    display: none;
-  }
   .continuation {
     padding-block: 0.18em;
     min-height: 48px;
@@ -434,13 +383,5 @@ body:has(#work-speech:target, #work-offscript:target) .mast:not([data-scene]) {
   #work-offscript .offscript {
     grid-template-columns: minmax(0, 32fr) minmax(0, 68fr);
     column-gap: 18px;
-  }
-  #work-offscript .case-lead {
-    font-size: 16px;
-  }
-  .situation {
-    letter-spacing: -0.04em;
-    line-height: 1.38;
-    margin-bottom: 5px;
   }
 }

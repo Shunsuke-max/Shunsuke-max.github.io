@@ -1,5 +1,5 @@
 import '../plume/cover.js?v=scroll';
-import '../world/world.mjs?v=scroll';
+import '../world/world.mjs?v=gallery';
 import { one, all, watch } from './dom.mjs';
 import { setupSelection } from './selection.mjs';
 import { markDetail } from './etchings.mjs';

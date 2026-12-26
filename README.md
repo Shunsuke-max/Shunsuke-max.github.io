@@ -4,7 +4,13 @@ Shunsuke Asai の研究・開発ポートフォリオ。構造予測の比較、
 
 公開サイト: https://shunsuke-max.github.io/
 
-[トップページ](index.html)の代表作品はFoldLens、世界モデルと物体分離、Offscriptの3件です。FoldLensでは5つの予測を重ねたまま回転できます。世界モデルでは時刻をそろえて、床ごとに予測が何cmずれたかを比べられます。Offscriptでは選択肢の英語を隠して自分の言葉で答え、選んだ返事に続く会話を音声で聞けます。発音の映像「I wonder. → I wander.」は全作品のEnglish Expressionsから開けます。細かな比較やLとRの録音・分析、3D展示は[作品の詳細](explore.html)にあります。
+[トップページ](index.html)では、3つの作品が短い映像で動き出します。
+
+- FoldLensで5つの構造予測を重ね、同じ角度で回せます。
+- 世界モデルでは床を切り替えて、AIが予測した軌道と球の動きを見比べられます。
+- Offscriptでは英語のひと言を選び、会話の続きを聴けます。日本語訳は必要なときに表示できます。
+
+発音の映像「I wonder. → I wander.」は全作品のEnglish Expressionsから開けます。細かな比較やLとRの録音・分析、3D展示は[作品の詳細](explore.html)にあります。
 
 ## 開発
 
