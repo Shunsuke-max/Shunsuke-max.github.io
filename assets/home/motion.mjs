@@ -120,7 +120,6 @@ export function startMotion(selection) {
     sec.manualY = scrollY;
     if (sec.i === 1) {
       fold.takeOver?.();
-      set(sec.stage, '--ribbon-t', '0');
     }
   }
   const specimen = segments[1],
@@ -133,6 +132,7 @@ export function startMotion(selection) {
     if (still && !reduce.matches) {
       const used = Math.max(0, header.offsetHeight - sec.el.getBoundingClientRect().top);
       set(sec.el, '--rest', Math.min(used, sec.hold ?? used) + 'px');
+      set(sec.stage, '--stage-y', '0px');
       set(sec.stage, '--type-y', '0px');
       set(sec.stage, '--fig-y', '0px');
       if (sec.i === 3) enlargeFilm(0);
@@ -168,7 +168,6 @@ export function startMotion(selection) {
     (e) => {
       // The zoom and overlay controls read the prior view before dismissing it.
       if (e.target.closest('#inspect-difference, #overlay')) {
-        set(specimen.stage, '--ribbon-t', '0');
         specimen.lock = true;
         specimen.manualY = scrollY;
       } else if (e.target.closest('button')) engage(specimen);
@@ -355,10 +354,12 @@ export function startMotion(selection) {
     const p = sat(local / Math.max(hold, 1));
     const resting = sec.el.style.getPropertyValue('--rest');
     if (resting) return;
-    set(stage, '--stage-y', offset(local, hold, from - away).toFixed(2) + 'px');
-    if (sec.el.dataset.track === 'offscript') {
-      // The invitation, the unfinished line and the choices arrive in order.
-      // Finish before the buttons enter the centre; never pin a decision.
+    const conversation = sec.el.dataset.track === 'offscript';
+    // Slow the conversation down as both replies come into view. Keep the
+    // lines moving together and give the rest of the page back on either side.
+    const glide = conversation && hold > 1 ? Math.min(34, H * 0.04) * (1 - 2 * p) * (from - away) : 0;
+    set(stage, '--stage-y', (offset(local, hold, from - away) + glide).toFixed(2) + 'px');
+    if (conversation) {
       const enter = sat((H - rect.top) / Math.max(1, H - head));
       set(stage, '--incoming', (1 - S(enter / 0.68)).toFixed(3));
       set(stage, '--reply', (1 - S((enter - 0.24) / 0.61)).toFixed(3));
@@ -380,13 +381,15 @@ export function startMotion(selection) {
     if (i === 1) {
       const turn = S((local + H * 0.77) / (H * 0.51));
       const k = Math.round(p * 4);
-      fold.scan?.(k, turn, p);
-      set(stage, '--ribbon-t', String((0.1 + sat((p - .04) / .29) * 0.8) * turn));
+      // Let the magnifier arrive within a little over half a viewport.
+      fold.scan?.(k, turn, Math.min(1, p * 1.24));
     } else if (i === 2) {
-      const u = sat((local + H * 0.155) / (hold + H * 0.226));
-      // A slower pass when the ball reappears behind the occluder.
-      const t = u * 0.5 + S(u) * 0.5;
-      if (!flight.hidden) flight.frameAt?.(t);
+      // Stop at the comparison frame. A whole-viewport flick can skip the
+      // short interval between emergence and the next bounce. The player
+      // and scrubber still expose all frames in both recordings.
+      const u = sat((local + H * .12) / (hold * .59 + H * .12));
+      const t = u * .42 + S(u) * .58;
+      if (!flight.hidden) flight.frameAt?.(t * .75);
     } else if (i === 3) {
       const u = sat((local + H * 0.027) / (hold + H * 0.076));
       // Keep both ends on a readable word. The full film is available on play.

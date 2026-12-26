@@ -1,45 +1,16 @@
 // These short, silent previews use the same artwork and recorded motion
 // as the full pieces. The stills are always available without JavaScript.
 import { one, reduce } from './dom.mjs';
-import { frameUrl } from '../js/opening/data.mjs';
-import { path } from '../js/opening/camera.mjs';
-import { smooth, mixList } from '../js/opening/projection.mjs';
+import { predictions } from './ribbon-surface.mjs';
+import { makeComparison } from './closeup.mjs';
+import { smooth } from '../js/opening/projection.mjs';
 import { voiceLevels } from './voice.mjs';
 
-async function structure(canvas, poster) {
-  const ctx = canvas.getContext('2d', { alpha: false });
-  const marks = [14, 27, 42, 55];
-  const frames = await Promise.all(marks.map(async (index, i) => {
-    const image = i ? new Image() : poster;
-    if (i) image.src = frameUrl(index);
-    await image.decode();
-    return image;
-  }));
-  const { width, height } = canvas;
-  return t => {
-    // Register both views to the same point on the chain before blending.
-    const stop = 14 + 41 * smooth(.02, .96, t);
-    const m = Math.floor(stop);
-    const [field, , u, v] = mixList(path.marks[m], path.marks[Math.ceil(stop)], stop - m);
-    const hi = marks.findIndex(n => n >= stop);
-    function layer(i, opacity) {
-      const [span, , x, y] = path.marks[marks[i]];
-      const size = width * span / field;
-      const left = width * (.5 + u) - size * (.5 + x);
-      const top = height * .5 + width * v - size * (.5 + y);
-      ctx.globalAlpha = opacity;
-      ctx.drawImage(frames[i], left, top, size, size);
-    }
-    // Overscan keeps the rectangular edge of the tighter plate outside
-    // the thumbnail throughout the registered dissolve.
-    ctx.save();
-    ctx.translate(width / 2, height / 2);
-    ctx.scale(1.14, 1.14);
-    ctx.translate(-width / 2, -height / 2);
-    layer(Math.max(0, hi - 1), 1);
-    if (hi) layer(hi, smooth(.68, 1, (stop - marks[hi - 1]) / (marks[hi] - marks[hi - 1])));
-    ctx.restore();
-  };
+async function structure(canvas) {
+  const meshes = await predictions();
+  if (!meshes) throw new Error('Missing model data');
+  const draw = makeComparison(canvas, meshes, true);
+  return t => draw(smooth(0, .78, t), 0, 0, canvas.width, canvas.height);
 }
 
 async function bounce(canvas) {
@@ -85,7 +56,6 @@ export function previews(rows) {
   const artists = [structure, bounce, dialogue];
   rows.forEach((row, i) => {
     const canvas = one('.preview canvas', row);
-    const poster = one('img', row);
     let live = false, paint, pending, frame;
     function rest() {
       if (frame) cancelAnimationFrame(frame);
@@ -96,7 +66,7 @@ export function previews(rows) {
     async function play() {
       if (!live || frame || disabled() || document.hidden) return;
       try {
-        pending ??= artists[i](canvas, poster);
+        pending ??= artists[i](canvas);
         paint = await pending;
         if (!live || frame || disabled() || document.hidden) return;
         const start = performance.now();

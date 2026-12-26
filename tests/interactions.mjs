@@ -73,9 +73,10 @@ export async function verifyInteractions(browser) {
 
     await page.setViewportSize({ width: 320, height: 568 });
     await page.locator('#work-world').evaluate(el => el.scrollIntoView({ behavior: 'instant' }));
-    await page.locator('.time-sample').click();
     const time = page.locator('#prediction-time');
     const floors = page.locator('#world-flight [data-floor]');
+    await page.locator('#world-flight.ready').waitFor();
+    assert.equal(await floors.locator('.outcome:visible').count(), 2);
     assert.equal(await time.inputValue(), '54');
     assert.deepEqual(await floors.allTextContents(), ['学習時と同じ床', '弾みにくい床']);
     assert.match(await time.getAttribute('aria-valuetext'), /予測より下/);
@@ -165,8 +166,9 @@ export async function verifyInteractions(browser) {
     await page.locator('#floor').click();
     assert.equal(await page.locator('#floor-state').innerText(), 'Training floor');
     assert.match(await page.locator('#flight').getAttribute('aria-label'), /overlaps/);
-    await page.locator('#floor').click();
+    await page.locator('#softer').press('Enter');
     assert.equal(await page.locator('#floor-state').innerText(), 'Less bounce');
+    assert.equal(await page.locator('#softer').getAttribute('aria-pressed'), 'true');
     assert.match(await page.locator('#flight').getAttribute('aria-label'), /below/);
     assert.doesNotMatch(await page.locator('#motion').textContent(), /\d\s*cm/);
     assert.deepEqual(await page.locator('#responses .echo p').allInnerTexts(), ['Thanks!', 'Friday works!']);

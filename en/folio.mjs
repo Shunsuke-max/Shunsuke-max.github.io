@@ -68,14 +68,36 @@ for (const button of buttons) {
 async function startFlight() {
   const { recorder } = await import('../assets/world/trajectory.mjs');
   const canvas = find('flight');
-  const { draw, hz } = await recorder(canvas);
+  const { draw, hz, outcome, locate } = await recorder(canvas);
+  const key = canvas.parentElement.querySelector('.key');
+  const render = (frame, floor) => {
+    draw(frame, floor);
+    locate(key, frame, floor);
+  };
   let floor = 'soft';
   const toggle = find('floor');
+  const pair = toggle.parentElement;
+  pair.classList.add('floor-pair');
+  const current = find('floor-state');
+  const controls = [toggle, document.createElement('button')];
+  current.classList.add('floor-status');
+  controls[1].id = 'softer';
+  controls.forEach((button, index) => {
+    const value = index ? 'soft' : 'normal';
+    button.textContent = index ? 'Less bounce' : 'Training floor';
+    button.prepend(outcome(value));
+    button.addEventListener('click', () => {
+      floor = value;
+      stop();
+    });
+    pair.append(button);
+  });
   function show() {
-    draw(Math.round(hz * .9), floor);
+    render(Math.round(hz * .9), floor);
     const label = floor === 'soft' ? 'Less bounce' : 'Training floor';
-    toggle.textContent = floor === 'soft' ? 'Use the training floor' : 'Reduce the bounce';
-    find('floor-state').textContent = label;
+    current.textContent = label;
+    controls[0].setAttribute('aria-pressed', floor === 'normal');
+    controls[1].setAttribute('aria-pressed', floor === 'soft');
     canvas.setAttribute('aria-label', floor === 'soft'
       ? 'The ball emerges below the dashed prediction.'
       : 'The ball overlaps the dashed prediction.');
@@ -90,10 +112,6 @@ async function startFlight() {
     cancelAnimationFrame(frame);
     show();
   }
-  toggle.addEventListener('click', () => {
-    floor = floor === 'soft' ? 'normal' : 'soft';
-    stop();
-  });
   if (!motion.matches && !navigator.connection?.saveData && 'IntersectionObserver' in window) {
     let played = false;
     observer = new IntersectionObserver(([entry]) => {
@@ -104,7 +122,7 @@ async function startFlight() {
       function advance(now) {
         const t = Math.max(0, (now - start) / 2200);
         if (t >= 1 || document.hidden || motion.matches) return stop();
-        draw(Math.round(hz * .9 * t), floor);
+        render(Math.round(hz * .9 * t), floor);
         frame = requestAnimationFrame(advance);
       }
       frame = requestAnimationFrame(advance);

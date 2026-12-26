@@ -88,18 +88,26 @@ export async function recorder(canvas) {
     path(ctx, points, 0, frame);
     const r = radius * .35 / .34;
     ctx.drawImage(sphere, x - r, y - r, 2 * r, 2 * r);
-    ctx.drawImage(screen, -.27, .157, .54, .81);
-    if (frame < cutoff) return null;
-    // Reveal the simulator's hidden path only after the ball emerges.
-    // The model never receives any of this trajectory.
-    if (x > .224 + radius) {
+    // Once the ball is clear, look through the occluder to the floor
+    // behind it. Keep the original path underneath the ribs throughout.
+    const reveal = Math.min(1, Math.max(0, (x - .224 - radius) / .07));
+    if (reveal) {
+      const [impact] = points[bounce];
       ctx.save();
+      ctx.globalAlpha = reveal;
       ctx.beginPath();
-      ctx.rect(-.225, 0, .45, 1);
-      ctx.clip();
-      path(ctx, points, cutoff, frame);
+      ctx.ellipse(impact, ground, radius * 1.21, radius * .27, 0, 0, Math.PI * 2);
+      ctx.fillStyle = '#ffffffd8';
+      ctx.fill();
+      ctx.lineWidth = .007;
+      ctx.strokeStyle = actual;
+      ctx.stroke();
       ctx.restore();
     }
+    ctx.globalAlpha = 1 - reveal * .76;
+    ctx.drawImage(screen, -.27, .157, .54, .81);
+    ctx.globalAlpha = 1;
+    if (frame < cutoff) return null;
     ctx.save();
     ctx.beginPath();
     ctx.rect(-1, 0, 2, 1);
@@ -116,7 +124,46 @@ export async function recorder(canvas) {
   }
   // The recorded runs share the same approach. Only a rebound can
   // reveal a change of floor, and the pillar initially hides the ball.
+  const bounce = paths.soft.findIndex(([,y], i, path) =>
+    i > cutoff && y >= path[i - 1][1] && y > path[i + 1][1]);
   const emergence = paths.soft.findIndex(([x, y], i) =>
     x > .224 + radius && Math.abs(y - paths.normal[i][1]) > radius);
-  return { draw, hz, cutoff, emergence, last: predicted.length - 1 };
+  // Both floor keys show exactly the same instant, including the part
+  // behind the pillar. Their axes and the predicted trajectory are shared.
+  function outcome(floor) {
+    const frame = Math.round(hz * .9);
+    const ns = 'http://www.w3.org/2000/svg';
+    function node(name, attrs) {
+      const el = document.createElementNS(ns, name);
+      for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+      return el;
+    }
+    const icon = node('svg', { viewBox: '0 0 134 66', 'aria-hidden': true, class: 'outcome' });
+    const point = ([x, y]) => [89 + x * 92, y * 92 - 14].map(v => v.toFixed(2));
+    const curve = (path, start, stroke, dash) => node('path', {
+      d: 'M' + path.slice(start, frame + 1).map(point).join('L'),
+      fill: 'none', stroke, 'stroke-width': dash ? 1.8 : 2.25,
+      'stroke-linecap': 'round', 'stroke-dasharray': dash ? '3 4' : 'none',
+    });
+    const dot = (path, target) => {
+      const [cx,cy] = point(path[frame]);
+      return node('circle', { cx, cy, r: target ? 8 : 5.8, fill: target ? 'none' : '#e35532',
+        stroke: target ? ink : 'none', 'stroke-width': 1.85, 'stroke-dasharray': '3 2' });
+    };
+    icon.append(curve(paths[floor], 0, actual), curve(predicted, cutoff, ink, true),
+      dot(paths[floor], false), dot(predicted, true));
+    return icon;
+  }
+
+  function locate(key, frame, floor) {
+    // Move the legend alongside the matching objects once they separate.
+    const active = floor === 'soft' && frame >= emergence && frame <= Math.round(hz * 1.08);
+    key.classList.toggle('at-ball', active);
+    if (!active) return;
+    const [x, y] = predicted[frame];
+    key.style.setProperty('--x', (50 + x / width * 100).toFixed(2) + '%');
+    key.style.setProperty('--ring', (100 * (y - radius - .034)).toFixed(2) + '%');
+    key.style.setProperty('--ball', (100 * (paths.soft[frame][1] + radius + .022)).toFixed(2) + '%');
+  }
+  return { draw, hz, cutoff, emergence, outcome, locate, last: predicted.length - 1 };
 }

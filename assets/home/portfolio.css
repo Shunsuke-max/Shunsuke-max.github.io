@@ -249,44 +249,34 @@ summary::after {
   position: relative;
   margin: 0;
 }
-.models::before {
-  content: '';
-  position: absolute;
-  border-bottom: 1px solid var(--line);
-  inset: auto 0 12px;
-}
 .models button {
   flex: 1;
-  position: relative;
   display: flex;
+  justify-content: center;
   align-items: center;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 13px;
+  gap: .6em;
+  min-height: 48px;
   font-size: clamp(16px, 1.5vw, 28px);
-  padding: 0 0 6px;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+  border-block: 1px solid var(--soft);
 }
-.models button:after {
-  display: block;
-  content: '';
-  width: 13px;
-  height: 13px;
-  border-radius: 50%;
-  background: var(--bg);
-  border: 1.4px solid currentColor;
-  transition:
-    background 0.16s,
-    border-color 0.16s,
-    transform 0.2s var(--ease);
+.models button + button { border-left: 1px solid var(--soft); }
+.models svg {
+  width: clamp(48px, 5.6vw, 96px);
+  height: auto;
+  min-width: 0;
+  fill: currentColor;
 }
-.models [aria-pressed='true']:after,
-.models button:hover:after {
-  background: var(--coral);
-  border-color: var(--coral);
-  transform: scale(1.25);
+.models svg path { stroke: currentColor; stroke-width: 1.65; fill: none; }
+.models button:is(:hover, :focus-visible, [aria-pressed=true]) {
+  color: var(--trace, var(--accent));
+  background: color-mix(in srgb, currentColor 4%, transparent);
+  border-bottom-color: currentColor;
 }
-.models [aria-pressed='true'] {
-  color: var(--warm);
+@media (max-width: 620px) {
+  .models button { flex-direction: column; }
+  .models svg { width: min(86%, 45px); }
 }
 
 #work-world > .worldstory {

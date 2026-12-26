@@ -1,19 +1,25 @@
+import { turnArt } from './turns.mjs';
 import { one, all, reduce } from './dom.mjs';
 
 // Cue the actual lines, so short screens and translated rows keep their timing.
 // Only the presentation changes. No choice, live region, focus or audio is involved.
 export function revealReplies(group) {
+  for (const [index, line] of all('.echo', group).entries()) {
+    const art = turnArt(index === 1);
+    art.classList.add('turn-art');
+    line.append(art);
+  }
   if (reduce.matches || !('IntersectionObserver' in window)) return;
   const observer = new IntersectionObserver((entries) => {
     for (const entry of entries) {
       const branch = entry.target.parentElement;
-      if (entry.intersectionRatio >= 0.5 || entry.boundingClientRect.top < 0) {
+      if (entry.intersectionRatio >= 0.2 || entry.boundingClientRect.top < 0) {
         branch.classList.remove('waiting');
       } else if (!entry.isIntersecting) {
         branch.classList.add('waiting');
       }
     }
-  }, { threshold: [0, 0.5], rootMargin: '0px 0px -16px' });
+  }, { threshold: [0, 0.2] });
   for (const line of all('.echo', group)) {
     line.parentElement.classList.add('waiting');
     observer.observe(line);

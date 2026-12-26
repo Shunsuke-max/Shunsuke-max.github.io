@@ -67,6 +67,7 @@ async function verifyConversation(page) {
   await page.waitForFunction(() => [...document.querySelectorAll('#options .echo')].every(
     e => getComputedStyle(e).opacity === '1' && getComputedStyle(e).visibility === 'visible'
   ));
+  assert.equal(await scene.locator('.echo svg.turn-art:visible').count(), 2);
   assert.deepEqual(await scene.locator('.echo p[lang=en]').allInnerTexts(), ['Thanks!', 'Friday works!']);
   assert.equal(await scene.locator('[data-playing]').count(), 0);
   assert.ok(await scene.locator('.decide').evaluate(e => !e.inert));
@@ -251,7 +252,7 @@ export async function verifyHome(browser) {
       assert.match(await page.locator('.row.chosen').innerText(), /Offscript/);
       await visit(page, '#work-foldlens', 0);
       await page.locator('#structure:visible').waitFor();
-      for (const [step, count] of [[.09, 2], [.19, 3], [.27, 4], [.35, 5]]) {
+      for (const [step, count] of [[.075, 2], [.14, 3], [.205, 4], [.32, 5]]) {
         await visit(page, '#work-foldlens', step);
         await page.waitForFunction(n => document.querySelectorAll('[data-model].traced').length === n, count);
         assert.equal(await page.locator('[data-model][aria-pressed=true]').count(), count);
@@ -259,7 +260,7 @@ export async function verifyHome(browser) {
       await visit(page, '[data-track=foldlens]', 0.99);
       await page.locator('#structure:visible').waitFor();
       await page.waitForFunction(() => document.querySelectorAll('[data-model][aria-pressed=true]').length === 5);
-      assert.match(await page.locator('#modelText').innerText(), /重ね合わせ/);
+      assert.match(await page.locator('#modelText').innerText(), /5つの構造予測/);
       const closeup = page.locator('.closeup');
       assert.equal(await closeup.evaluate((el) => getComputedStyle(el).opacity), '1');
       const snapshot = () =>

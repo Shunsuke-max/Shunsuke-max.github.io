@@ -72,7 +72,7 @@ export function makeThread(track) {
   }
   function follow(local) {
     const t = 1 + local / height;
-    selection.classList.toggle('departing', t > 0.08);
+    selection.classList.toggle('departing', t > 0.24);
     // Short screens shift the pinned article up. End the flourish before it
     // can cross the credit or the heading, regardless of that sticky inset.
     const room = track.getBoundingClientRect().top - header.offsetHeight;

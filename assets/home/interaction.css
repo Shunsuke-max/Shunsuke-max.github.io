@@ -29,7 +29,6 @@
 }
 #modelText { font-variant-numeric: tabular-nums; }
 .spechelp { flex-wrap: nowrap; }
-.scroll-edition .fold:has(#overlay[aria-pressed=true]) .models::after { transform: scaleX(1); }
 @media (max-width: 1070px) {
   .spechelp > span:nth-child(2), .spechelp::before { display: none; }
   .spechelp { font-size: clamp(11px, 3.05vw, 13px); }
@@ -160,4 +159,34 @@
 }
 @media (max-width: 1070px) and (pointer: coarse) {
   #modelText.show-gesture::after { content: '横スワイプで回転'; }
+}
+
+/* Keep the result of both recorded throws beside their floor controls. */
+#world-flight[data-scroll-player] .floors {
+  display:grid;
+  width:100%;
+  grid-template-columns:1fr 1fr;
+  gap:0;
+}
+#world-flight[data-scroll-player] .floors button {
+  padding:.36em 0;
+  border-bottom:1px solid var(--soft);
+  gap:clamp(6px,2cqw,1.4em);
+}
+#world-flight[data-scroll-player] .floors button::before { content:none; }
+#world-flight[data-scroll-player] .floors button[aria-pressed=true] { border-bottom-color:var(--coral); }
+#world-flight .outcome {
+  width:clamp(79px,18cqw,126px);
+  height:auto;
+  flex:none;
+  opacity:.68;
+}
+#world-flight.emerged .outcome, #world-flight button:hover .outcome { opacity:1; }
+@container (max-width: 439px) {
+  #world-flight[data-scroll-player] .floors button { flex-direction:column; gap:.1em; padding:.25em 0 .63em; }
+  #world-flight .outcome { width:clamp(84px,26cqw,103px); }
+}
+@media (max-height:610px) {
+  #world-flight[data-scroll-player] .floors button { flex-direction:row; gap:.35em; min-height:44px; padding:.25em 0; }
+  #world-flight .outcome { width:15cqw; }
 }

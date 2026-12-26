@@ -19,7 +19,29 @@ export async function makeRibbons() {
     raf = 0,
     lastWidth = 0,
     lastHeight = 0;
-  selectors.forEach((btn, i) => btn.style.setProperty('--trace', ink[i]));
+  // The model switches are a key, not a five-step timeline. Each glyph
+  // uses the last turn of its own centreline on common axes.
+  selectors.forEach((btn, i) => {
+    btn.style.setProperty('--trace', ink[i]);
+    const ns = 'http://www.w3.org/2000/svg';
+    const icon = document.createElementNS(ns, 'svg');
+    icon.setAttribute('viewBox', '0 0 60 38');
+    icon.setAttribute('aria-hidden', 'true');
+    const path = document.createElementNS(ns, 'path');
+    const dot = document.createElementNS(ns, 'circle');
+    const mesh = meshes[i];
+    const points = [];
+    for (let j = mesh.length - 48 * 7; j < mesh.length; j += 7) {
+      const x = 6 + (mesh[j] - 31) * 4.08, y = 4 + (mesh[j + 1] + 16.3) * 4.08;
+      points.push([x.toFixed(2), y.toFixed(2)]);
+    }
+    path.setAttribute('d', 'M' + points.join('L'));
+    dot.setAttribute('cx', points.at(-1)[0]);
+    dot.setAttribute('cy', points.at(-1)[1]);
+    dot.setAttribute('r', '3.4');
+    icon.append(path, dot);
+    btn.prepend(icon);
+  });
   const closeup = makeCloseup(c, meshes);
   const legend = document.querySelector('#modelText');
   const lens = document.querySelector('#inspect-difference');
@@ -35,12 +57,12 @@ export async function makeRibbons() {
     });
     overlay.setAttribute('aria-pressed', layered || count === 5);
     overlay.title = stacked ? '全体で5つの予測を重ねる' : layered ? '選択した予測だけを表示' : '5つの予測を重ねたまま回転できます';
-    overlay.querySelector('.layer-label').textContent = stacked ? '全体で比較' : layered ? '1つに戻す' : '5つを重ねる';
+    overlay.querySelector('.layer-label').textContent = stacked ? '重ねて回す' : layered ? '1つに戻す' : '5つを重ねる';
     lens.setAttribute('aria-pressed', stacked);
-    lens.querySelector('span').textContent = stacked ? '全体に戻す' : '拡大';
+    lens.querySelector('span').textContent = stacked ? '全体に戻す' : '先端を拡大';
     legend.classList.toggle('show-gesture', !stacked && id === 0);
     const label = 'Model 0' + (id + 1);
-    legend.textContent = stacked ? count + 'つの重ね合わせ' : label;
+    legend.textContent = stacked ? count + 'つの構造予測' : label;
     const description = stacked
       ? count + 'つの予測。珊瑚色の鎖の先端が分かれ、点はそれぞれの予測の先端を示します'
       : label + '。' + values[id] + (layered ? '。細い線は残り4つの予測' : '');

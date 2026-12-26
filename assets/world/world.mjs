@@ -96,7 +96,7 @@ function player(figure, draw, fromBeginning = false) {
 
 async function startFlight() {
   const { recorder } = await import('./trajectory.mjs');
-  const { draw, hz, emergence, last } = await recorder(flight.querySelector('canvas'));
+  const { draw, hz, emergence, last, outcome, locate } = await recorder(flight.querySelector('canvas'));
   const floors = flight.querySelectorAll('[data-floor]');
   const counter = flight.querySelector('.world-count');
   const timeline = flight.querySelector('.world-time');
@@ -121,8 +121,19 @@ async function startFlight() {
       : floor === 'soft' ? '学習時の床に戻す' : '弾みにくい床に替える';
     if (sampleLabel.textContent !== text) sampleLabel.textContent = text;
   }
+  if (sample) {
+    for (const button of floors) {
+      const name = document.createElement('span');
+      name.textContent = button.textContent;
+      button.replaceChildren(outcome(button.dataset.floor), name);
+    }
+  }
   const controls = player(flight, frame => {
     const position = draw(frame, floor);
+    if (sample) {
+      locate(key.parentElement, frame, floor);
+      flight.classList.toggle('emerged', frame >= emergence);
+    }
     const phase = position ? 'AIの予測' : 'AIが観測中';
     if (key.textContent !== phase) {
       key.textContent = phase;
@@ -130,7 +141,7 @@ async function startFlight() {
     }
     const seconds = (frame / hz).toFixed(2);
     counter.textContent = seconds + ' / ' + (last / hz).toFixed(2) + ' s';
-    if (frame !== sampleFrame) comparing = false;
+    comparing = frame === sampleFrame;
     caption();
     const description = relation[position] || '観測中';
     return seconds + '秒、' + (floor === 'soft' ? '弾みにくい床' : '学習時と同じ床') + '、' + description;
@@ -141,7 +152,6 @@ async function startFlight() {
   }
   if (sample) {
     flight.addEventListener('leave-flight', () => {
-      comparing = false;
       caption();
       status.textContent = '';
     });
