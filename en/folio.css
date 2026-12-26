@@ -59,3 +59,11 @@ button[aria-pressed=true], a:hover,button:hover { color:var(--warm); }
   #more nav {gap:0;}
 }
 @media(max-width:360px) { header nav {gap:.8em;} header,footer {font-size:13px;gap:0 .6em;} }
+
+#contact { padding:clamp(50px,7vw,126px) var(--side); background:var(--mist); }
+#contact h2 { margin:.1em 0 .4em; }
+#contact p { font-size:1.14em; max-width:39ch; text-wrap:pretty; }
+#contact a { margin-top:1.3em; gap:.72em; color:var(--accent); font-size:1.15em; }
+#contact a:hover { color:var(--warm); }
+#contact small { font-size:.72em; color:var(--muted); }
+@media(max-width:425px) {header nav a[href*="github.com"] { display:none; }}

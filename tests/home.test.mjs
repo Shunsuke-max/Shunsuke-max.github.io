@@ -73,3 +73,16 @@ test('voice clips stay local, optional, and paired with both replies', () => {
   assert.doesNotMatch(home, /<audio|\bsrc=["'][^"']+\.mp3/);
   assert.equal((home.match(/data-voice="[ab]"/g) || []).length, 2);
 });
+
+test('both contact links open the same public Google Form without publishing an editor address', () => {
+  const links = [home, readFileSync('en/index.html', 'utf8')].map(page => {
+    const matches = [...page.matchAll(/<a [^>]*href="(https:\/\/docs\.google\.com\/forms\/[^"]+)"[^>]*>/g)];
+    assert.equal(matches.length, 1);
+    const [tag, url] = matches[0];
+    assert.match(tag, /target="_blank" rel="noopener noreferrer"/);
+    assert.match(url, /^https:\/\/docs\.google\.com\/forms\/d\/e\/[\w-]+\/viewform$/);
+    assert.doesNotMatch(page, /docs\.google\.com\/forms\/[^" ]+\/edit|@gmail\.com/i);
+    return url;
+  });
+  assert.equal(links[0], links[1]);
+});
