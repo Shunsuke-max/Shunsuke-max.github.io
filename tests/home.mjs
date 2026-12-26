@@ -208,6 +208,10 @@ export async function verifyHome(browser) {
     try {
       await page.goto(home);
       await page.evaluate(() => document.fonts.ready);
+      const premature = await page.evaluate(() => performance.getEntriesByType('resource')
+        .map(r => new URL(r.name).pathname)
+        .filter(p => /opening\/frames|tide\.webp|world\/bounce|home\/audio/.test(p)));
+      assert.deepEqual(premature, [], 'Do not spend the first screen on later exhibits');
       await page.locator('.profile-actions a').click();
       await page.mouse.move(2, 2);
       await waitForTrack(page, 'works');

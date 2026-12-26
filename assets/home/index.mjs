@@ -80,6 +80,7 @@ watch(
       // Keep the original still and link to the expanded view.
     }
     if (!ready) {
+      one('#first').loading = 'eager';
       one('#first').hidden = false;
       one('#structure').hidden = true;
       one('#model-fallback').hidden = false;

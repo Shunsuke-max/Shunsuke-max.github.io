@@ -28,10 +28,15 @@ export function setupSelection() {
       paintShape(pose);
     }
   }
-  // The three local renders remain visible until a full frame is ready.
-  let mounting = false;
+  // Keep the knot visible until the first rendered frame is ready.
+  // The two alternate stills are only needed when WebGL is unavailable.
+  function useStills() {
+    plinth.classList.remove('drawing');
+    plinth.classList.add('stills');
+  }
+  let mounting = false, near = false;
   async function mountSurface() {
-    if (mounting || loom || reduce.matches) return;
+    if (mounting || loom || !near || reduce.matches || navigator.connection?.saveData) return;
     mounting = true;
     try {
       const [{ createSilk }, runs] = await Promise.all([
@@ -40,10 +45,11 @@ export function setupSelection() {
       ]);
       if (reduce.matches) return;
       loom = createSilk(sculpture, runs.observed.concat(runs.soft));
-      fillCanvas();
+      if (loom) fillCanvas();
+      else useStills();
     } catch {
       loom = null;
-      plinth.classList.remove('drawing');
+      useStills();
     } finally {
       mounting = false;
     }
@@ -51,15 +57,16 @@ export function setupSelection() {
   sculpture.addEventListener('webglcontextlost', (e) => {
     e.preventDefault();
     loom = null;
-    plinth.classList.remove('drawing');
+    useStills();
   });
   sculpture.addEventListener('webglcontextrestored', mountSurface);
   watch(
     plinth,
     () => {
-      if (!reduce.matches) mountSurface();
+      near = true;
+      mountSurface();
     },
-    '525px'
+    '110px'
   );
   if ('ResizeObserver' in window) new ResizeObserver(fillCanvas).observe(sculpture);
   function seekShape(t, animate) {
@@ -117,12 +124,13 @@ export function setupSelection() {
     if (reduce.matches) {
       plinth.classList.remove('drawing');
       pose = goalShape = 0;
-    } else {
+    } else if (!navigator.connection?.saveData) {
       mountSurface();
       fillCanvas();
     }
   }
   reduce.addEventListener('change', still);
+  navigator.connection?.addEventListener?.('change', mountSurface);
   function follow(p) {
     if (hoverAt !== null && Math.abs(scrollY - hoverAt) < 24) return;
     const manualRelease = hoverAt !== null;

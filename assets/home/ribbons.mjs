@@ -43,7 +43,10 @@ export async function makeRibbons() {
   function readout() {
     selectors.forEach((btn, i) => btn.setAttribute('aria-pressed', stacked || i === id));
     overlay.setAttribute('aria-pressed', layered);
+    overlay.title = layered ? '選択した予測だけを表示' : '5つの予測を重ねたまま回転できます';
+    overlay.querySelector('.layer-label').textContent = stacked ? '全体で比較' : layered ? '1つに戻す' : '5つを重ねる';
     lead.textContent = stacked || layered ? '細い線は、残り4つの予測。' : initial;
+    legend.classList.toggle('show-gesture', !stacked && id === 0);
     const label = 'Model 0' + (id + 1);
     legend.textContent = stacked
       ? '01–05 · 重ね合わせ'

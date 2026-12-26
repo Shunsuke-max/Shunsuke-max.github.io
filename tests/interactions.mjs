@@ -4,6 +4,17 @@ const home = 'http://127.0.0.1:4173/';
 const settle = page => page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))));
 
 export async function verifyInteractions(browser) {
+  const fallback = await browser.newPage({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
+  try {
+    await fallback.goto(home + '#work-foldlens');
+    await fallback.locator('#first').evaluate(img => img.decode());
+    assert.ok(await fallback.locator('#model-fallback').isVisible());
+    assert.ok(await fallback.locator('#overlay').isHidden());
+    assert.ok(await fallback.locator('#work-offscript noscript p').first().isVisible());
+  } finally {
+    await fallback.close();
+  }
+
   const page = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
   const errors = [], voices = new Set();
   page.on('pageerror', e => errors.push(e.message));
@@ -68,9 +79,10 @@ export async function verifyInteractions(browser) {
     await choice.press('Enter');
     assert.equal(voices.size, 0, 'Choosing a reply never starts playback');
     const listen = page.locator('[data-listen=dialogue]');
+    const sam = page.waitForRequest(r => r.url().endsWith('/decline-reply-b.mp3'));
     await listen.click();
-    await page.waitForFunction(() => document.querySelector('.conversation').dataset.turn === 'sam');
-    await page.waitForFunction(() => document.querySelector('.conversation').dataset.turn !== 'sam');
+    await sam;
+    assert.equal(await page.locator('.conversation').getAttribute('data-turn'), 'sam');
     assert.deepEqual([...voices], ['decline-opening.mp3', 'decline-choice-b.mp3', 'decline-reply-b.mp3']);
     await page.locator('.retry').click();
     assert.equal(await page.locator('.conversation').getAttribute('data-turn'), null);

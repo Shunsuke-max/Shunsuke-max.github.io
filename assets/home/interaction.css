@@ -51,16 +51,17 @@
 #work-world .time-sample:hover .arrow { transform: translateX(3px); }
 #world-flight figcaption {
   display: grid;
-  grid-template-columns: auto 1fr;
+  grid-template-columns: 6em minmax(0, 1fr);
   gap: clamp(10px, 3.5cqw, 2em);
   align-items: center;
   color: var(--muted);
 }
 .world-error { grid-column: 1; grid-row: 1; }
-.floors { justify-content: space-between; gap: 1em; }
+.floors { display: grid; grid-template-columns: 1fr 1fr; gap: 1em; }
 .floors button {
   display: grid;
   grid-template-columns: 1em auto;
+  justify-content: start;
   align-items: center;
   text-align: left;
   padding: .34em 0;
@@ -150,11 +151,7 @@
 }
 
 /* Keep both numbers in fixed columns when the recorded error changes. */
-#world-flight figcaption { grid-template-columns: 6em minmax(0, 1fr); }
-.floors { display: grid; grid-template-columns: 1fr 1fr; }
-.floors button { justify-content: start; }
 .world-error { white-space: nowrap; }
-#structure { mix-blend-mode: multiply; }
 @container (min-width: 548px) {
   .floors button { grid-template-columns: 1em 7.5em auto; }
   .delta { grid-column: 3; }
@@ -173,4 +170,25 @@
 }
 @media (max-width: 760px) {
   .profile-end .bio { max-width: 29em; }
+}
+
+/* Defer only decorative backgrounds and absolutely positioned image
+   layers. Their containers and all native links keep their full size. */
+.stage-art .track:not(.nearby) img[loading=lazy],
+#works .plates:not(.stills) .plate:not(.selected) { display: none; }
+.stage-art #research:not(.nearby),
+.stage-art #research:not(.nearby) .note-water { background-image: none; }
+#overlay .layer-label { font-size: inherit; }
+.profile-end .bio span { display: inline-block; }
+
+@media (max-width: 1070px) {
+  #modelText.show-gesture::after {
+    content: 'ドラッグで回転';
+    display: block;
+    font-size: .94em;
+    line-height: 1.55;
+  }
+}
+@media (max-width: 1070px) and (pointer: coarse) {
+  #modelText.show-gesture::after { content: '横スワイプで回転'; }
 }

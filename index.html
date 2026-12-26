@@ -39,7 +39,24 @@
 <script type="module" src="assets/home/index.mjs"></script>
 </head>
 <body>
-<script>if (!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('scroll-edition')</script>
+<script>
+if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('scroll-edition');
+// Keep native stills when scripts are off. A long lazy-load window can
+// otherwise fetch all three works, including the full-size close-up, on entry.
+if ('IntersectionObserver' in window) {
+  const near = new IntersectionObserver((entries, observer) => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      entry.target.classList.add('nearby');
+      observer.unobserve(entry.target);
+    }
+  }, { rootMargin: '760px 0px' });
+  document.documentElement.classList.add('stage-art');
+  document.addEventListener('DOMContentLoaded', () => {
+    for (const scene of document.querySelectorAll('.track, #research')) near.observe(scene);
+  });
+}
+</script>
 <noscript><a class="no-script" href="explore.html#works">全作品の詳細へ →</a></noscript>
 <a class="skip" href="#works">代表作品へ</a>
 <div class="opening">
@@ -78,7 +95,7 @@
 <div class="selection-split">
 <div class="plates" aria-hidden="true">
 <div class="art-frame">
-<img src="assets/home/images/knot.webp" class="plate selected" fetchpriority="low" alt="" width="1320" height="1135">
+<img src="assets/home/images/knot.webp" class="plate selected" fetchpriority="low" loading="lazy" alt="" width="1320" height="1135">
 <img src="assets/home/images/rebound.webp" class="plate" alt="" loading="lazy" width="1320" height="1135">
 <img src="assets/home/images/voice.webp" class="plate" alt="" loading="lazy" width="1320" height="1135">
 <canvas id="sculpt" width="1320" height="1135"></canvas>
@@ -113,7 +130,7 @@
 </div>
 <div class="spechelp" hidden><span id="modelText">Model 01 · 基準</span><span>ドラッグで回転</span>
 <button id="overlay" type="button" aria-pressed="false" aria-controls="structure">
-  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 10 5-10 5L2 8Z M2 12l10 5 10-5 M2 16l10 5 10-5"/></svg>5つを重ねる
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 10 5-10 5L2 8Z M2 12l10 5 10-5 M2 16l10 5 10-5"/></svg><span class="layer-label">5つを重ねる</span>
 </button>
 <button id="reset" type="button">向きを戻す <span aria-hidden="true">↺</span></button></div>
 </div>
@@ -340,7 +357,7 @@
 <section id="about" aria-labelledby="aboutTitle">
 <div class="wrap profile-end">
 <div><h2 id="aboutTitle" lang="en">Shunsuke Asai</h2><p>浅井 駿佑</p>
-<p class="bio">タンパク質の形と働きを研究する薬学生です。<br>予測の違いをこの目で見たい。英語でも自分らしく話したい。<br>そんなとき、自分で試せる道具をつくります。</p>
+<p class="bio">タンパク質の形と働きを研究する薬学生です。<br><span>予測の違いをこの目で見たい。</span><span>英語でも自分らしく話したい。</span><br>そんなとき、自分で試せる道具をつくります。</p>
 <div class="bio-links"><a class="under" href="https://github.com/Shunsuke-max" target="_blank" rel="noopener">GitHub <svg class="arrow up" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 20 4M5 4h15v15"/></svg></a><button class="under" data-panel="about-more">活動分野 <svg class="arrow right" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h20M13 3l9 9-9 9"/></svg></button></div></div>
 <div class="loop" aria-hidden="true"><canvas id="wreath" width="1180" height="800"></canvas></div></div>
 </section>
