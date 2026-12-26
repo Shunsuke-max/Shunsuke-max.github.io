@@ -77,7 +77,6 @@
   clip-path:inset(50%);
   white-space:nowrap;
 }
-#fold-observation:not(:empty) { color:var(--warm); font-size: .93em; margin-top:1em; }
 #glosses {
   color:var(--accent);
   display:inline-flex;
@@ -126,7 +125,6 @@
 #inspect-difference[aria-pressed=true] { color:var(--warm); }
 #inspect-difference svg { width:1.25em; height:1.25em; fill:none; stroke:currentColor; stroke-width:1.6; }
 #inspect-difference[aria-pressed=true] .lens-plus { display:none; }
-#inspect-difference[aria-busy] svg { opacity:.45; }
 .fold .models button { gap:.41em; min-height:48px; padding:0 0 6px; }
 .editor-note { margin-block: 1.15em; }
 .case-note a, .stats a { text-underline-offset:.28em; }
@@ -190,4 +188,21 @@
   #work-foldlens .fold { padding-block:12px; row-gap:12px; justify-content:center; }
   #work-foldlens .fold h2 { font-size:clamp(48px,14.5vw,58px); margin-block:.3em .18em; }
   #work-foldlens .specimen-view { aspect-ratio:auto; height:min(62vw,34svh); }
+}
+
+/* In compact landscape, keep all five tips below the masthead. */
+@media (min-width:510px) and (max-width:760px) and (max-height:510px) {
+  #work-foldlens .fold {
+    display:grid;
+    grid-template-columns:32% minmax(0, 1fr);
+    align-items:center;
+    padding-block:6px;
+    gap:4px 4vw;
+  }
+  #work-foldlens .fold h2 { font-size:7.4vw; margin-block:.28em; }
+  #work-foldlens .choices { flex-direction:column; align-items:flex-start; }
+  #work-foldlens .choices :is(summary, .under) { min-height:36px; font-size:13px; }
+  #work-foldlens .models { grid-column:1/-1; }
+  #work-foldlens .specimen-view { aspect-ratio:auto; height:max(142px, 100svh - var(--head) - 112px); }
+  #work-foldlens .spechelp { font-size:11px; }
 }

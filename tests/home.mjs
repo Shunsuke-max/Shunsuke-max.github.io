@@ -62,6 +62,14 @@ async function verifyConversation(page) {
     await img.decode();
     return img.naturalWidth > 0;
   }));
+  // Both consequences are visible before a choice. No reading or focus
+  // event should be necessary to make the second reply appear.
+  await page.waitForFunction(() => [...document.querySelectorAll('#options .echo')].every(
+    e => getComputedStyle(e).opacity === '1' && getComputedStyle(e).visibility === 'visible'
+  ));
+  assert.deepEqual(await scene.locator('.echo p[lang=en]').allInnerTexts(), ['Thanks!', 'Friday works!']);
+  assert.equal(await scene.locator('[data-playing]').count(), 0);
+  assert.ok(await scene.locator('.decide').evaluate(e => !e.inert));
   const stem = scene.locator('.stem');
   const start = (await stem.boundingBox()).y;
   const sample = [
@@ -241,6 +249,13 @@ export async function verifyHome(browser) {
       assert.ok(Math.abs(first - (await selectionTop(0.18))) < 1);
       await page.locator('.selection-list .row').last().focus();
       assert.match(await page.locator('.row.chosen').innerText(), /Offscript/);
+      await visit(page, '#work-foldlens', 0);
+      await page.locator('#structure:visible').waitFor();
+      for (const [step, count] of [[.09, 2], [.19, 3], [.27, 4], [.35, 5]]) {
+        await visit(page, '#work-foldlens', step);
+        await page.waitForFunction(n => document.querySelectorAll('[data-model].traced').length === n, count);
+        assert.equal(await page.locator('[data-model][aria-pressed=true]').count(), count);
+      }
       await visit(page, '[data-track=foldlens]', 0.99);
       await page.locator('#structure:visible').waitFor();
       await page.waitForFunction(() => document.querySelectorAll('[data-model][aria-pressed=true]').length === 5);
@@ -322,7 +337,16 @@ export async function verifyHome(browser) {
       await page.locator('.thread').waitFor({ state: 'hidden' });
       assert.equal(await page.locator('.seam:visible').count(), 0);
       await verifyConversation(page);
-      assert.equal(await closeup.evaluate((el) => getComputedStyle(el).opacity), '0');
+      // Reduced motion uses a static view of the five tips, with no
+      // sticky travel, so the difference is still visible on first visit.
+      await visit(page, '#work-foldlens', 0);
+      assert.equal(await closeup.evaluate((el) => getComputedStyle(el).opacity), '1');
+      assert.equal(await page.locator('[data-model].traced').count(), 5);
+      assert.notEqual(await page.locator('.story.fold').evaluate(e => getComputedStyle(e).position), 'sticky');
+      const still = await snapshot();
+      await page.evaluate(() => scrollBy({ top: 96, behavior: 'instant' }));
+      await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))));
+      assert.equal(await snapshot(), still);
       assert.notEqual(await page.locator('.selection').evaluate((el) => getComputedStyle(el).position), 'sticky');
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
       await page.goto(home + '#foldlens-compare');

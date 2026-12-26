@@ -370,13 +370,18 @@ export function startMotion(selection) {
     }
     set(stage, '--type-y', ((1 - from) * H * 0.083 - away * H * 0.062).toFixed(2) + 'px');
     set(stage, '--fig-y', ((1 - from) * H * 0.024 - away * H * 0.021).toFixed(2) + 'px');
-    if (sec.lock && Math.abs(scrollY - sec.manualY) > Math.min(90, H * 0.1)) sec.lock = false;
+    // A manual rotation survives the rest of the pass. Rewind to the
+    // beginning (or leave the exhibit) to play the comparison again.
+    if (sec.lock && Math.abs(scrollY - sec.manualY) > Math.min(90, H * 0.1) && (i !== 1 || local <= 1)) {
+      sec.lock = false;
+      if (i === 1) fold.release?.();
+    }
     if (sec.lock) return;
     if (i === 1) {
       const turn = S((local + H * 0.77) / (H * 0.51));
       const k = Math.round(p * 4);
       fold.scan?.(k, turn, p);
-      set(stage, '--ribbon-t', String((0.1 + p * 0.8) * turn));
+      set(stage, '--ribbon-t', String((0.1 + sat((p - .04) / .29) * 0.8) * turn));
     } else if (i === 2) {
       const u = sat((local + H * 0.155) / (hold + H * 0.226));
       // A slower pass when the ball reappears behind the occluder.

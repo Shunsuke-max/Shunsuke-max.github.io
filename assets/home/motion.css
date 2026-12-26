@@ -66,7 +66,7 @@
     border-color 0.14s;
 }
 .scroll-edition .track[data-track='foldlens'] {
-  --hold: 49svh;
+  --hold: 94svh;
 }
 .scroll-edition .track[data-track='world'] {
   --hold: 59svh;
@@ -185,7 +185,7 @@
     height: min(33svh, 68vw);
   }
   .scroll-edition .track[data-track='foldlens'] {
-    --hold: 45svh;
+    --hold: 89svh;
   }
   .scroll-edition .track[data-track='world'] {
     --hold: 51svh;
@@ -727,6 +727,12 @@
   color: var(--ink);
   border-bottom-color: var(--edge);
 }
+
+/* The numbers and dots on the model rail match the five projected endpoints. */
+.fold .models button.traced { color: var(--trace); }
+.fold .models button.traced::after { background: var(--trace); border-color: var(--trace); }
+.fold:has(.traced) .models::after { background: var(--line); }
+html:not(.scroll-edition) .story.fold { position: relative; }
 
 /* Full-width optical view behind the controls of the interactive model. */
 .closeup {

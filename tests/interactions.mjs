@@ -111,6 +111,7 @@ export async function verifyInteractions(browser) {
     await page.locator('#recall').click();
     assert.ok(await page.locator('#friday-ja').isVisible());
     assert.ok(await page.locator('#friday').isHidden());
+    assert.equal(await page.locator('#options .echo:visible').count(), 0);
     assert.equal(await choice.getAttribute('aria-labelledby'), 'friday-ja');
     assert.equal(voices.size, 0);
     await choice.press('Enter');
@@ -152,10 +153,14 @@ export async function verifyInteractions(browser) {
     await page.keyboard.press('Escape');
     await page.waitForURL(home + '#work-foldlens');
     await page.goto(home + 'en/');
+    await page.locator('#fold').evaluate(e => e.scrollIntoView({ behavior:'instant' }));
+    await page.locator('#zoom[aria-pressed=true]').waitFor();
+    await page.locator('#zoom').click();
+    await page.locator('#full').waitFor();
     await page.locator('#zoom').click();
     await page.locator('#zoomed').waitFor();
     await page.locator('#zoom').click();
-    assert.ok(await page.locator('#full').isVisible());
+    await page.locator('#full').waitFor();
     await page.locator('#motion').scrollIntoViewIfNeeded();
     await page.locator('#floor').click();
     assert.equal(await page.locator('#floor-state').innerText(), 'Training floor');
@@ -164,7 +169,9 @@ export async function verifyInteractions(browser) {
     assert.equal(await page.locator('#floor-state').innerText(), 'Less bounce');
     assert.match(await page.locator('#flight').getAttribute('aria-label'), /below/);
     assert.doesNotMatch(await page.locator('#motion').textContent(), /\d\s*cm/);
+    assert.deepEqual(await page.locator('#responses .echo p').allInnerTexts(), ['Thanks!', 'Friday works!']);
     await page.locator('#responses button').last().click();
+    await page.locator('#friday-rest').waitFor();
     assert.match(await page.locator('.ending').textContent(), /Friday/);
     assert.deepEqual(errors, []);
   } finally {

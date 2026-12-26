@@ -124,12 +124,11 @@ if ('IntersectionObserver' in window) {
 <div class="text">
 <div class="label"><span>タンパク質の構造比較</span></div>
 <h2 id="title-fold">FoldLens</h2>
-<p id="fold-observation" role="status"></p>
 <div class="choices">
 <button type="button" id="inspect-difference" class="under" hidden aria-controls="structure" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7.2"/><path d="M15.4 15.4 22 22M6.5 10h7"/><path class="lens-plus" d="M10 6.5v7"/></svg><span>拡大</span></button>
 <a href="https://shunsuke-max.github.io/foldlens-portfolio/?case=vamp721" class="under" target="_blank" rel="noopener">デモを開く <svg class="arrow up" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 20 4M5 4h15v15"/></svg></a>
 <details class="case-note"><summary>ノート</summary>
-<p class="editor-note">別々の角度で見ると、向きの差まで形の差に見えます。そこで、5つの予測を同じ角度で回せるようにしました。太いリボンが選択中の予測、細い線がほかの4つです。</p>
+<p class="editor-note">別々の角度で見ると、向きの差まで形の差に見えます。そこで、5つの予測を同じ角度で回せるようにしました。拡大すると、5本の線がそれぞれの予測をたどります。点はVAMP721の鎖の先端です。</p>
 <p>AlphaFold 3で同じ2本の鎖を5回予測しました。青緑はPICALM1a、珊瑚色はVAMP721です。</p>
 <p>5つの予測すべてで、2本の鎖はほぼ同じ場所で接していました。接触する原子の組み合わせの一致率は85〜91%でした。</p><p>01に対する02〜05の全体のずれ（RMSD）は順に0.90、0.41、0.48、0.73 Åです。1 Åは0.1ナノメートルです。これは予測同士の比較です。実際の結合は、この一致だけでは確かめられません。</p>
 <a href="explore.html#foldlens">3D展示で追う →</a><br>
@@ -139,7 +138,7 @@ if ('IntersectionObserver' in window) {
 </div>
 <div class="specimen">
 <div class="specimen-view">
-<img src="assets/opening/frames/v00.webp" width="2400" height="2400" loading="lazy" alt="PICALM1aの構造に沿う珊瑚色のVAMP721。最初の構造予測。" id="first">
+<img src="assets/home/images/fold-overview.webp" width="1760" height="1120" loading="lazy" alt="PICALM1aの構造に沿う珊瑚色のVAMP721。最初の構造予測。" id="first">
 <a id="model-fallback" href="explore.html#work-foldlens">比較結果を見る →</a>
 <canvas id="structure" tabindex="0" role="img" aria-label="構造の模型。ドラッグか矢印キーで回転、Homeで向きを戻す" hidden></canvas>
 </div>
@@ -300,16 +299,28 @@ if ('IntersectionObserver' in window) {
     <div class="exchange" hidden>
       <div class="decide">
         <div role="group" aria-label="続けるひと言を選ぶ" id="options">
-          <button type="button" class="continuation" data-voice="a" aria-labelledby="opening-line sendoff sendoff-ja" aria-controls="your-reply sam-reply">
-            <span><span id="sendoff" lang="en">Have fun!</span><span class="gloss" id="sendoff-ja">楽しんできて！</span></span>
-            <svg class="arrow right" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h20M14 4l8 8-8 8"/></svg>
-            <template><p lang="en">Thanks! I’ve been craving ramen all day.</p><p class="gloss">ありがと！ 朝からずっとラーメン食べたかったんだ。</p></template>
-          </button>
-          <button type="button" class="continuation" data-voice="b" aria-labelledby="opening-line friday friday-ja" aria-controls="your-reply sam-reply">
-            <span><span id="friday" lang="en">Want to grab ramen on Friday?</span><span class="gloss" id="friday-ja">金曜にラーメン行かない？</span></span>
-            <svg class="arrow right" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h20M14 4l8 8-8 8"/></svg>
-            <template><p lang="en">Friday works! I could eat ramen every day.</p><p class="gloss">金曜いいね！ ラーメンなら毎日でもいけるよ。</p></template>
-          </button>
+          <div class="branch">
+            <button type="button" class="continuation" data-voice="a" aria-labelledby="opening-line sendoff sendoff-ja" aria-controls="your-reply sam-reply">
+              <span><span id="sendoff" lang="en">Have fun!</span><span class="gloss" id="sendoff-ja">楽しんできて！</span></span>
+              <svg class="arrow right" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h20M14 4l8 8-8 8"/></svg>
+            </button>
+            <div class="echo">
+              <span class="speaker" lang="en">Sam</span>
+              <p lang="en">Thanks!<span hidden> I’ve been craving ramen all day.</span></p>
+              <p class="gloss">ありがと！<span hidden> 朝からずっとラーメン食べたかったんだ。</span></p>
+            </div>
+          </div>
+          <div class="branch">
+            <button type="button" class="continuation" data-voice="b" aria-labelledby="opening-line friday friday-ja" aria-controls="your-reply sam-reply">
+              <span><span id="friday" lang="en">Want to grab ramen on <span class="day">Friday</span>?</span><span class="gloss" id="friday-ja">金曜にラーメン行かない？</span></span>
+              <svg class="arrow right" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h20M14 4l8 8-8 8"/></svg>
+            </button>
+            <div class="echo">
+              <span class="speaker" lang="en">Sam</span>
+              <p lang="en"><span class="day">Friday</span> works!<span hidden> I could eat ramen every day.</span></p>
+              <p class="gloss">金曜いいね！<span hidden> ラーメンなら毎日でもいけるよ。</span></p>
+            </div>
+          </div>
         </div>
       </div>
       <div class="exchange-end" inert>

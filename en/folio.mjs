@@ -1,27 +1,67 @@
-// Reuse the same illustrations and projection as the Japanese edition.
-const find = id => document.getElementById(id);
-const zoom = find('zoom');
-zoom.hidden = false;
-zoom.addEventListener('click', async () => {
-  const detail = find('zoomed').hidden;
-  if (detail) {
-    find('zoomed').loading = 'eager';
-    try { await find('zoomed').decode(); }
-    catch { find('model-state').textContent = 'Close-up unavailable'; return; }
-  }
-  zoom.setAttribute('aria-pressed', String(detail));
-  find('full').hidden = detail;
-  find('zoomed').hidden = !detail;
-  zoom.textContent = detail ? 'Back to the full model' : 'Compare up close';
-  find('model-state').textContent = detail ? 'Five predictions overlaid' : 'Reference model';
-});
+import { revealReplies } from '../assets/home/offscript.mjs';
+import { watch, reduce } from '../assets/home/dom.mjs';
 
-const buttons = find('responses').querySelectorAll('button');
-find('responses').hidden = false;
+// Use the same registered projection as the Japanese edition. Scrolling
+// never activates a button or sends intermediate frames to a live region.
+const find = id => document.getElementById(id);
+async function startComparison() {
+  const { predictions } = await import('../assets/home/ribbon-surface.mjs');
+  const { makeComparison } = await import('../assets/home/closeup.mjs');
+  const meshes = await predictions();
+  if (!meshes) return;
+  const zoom = find('zoom'), image = find('full'), canvas = find('zoomed');
+  const plate = canvas.parentElement, status = find('model-state');
+  const draw = makeComparison(canvas, meshes);
+  if (!draw) return;
+  let manual = null, pending = 0, last = '';
+  function show() {
+    pending = 0;
+    const box = plate.getBoundingClientRect();
+    if (manual === null && (box.top > innerHeight || box.bottom < 0)) return;
+    const mid = box.top + box.height / 2;
+    const travel = (innerHeight * .84 - mid) / (innerHeight * .54);
+    const t = manual ?? (reduce.matches ? 1 : Math.min(1, Math.max(0, travel)));
+    const key = [t.toFixed(3), box.width, box.height].join('/');
+    if (last === key) return;
+    last = key;
+    const detail = t >= .76;
+    zoom.setAttribute('aria-pressed', String(detail));
+    zoom.textContent = detail ? 'Back to the full model' : 'Compare up close';
+    status.textContent = t >= .36 ? 'Five predictions overlaid' : t > .04 ? 'Comparing predictions' : 'Reference model';
+    image.hidden = t > 0;
+    canvas.hidden = !image.hidden;
+    if (t) draw(t, 0, 0, box.width, box.height);
+  }
+  function frame() {
+    if (!pending) pending = requestAnimationFrame(show);
+  }
+  zoom.addEventListener('click', () => {
+    manual = zoom.getAttribute('aria-pressed') === 'true' ? 0 : 1;
+    cancelAnimationFrame(pending);
+    show();
+  });
+  zoom.hidden = false;
+  reduce.addEventListener('change', frame);
+  addEventListener('scroll', frame, { passive: true });
+  addEventListener('resize', frame);
+  new ResizeObserver(frame).observe(plate);
+  frame();
+}
+watch(find('fold'), () => startComparison().catch(() => { /* Keep the original still. */ }), '360px');
+
+const responses = find('responses');
+const buttons = responses.querySelectorAll('button');
+revealReplies(responses);
+responses.hidden = false;
 for (const button of buttons) {
   button.addEventListener('click', () => {
-    for (const item of buttons) item.setAttribute('aria-pressed', String(item === button));
-    document.querySelector('.ending').textContent = 'Sam — ' + button.dataset.answer;
+    for (const item of buttons) {
+      const rest = find(item.getAttribute('aria-controls'));
+      const expanded = item === button && rest.hidden;
+      item.setAttribute('aria-expanded', String(expanded));
+      rest.hidden = !expanded;
+      rest.parentElement.classList.toggle('ending', expanded);
+    }
   });
 }
 

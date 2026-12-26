@@ -41,11 +41,12 @@ test('home scripts parse, and the sculptures and on-demand media ship with the s
     execFileSync(process.execPath, ['--input-type=module', '--check'], { input: code });
     for (const [, file] of code.matchAll(/['"](assets\/[\w./-]+)['"]/g)) assert.ok(existsSync(file), file);
   }
-  for (const file of ['knot', 'rebound', 'voice', 'ramen']) {
+  for (const file of ['knot', 'rebound', 'voice', 'ramen', 'fold-overview']) {
     const path = 'assets/home/images/' + file + '.webp';
     assert.ok(home.includes(path));
     assert.equal(readFileSync(path).toString('ascii', 8, 12), 'WEBP');
   }
+  assert.equal(readFileSync('assets/home/images/fold-tip.webp').toString('ascii', 8, 12), 'WEBP');
   for (const format of ['wide', 'tall']) {
     const clip = readFileSync('assets/speech/wonder-' + format + '.mp4');
     assert.equal(clip.toString('ascii', 4, 8), 'ftyp');

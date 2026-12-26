@@ -1,7 +1,26 @@
-import { one, all } from './dom.mjs';
+import { one, all, reduce } from './dom.mjs';
+
+// Cue the actual lines, so short screens and translated rows keep their timing.
+// Only the presentation changes. No choice, live region, focus or audio is involved.
+export function revealReplies(group) {
+  if (reduce.matches || !('IntersectionObserver' in window)) return;
+  const observer = new IntersectionObserver((entries) => {
+    for (const entry of entries) {
+      const branch = entry.target.parentElement;
+      if (entry.intersectionRatio >= 0.5 || entry.boundingClientRect.top < 0) {
+        branch.classList.remove('waiting');
+      } else if (!entry.isIntersecting) {
+        branch.classList.add('waiting');
+      }
+    }
+  }, { threshold: [0, 0.5], rootMargin: '0px 0px -16px' });
+  for (const line of all('.echo', group)) {
+    line.parentElement.classList.add('waiting');
+    observer.observe(line);
+  }
+}
 
 // Reserve the taller of the two endings, even when translations wrap.
-// Only a deliberate choice reveals a reply. Scroll never answers for you.
 export function setupOffscript() {
   const exchange = one('.exchange');
   const choices = one('.decide', exchange);
@@ -20,7 +39,12 @@ export function setupOffscript() {
     translation.append('今夜は無理なんだ。', followUp);
     you.append(ending, translation);
     const sam = document.createElement('div');
-    sam.append(one('template', button).content.cloneNode(true));
+    // The rest of each preview is the exact line spoken in the recording.
+    for (const line of all('.echo p', button.parentElement)) {
+      const full = line.cloneNode(false);
+      full.textContent = line.textContent;
+      sam.append(full);
+    }
     you.inert = sam.inert = true;
     one('#your-reply', result).append(you);
     one('#sam-reply', result).append(sam);
@@ -79,6 +103,7 @@ export function setupOffscript() {
     picked.focus({ preventScroll: true });
     choices.scrollIntoView({ block: 'nearest', behavior: 'instant' });
   });
+  revealReplies(options);
   exchange.hidden = false;
 }
 

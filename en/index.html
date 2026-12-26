@@ -49,10 +49,10 @@
       </div>
       <figure>
         <div class="plate fold">
-          <img id="full" loading="lazy" width="2400" height="2400" src="../assets/opening/frames/v00.webp" alt="A coral ribbon crossing a larger teal protein.">
-          <img id="zoomed" loading="lazy" width="2400" height="2400" src="../assets/opening/frames/v84.webp" alt="Four thin lines diverge from the coral ribbon in the overlay." hidden>
+          <img id="full" loading="lazy" width="1760" height="1120" src="../assets/home/images/fold-overview.webp" alt="A coral ribbon crossing a larger teal protein.">
+          <canvas id="zoomed" role="img" aria-label="Five predictions of the coral chain diverge at the tip. Each numbered dot marks one endpoint." hidden></canvas>
         </div>
-        <figcaption><button hidden id="zoom" aria-pressed="false" aria-controls="full zoomed">Compare up close</button><span id="model-state" role="status">Reference model</span></figcaption>
+        <figcaption><button hidden id="zoom" aria-pressed="false" aria-controls="full zoomed">Compare up close</button><span id="model-state">Reference model</span></figcaption>
       </figure>
     </article>
     <article id="motion">
@@ -79,7 +79,6 @@
       <div class="story">
         <p class="label">Conversation prototype</p>
         <h2>Offscript</h2>
-        <div class="links"><a href="../#work-offscript">Hear both conversations (JP) →</a><a href="https://shunsuke-max.github.io/offscript-lp/">Project page (JP) ↗</a></div>
       </div>
       <div class="dialogue">
         <img src="../assets/home/images/ramen.webp" width="720" height="540" alt="" loading="lazy">
@@ -87,11 +86,23 @@
         <p>Hey, we’re heading out for ramen tonight. You in?</p>
         <p class="label">You</p><p class="lead">I can’t tonight.</p>
         <div hidden id="responses" role="group" aria-label="Choose your next line">
-          <button aria-pressed="false" data-answer="Thanks! I’ve been craving ramen all day.">Have fun!</button>
-          <button aria-pressed="false" data-answer="Friday works! I could eat ramen every day.">Want to grab ramen on Friday?</button>
+          <div class="branch">
+            <button aria-expanded="false" aria-controls="sendoff-rest">Have fun!</button>
+            <div class="echo">
+              <span class="label">Sam</span>
+              <p role="status">Thanks!<span id="sendoff-rest" hidden> I’ve been craving ramen all day.</span></p>
+            </div>
+          </div>
+          <div class="branch">
+            <button aria-expanded="false" aria-controls="friday-rest"><span>Want to grab ramen on <span class="day">Friday</span>?</span></button>
+            <div class="echo">
+              <span class="label">Sam</span>
+              <p role="status"><span class="day">Friday</span> works!<span id="friday-rest" hidden> I could eat ramen every day.</span></p>
+            </div>
+          </div>
         </div>
-        <p class="ending" role="status"></p>
       </div>
+      <div class="links"><a href="../#work-offscript">Hear both conversations (JP) →</a><a href="https://shunsuke-max.github.io/offscript-lp/">Project page (JP) ↗</a></div>
     </article>
   </div>
   <section id="more">

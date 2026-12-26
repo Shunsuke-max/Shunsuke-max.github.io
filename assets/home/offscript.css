@@ -105,6 +105,9 @@ body:has(#work-speech:target, #work-offscript:target) .mast:not([data-scene]) {
 .your-line {
   margin-top: clamp(28px, 3vw, 65px);
 }
+.your-line .speaking {
+  min-height: 18px;
+}
 .your-line .speaker {
   color: var(--warm);
 }
@@ -145,8 +148,35 @@ body:has(#work-speech:target, #work-offscript:target) .mast:not([data-scene]) {
   gap: 0.45em;
   border-top: 1px solid var(--line);
 }
-.continuation:last-of-type {
+#options {
   border-bottom: 1px solid var(--line);
+}
+.branch .echo {
+  display: grid;
+  grid-template-columns: 1.1em auto 1fr;
+  column-gap: 0.72em;
+  align-items: baseline;
+  color: var(--accent);
+  font-size: max(16px, 0.84em);
+  padding: 0 0 0.75em 0.25em;
+}
+.branch .echo::before {
+  content: '';
+  height: 0.84em;
+  border: solid var(--edge);
+  border-width: 0 0 1.5px 1.5px;
+  border-bottom-left-radius: 0.5em;
+  transform: translateY(-0.25em);
+}
+.branch .echo .gloss {
+  grid-column: 3;
+  margin-top: 0.15em;
+}
+.recalling .echo {
+  display: none;
+}
+.branch .day {
+  background: linear-gradient(#ffe69b, #ffe69b) 0 91% / 100% 0.24em no-repeat;
 }
 .continuation .gloss,
 #your-reply .gloss,
@@ -188,6 +218,27 @@ body:has(#work-speech:target, #work-offscript:target) .mast:not([data-scene]) {
   height: 1.25em;
 }
 @media (prefers-reduced-motion: no-preference) {
+  .branch .echo {
+    transition: opacity 0.32s ease, transform 0.45s var(--ease);
+  }
+  .branch + .branch .echo {
+    transition-delay: 0.17s;
+  }
+  .branch .day {
+    transition: background-size 0.4s var(--ease);
+  }
+  .echo .day {
+    transition-delay: 0.27s;
+  }
+  .branch.waiting:not(:focus-within) .echo {
+    opacity: 0;
+    transform: translateX(-0.55em);
+    transition: none;
+  }
+  .branch.waiting:not(:focus-within) .day {
+    background-size: 0 0.24em;
+    transition: none;
+  }
   .off-intro,
   .off-actions {
     transform: translateY(calc(var(--incoming, 0) * 3svh));
@@ -330,6 +381,12 @@ body:has(#work-speech:target, #work-offscript:target) .mast:not([data-scene]) {
   #work-offscript .offscript {
     padding-top: 14px;
     row-gap: 10px;
+  }
+  #work-offscript .offscript .off-actions {
+    margin-top: 0;
+  }
+  .continuation {
+    min-height: 44px;
   }
   .off-intro h2 {
     font-size: 38px;
