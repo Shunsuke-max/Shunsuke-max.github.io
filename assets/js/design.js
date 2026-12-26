@@ -240,7 +240,8 @@ let compare = 'close', choice = 'A';
 let selectedResidue = DEFAULT_FOCUS;
 function describeScene() {
     let description = chapters[step][2];
-    if (step === 2 && (!graphModel || graphFocus !== DEFAULT_FOCUS || graphPair !== DEFAULT_PAIR)) {
+    // Keep the same instruction while selecting points so the model stays put.
+    if (step === 2 && !graphModel) {
         description = 'アミノ酸を点で表し、立体構造の中で近いもの同士を線で結びます。';
     }
     if (!real && step === 1) description = '実験構造を読み込めなかったため、原子の配置を表示できません。';
@@ -669,6 +670,7 @@ function measureNav() {
     modelSpace = Math.max(130, end - start);
     stage.style.setProperty('--model-end', (stage.offsetHeight - end) + 'px');
     graphFrameKey = '';
+    if (step === 2) delete stage.dataset.graphLayout;
     schedule();
 }
 
@@ -1139,7 +1141,12 @@ function renderGraphUI(pair) {
 function selectGraph(i, j = null) {
     if (!graphGeometry || !Number.isInteger(i) || i < 0 || i >= raw.length) return;
     graphFocus = i; graphPair = j === null ? graphGeometry.rankings[i][Math.min(6, graphK - 1)] : Math.max(0, Math.min(raw.length - 1, j));
-    updateGraphStudy(false); updateSequence(); schedule();
+    updateGraphStudy(false);
+    updateSequence();
+    // A different control label can wrap and change the portrait camera's space.
+    // Use the new bounds on the first draw, before ResizeObserver runs.
+    if (step === 2) measureNav();
+    else schedule();
 }
 const matrixPanel = by('designGraphMatrix');
 const matrixViewport = by('designMatrixViewport');
